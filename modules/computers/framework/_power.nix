@@ -30,6 +30,7 @@ in
   # a stock Framework buys nothing) and thermald (Intel-only —
   # meaningless on this AMD board).
   services.power-profiles-daemon.enable = true;
+  services.upower.enable = true;
 
   # Framework's own hardware-control daemon + CLI: fan curves, module
   # LEDs, input schemes, charge-threshold CLI — shells out to

@@ -1,5 +1,6 @@
 {
   nixos.modules.base = {
+
     services.resolved = {
       enable = true;
       # LLMNR off (sweep finding 2026-09-07, xeiaso paranoid-nixos read):
@@ -20,18 +21,9 @@
         # the module default "false").
         DNSOverTLS = "opportunistic";
         DNS = [
+          "192.168.1.1"
           # pihole
           "192.168.1.39"
-          # mullvad extended (ad/tracker blocking)
-          "extended.dns.mullvad.net"
-
-          # quad9
-          "9.9.9.9"
-
-          # https://developers.cloudflare.com/1.1.1.1
-          "1.0.0.1"
-          "2606:4700:4700::1111"
-          "2606:4700:4700::1001"
         ];
       };
     };

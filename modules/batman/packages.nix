@@ -34,6 +34,7 @@
 
         #messaging
         pkgs.signal-desktop
+        pkgs.telegram-desktop
         pkgs.discord
 
         pkgs._1password-cli

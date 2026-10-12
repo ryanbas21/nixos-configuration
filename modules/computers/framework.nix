@@ -5,6 +5,7 @@
     module = {
       networking.hostName = "framework";
 
+
       system.stateVersion = "26.05";
       services.fprintd.enable = true;
 
