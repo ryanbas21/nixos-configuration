@@ -49,7 +49,7 @@
       boot.supportedFilesystems = [ "nfs" ];
 
       fileSystems."/mnt/media" = {
-        device = "192.168.1.30:/volume1/jellyfin-data/";
+        device = "192.168.1.30:5000/volume1/jellyfin-data/";
         fsType = "nfs4";
         options = [
           "x-systemd.automount"
@@ -59,7 +59,7 @@
       };
 
       fileSystems."/home/batman/mnt/notes" = {
-        device = "192.168.1.30:/volume1/Notes";
+        device = "192.168.1.30:5000/volume1/Notes";
         fsType = "nfs4";
         options = [
           "x-systemd.automount"
@@ -69,7 +69,7 @@
       };
 
       fileSystems."/mnt/nix-backups" = {
-        device = "192.168.1.30:/volume1/Backups/nix";
+        device = "192.168.1.30:5000/volume1/Backups/nix";
         # nfs4 to match media/notes above (and the framework laptop):
         # v3 is what dragged rpcbind (port 111) onto this host — see
         # services.rpcbind below.

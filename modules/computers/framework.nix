@@ -39,7 +39,19 @@
       # laptop (or a powered-off NAS) from ever blocking boot; the
       # backup service just fails and retries per its Restart policy.
       boot.supportedFilesystems = [ "nfs" ];
-
+      fileSystems."/mnt/media" = {
+        device = "192.168.1.30:/volume1/jellyfin-data/media";
+        # nfs4, not v3: v3 is what dragged rpcbind (port 111) onto this
+        # host — see services.rpcbind below.
+        fsType = "nfs4";
+        options = [
+          "x-systemd.automount" # Mounts on demand when accessed
+          "noauto" # Skips mounting during boot so boot doesn't hang if NAS is off
+          "x-systemd.idle-timeout=600" # Unmounts after 10 minutes of inactivity
+          "rw" # Read/write access
+          "user" # Allows your user to trigger it
+        ];
+      };
       fileSystems."/mnt/nix-backups" = {
         device = "192.168.1.30:/volume1/Backups/nix-laptops";
         # nfs4, not v3: v3 is what dragged rpcbind (port 111) onto this

@@ -13,6 +13,7 @@
       (with pkgs; [
         fd
         bat
+        bind # network tools
         xclip
         cachix
         ripgrep
