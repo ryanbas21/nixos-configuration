@@ -313,7 +313,7 @@
       # fail a build.
       post-build-hook = "${pkgs.writeShellScript "push-to-harmonia" ''
     export NIX_SSHOPTS="-o StrictHostKeyChecking=yes -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityFile=/home/batman/.ssh/harmonia"
-    nix copy --to ssh://root@192.168.1.82 $OUT_PATHS || true
+    # nix copy --to ssh://root@192.168.1.82 $OUT_PATHS || true
   ''}";
 
     };

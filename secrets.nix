@@ -33,6 +33,8 @@ in
   "secrets/borg-passphrase.age".publicKeys = [ batman ];
   "secrets/zai-api-key.age".publicKeys = [ batman ];
   "secrets/gpg.age".publicKeys = [ batman ];
+  "secrets/mutt-account.age".publicKeys = [ batman ];
+
 
   # Hypnotix IPTV providers: the dconf GVariant text for
   # org.x.hypnotix/providers — xtream credentials are embedded in the

@@ -203,7 +203,7 @@
       home.packages = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
         piWrapped
         pkgs.bun
-        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.openskills
+        # inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.openskills
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.plannotator
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.plannotator-tui
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr

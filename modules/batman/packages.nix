@@ -18,9 +18,11 @@
         cachix
         ripgrep
         tree
+        lemonade
         # the repo's ops surface — Justfile recipes (just check, just
         # rebuild, just usbguard-add, …); see docs/operations.md
         just
+        tor-browser
       ])
 
       # Linux-only
