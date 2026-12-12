@@ -12,6 +12,12 @@
         name = "pi-shared-skills";
         paths = [
           agentRig.docRoot
+          inputs.riglets.rigs.${system}.haskell.docRoot
+          inputs.riglets.rigs.${system}.typescript.docRoot
+          inputs.riglets.rigs.${system}.ocaml.docRoot
+          inputs.riglets.rigs.${system}.gleam.docRoot
+          inputs.riglets.rigs.${system}.purescript.docRoot
+          inputs.riglets.rigs.${system}.rescript.docRoot
           "${inputs.ryan-nvim}/pi/.pi/agent/skills"
         ];
       };
