@@ -38,7 +38,11 @@
     };
     psysonic.url = "github:Psysonic/psysonic";
     llm-agents.url = "github:numtide/llm-agents.nix";
-    rigup.url = "github:YPares/rigup.nix";
+    rigup = {
+      url = "github:YPares/rigup.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.llm-agents.follows = "llm-agents";
+    };
 
     # Track the integration branch until the riglets PR is merged.
     riglets = {
