@@ -11,13 +11,13 @@ The **riglets** flake owns the agent experience:
 - `obsidian` provides the shared Obsidian skill.
 - Language riglets provide their own toolchains, instructions, and language-specific integrations (including the Effect-aware TypeScript language-server wrapper).
 
-Language rigs import the personal agent foundation, so selecting a language rig composes its tools and docs with Pi and your personal agent setup. NixOS does not maintain a parallel list of agent packages, language tools, extensions, or skills.
+Language riglets are agent-neutral. Selecting Haskell or TypeScript does not select Pi, personal settings, or Obsidian. A project opts into those independently in its own `rigup.toml`. This machine intentionally selects the `ryan-agents` convenience rig because it is the personal deployment.
 
 ## Deployment responsibilities
 
 `agents.nix` is a deployment adapter:
 
-- Adds the composed `agents` rig's `toolRoot/bin` to `home.sessionPath` and installs its rigup Pi `entrypoint` on Linux. The entrypoint also prepends the tool root for launch contexts that do not source Home Manager session variables.
+- Adds the explicitly selected `ryan-agents` rig's `toolRoot/bin` to `home.sessionPath` and installs its rigup Pi `entrypoint` on Linux. The entrypoint also prepends the tool root for launch contexts that do not source Home Manager session variables.
 - Materializes the personal rig's config files at Pi, Bun/npm, and Herdr user paths.
 - Supplies an empty-by-default `programs.piAgent.mcpServers` extension point.
 - Leaves credentials and host-specific integration in the deployment layer.
@@ -50,9 +50,9 @@ Keep credentials in the secret manager/environment rather than committing litera
 
 ## Project activation
 
-Select a language rig in the project's `rigup.toml`. For example, a TypeScript rig composes the Pi foundation, personal configuration, shared skills, TypeScript tools, and the Effect-aware TypeScript language-server wrapper. From the project root, launch the composed agent with `rigup run .#typescript` (or `rigup run .#haskell`). Use `rigup shell .#typescript` when you want the tool environment without launching Pi. The project's rigup Pi entrypoint supplies that project's manifest and docs to Pi.
+Select the exact capabilities a project needs in its `rigup.toml`. For example, `my-riglets = ["typescript"]` gives the project TypeScript tools only. Add `"pi"` to opt into the shared Pi harness; add `"pi-personal"` only if the project owner wants this personal setup; add `"obsidian"` only if the Obsidian workflow is useful. A project can choose another harness or no agent at all.
 
-The global NixOS deployment only installs the personal `agents` rig. It does not install every language toolchain or every language skill.
+The global NixOS deployment intentionally installs the personal `ryan-agents` rig. This is a machine-level choice and is not inherited by project language rigs. It does not install every language toolchain or every language skill.
 
 ## Editing
 
