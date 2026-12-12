@@ -52,7 +52,7 @@
 
     # Pin the current Riglets PR head until it is merged.
     riglets = {
-      url = "github:ryanbas21/riglets/40870f3d3764ec20cf7cf6476731e423ea1cb25b";
+      url = "github:ryanbas21/riglets/425c339cedaacb954b31dca5f3837a6a66f1d577";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.llm-agents.follows = "llm-agents";
       inputs.rigup.follows = "rigup";
