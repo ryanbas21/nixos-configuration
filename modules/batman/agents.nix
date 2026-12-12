@@ -32,7 +32,9 @@
       # its PATH — scoped to pi, not the user session or systemPackages.
       piWrapped = pkgs.symlinkJoin {
         name = "pi";
-        # Pi and Bun are supplied by the shared rig; this wrapper only adds\n        # machine-level runtime dependencies required by the extensions.\n        paths = [ agentRig.toolRoot ];
+        # Pi and Bun are supplied by the shared rig; this wrapper only adds
+        # machine-level runtime dependencies required by the extensions.
+        paths = [ agentRig.toolRoot ];
         nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
         postBuild = ''
           wrapProgram $out/bin/pi --prefix PATH : ${
