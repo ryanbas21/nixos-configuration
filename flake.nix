@@ -44,6 +44,12 @@
       inputs.llm-agents.follows = "llm-agents";
     };
 
+    # Default deployment model-routing policy, independently editable here.
+    model-router = {
+      url = "path:./config/model-router";
+      flake = false;
+    };
+
     # Track the integration branch until the riglets PR is merged.
     riglets = {
       url = "github:ryanbas21/riglets/fb47242ac0e798e3eab6c4f4998653d23a7cf8a4";
@@ -51,6 +57,7 @@
       inputs.llm-agents.follows = "llm-agents";
       inputs.rigup.follows = "rigup";
       inputs.personal-dotfiles.follows = "ryan-nvim";
+      inputs.model-router.follows = "model-router";
     };
 
     flake-parts.url = "github:hercules-ci/flake-parts";
