@@ -8,19 +8,24 @@
       system = pkgs.stdenv.hostPlatform.system;
       llm-agents = inputs.llm-agents.packages.${system};
       agentRig = inputs.riglets.rigs.${system}.agents;
-      sharedSkills = pkgs.symlinkJoin {
-        name = "pi-shared-skills";
-        paths = [
-          agentRig.docRoot
-          inputs.riglets.rigs.${system}.haskell.docRoot
-          inputs.riglets.rigs.${system}.typescript.docRoot
-          inputs.riglets.rigs.${system}.ocaml.docRoot
-          inputs.riglets.rigs.${system}.gleam.docRoot
-          inputs.riglets.rigs.${system}.purescript.docRoot
-          inputs.riglets.rigs.${system}.rescript.docRoot
-          "${inputs.ryan-nvim}/pi/.pi/agent/skills"
-        ];
-      };
+      languageSkills = pkgs.runCommandLocal "pi-language-skills" { } ''
+        mkdir -p $out
+        ln -s ${inputs.riglets.rigs.${system}.haskell.docAttrs.haskell} $out/haskell
+        ln -s ${inputs.riglets.rigs.${system}.typescript.docAttrs.typescript} $out/typescript
+        ln -s ${inputs.riglets.rigs.${system}.ocaml.docAttrs.ocaml} $out/ocaml
+        ln -s ${inputs.riglets.rigs.${system}.gleam.docAttrs.gleam} $out/gleam
+        ln -s ${inputs.riglets.rigs.${system}.purescript.docAttrs.purescript} $out/purescript
+        ln -s ${inputs.riglets.rigs.${system}.rescript.docAttrs.rescript} $out/rescript
+      '';
+      sharedSkills = pkgs.runCommandLocal "pi-shared-skills" { } ''
+        mkdir -p $out
+        for source in ${agentRig.docRoot} ${languageSkills} ${inputs.ryan-nvim}/pi/.pi/agent/skills; do
+          for skill in "$source"/*; do
+            [ -e "$skill" ] || continue
+            ln -sfn "$skill" "$out/$(basename "$skill")"
+          done
+        done
+      '';
       nodeGyp = pkgs.writeShellScriptBin "node-gyp" ''
         exec "${pkgs.nodejs}/bin/node" \
           "${pkgs.nodejs}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js" "$@"
@@ -224,7 +229,6 @@
       # on the Intel Mac export throws "attribute 'x86_64-darwin' missing".
       home.packages = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
         piWrapped
-        pkgs.bun
         # inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.openskills
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.plannotator
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.plannotator-tui
