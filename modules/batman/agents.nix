@@ -43,7 +43,7 @@
         # The upstream rigup Pi entrypoint injects RIG_MANIFEST/RIG_DOCS and
         # starts Pi with the composed rig's manifest in its system prompt.
         home.packages = lib.mkIf (isLinux && agentRig ? entrypoint) [
-          agentRig.toolRoot
+          (lib.lowPrio agentRig.toolRoot)
           agentRig.entrypoint
         ];
 
