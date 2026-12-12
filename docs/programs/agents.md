@@ -19,9 +19,9 @@ NixOS does not install Pi or Bun, define Pi preferences, or aggregate every lang
 
 `agents.nix` is intentionally a thin adapter:
 
-- Materializes `agents.configRoot` Pi settings into `~/.pi/agent/`.
+- Materializes `agents.configRoot` into the user's config locations (Pi settings, fzf, Bun/npm policy, and herdr config).
 - Supplies an empty-by-default `programs.piAgent.mcpServers` option for deployment-specific MCP servers.
-- Keeps the deployment-owned MCP extension point and the existing herdr configuration integration.
+- Keeps only the deployment-owned MCP extension point and credential/host integration.
 
 For example:
 
@@ -38,7 +38,7 @@ Keep credentials in the secret manager/environment rather than committing litera
 
 ## Personal preferences
 
-Change Pi settings and model-router defaults in `riglets/pi-personal/config/.pi/agent/`, not in this repository. The riglet can be composed into your personal `agents` rig without forcing those preferences on other users or projects.
+Change Pi settings, model-router defaults, fzf preferences, package-manager policy, and herdr preferences in `riglets/pi-personal/config/`, not in this repository. The riglet can be composed into your personal `agents` rig without forcing those preferences on other users or projects.
 
 ## Editing
 
