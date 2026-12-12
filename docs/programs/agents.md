@@ -17,7 +17,7 @@ Language rigs import the personal agent foundation, so selecting a language rig 
 
 `agents.nix` is a deployment adapter:
 
-- Deploys the composed `agents` rig's `toolRoot` and rigup Pi `entrypoint` on Linux.
+- Adds the composed `agents` rig's `toolRoot/bin` to `home.sessionPath` and installs its rigup Pi `entrypoint` on Linux. The entrypoint also prepends the tool root for launch contexts that do not source Home Manager session variables.
 - Materializes the personal rig's config files at Pi, Bun/npm, and Herdr user paths.
 - Supplies an empty-by-default `programs.piAgent.mcpServers` extension point.
 - Leaves credentials and host-specific integration in the deployment layer.
