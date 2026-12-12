@@ -42,8 +42,15 @@
         # second package list for Pi, Bun, RTK, Herdr, or their dependencies.
         # The upstream rigup Pi entrypoint injects RIG_MANIFEST/RIG_DOCS and
         # starts Pi with the composed rig's manifest in its system prompt.
+        # Keep the rig's tools on PATH without adding the whole toolRoot
+        # to home.packages, where its binaries can collide with host-owned
+        # versions (git, gcc, etc.). The Pi entrypoint also prepends this
+        # same toolRoot for PATH-poor launch contexts.
+        home.sessionPath = lib.mkIf isLinux [
+          "${agentRig.toolRoot}/bin"
+        ];
+
         home.packages = lib.mkIf (isLinux && agentRig ? entrypoint) [
-          (lib.lowPrio agentRig.toolRoot)
           agentRig.entrypoint
         ];
 
