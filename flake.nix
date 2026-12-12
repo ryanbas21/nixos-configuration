@@ -50,6 +50,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.llm-agents.follows = "llm-agents";
       inputs.rigup.follows = "rigup";
+      inputs.personal-dotfiles.follows = "ryan-nvim";
     };
 
     flake-parts.url = "github:hercules-ci/flake-parts";
