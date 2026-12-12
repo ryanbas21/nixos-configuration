@@ -46,7 +46,7 @@
 
     # Default deployment model-routing policy, independently editable here.
     model-router = {
-      url = "path:./config/model-router";
+      url = "github:ryanbas21/nixos-configuration/feat/agents-riglets-integration?dir=config/model-router";
       flake = false;
     };
 
