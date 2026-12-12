@@ -60,9 +60,6 @@ programs.piAgent.mcpServers = {
   my-server = {
     command = "${pkgs.my-mcp-server}/bin/my-mcp-server";
     args = [ "--stdio" ];
-    env = {
-      API_TOKEN = "${API_TOKEN}";
-    };
   };
 };
 ```
