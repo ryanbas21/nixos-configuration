@@ -58,7 +58,7 @@ configuration:
 ```nix
 programs.piAgent.mcpServers = {
   my-server = {
-    command = "${pkgs.my-mcp-server}/bin/my-mcp-server";
+    command = "my-mcp-server";
     args = [ "--stdio" ];
   };
 };
