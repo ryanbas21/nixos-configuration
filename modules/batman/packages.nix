@@ -30,10 +30,10 @@
         inputs.psysonic.packages.${pkgs.stdenv.hostPlatform.system}.psysonic
         inputs.rigup.packages.${pkgs.stdenv.hostPlatform.system}.rigup
 
-        # Add temperature monitoring
+        # Tor Browser is available only on Linux.
         pkgs.tor-browser
 
-        # Add temperature monitoring
+        # Temperature monitoring.
         pkgs.lm_sensors
         pkgs.btop
 
