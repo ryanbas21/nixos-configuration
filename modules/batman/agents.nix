@@ -10,7 +10,7 @@
     let
       system = pkgs.stdenv.hostPlatform.system;
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
-      agentRig = inputs.riglets.rigs.${system}.agents;
+      agentRig = inputs.riglets.rigs.${system}.ryan-agents;
       piSkills = pkgs.runCommandLocal "pi-global-skills" { } ''
         mkdir -p "$out"
 
