@@ -108,7 +108,7 @@ jobs:
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
       - name: Report resolved riglets lock entry
         run: |
-          nix flake metadata --json | jq -c '{root: .locks.nodes.root.inputs, riglets: .locks.nodes.riglets, personalDotfiles: .locks.nodes.personal-dotfiles}'
+          nix flake metadata --json | jq -c '{root: .locks.nodes.root.inputs, riglets: .locks.nodes.riglets, personalDotfiles: .locks.nodes["personal-dotfiles"]}'
       - name: Warm eval-context sources
         # flake check --no-build cannot realize eval-context sources on a
         # cold store: vicinae's mkRayCastExtension filters the raycast
