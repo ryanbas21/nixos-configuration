@@ -50,7 +50,7 @@ Keep credentials in the secret manager/environment rather than committing litera
 
 ## Project activation
 
-Select a language rig in the project's `rigup.toml`. For example, a TypeScript rig composes the Pi foundation, personal configuration, shared skills, TypeScript tools, and the Effect-aware TypeScript language-server wrapper. The project's rigup Pi entrypoint supplies that project's manifest and docs to Pi.
+Select a language rig in the project's `rigup.toml`. For example, a TypeScript rig composes the Pi foundation, personal configuration, shared skills, TypeScript tools, and the Effect-aware TypeScript language-server wrapper. From the project root, launch the composed agent with `rigup run .#typescript` (or `rigup run .#haskell`). Use `rigup shell .#typescript` when you want the tool environment without launching Pi. The project's rigup Pi entrypoint supplies that project's manifest and docs to Pi.
 
 The global NixOS deployment only installs the personal `agents` rig. It does not install every language toolchain or every language skill.
 
