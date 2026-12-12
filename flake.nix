@@ -71,6 +71,13 @@
 
     rigup.url = "github:YPares/rigup.nix";
 
+    # Shared agent harness, skills and language riglets.
+    riglets = {
+      url = "github:ryanbas21/riglets";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.llm-agents.follows = "llm-agents";
+    };
+
     flake-parts.url = "github:hercules-ci/flake-parts";
 
     # Pre-commit hooks as flake-parts modules (the flake formerly known
