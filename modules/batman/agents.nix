@@ -5,7 +5,16 @@
 {
   users.batman.home.base = { lib, pkgs, ... }:
     let
-      llm-agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+      system = pkgs.stdenv.hostPlatform.system;
+      llm-agents = inputs.llm-agents.packages.${system};
+      agentRig = inputs.riglets.rigs.${system}.agents;
+      sharedSkills = pkgs.symlinkJoin {
+        name = "pi-shared-skills";
+        paths = [
+          agentRig.docRoot
+          "${inputs.ryan-nvim}/pi/.pi/agent/skills"
+        ];
+      };
       nodeGyp = pkgs.writeShellScriptBin "node-gyp" ''
         exec "${pkgs.nodejs}/bin/node" \
           "${pkgs.nodejs}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js" "$@"
@@ -17,7 +26,7 @@
       # its PATH — scoped to pi, not the user session or systemPackages.
       piWrapped = pkgs.symlinkJoin {
         name = "pi";
-        paths = [ llm-agents.pi ];
+        # Pi and Bun are supplied by the shared rig; this wrapper only adds\n        # machine-level runtime dependencies required by the extensions.\n        paths = [ agentRig.toolRoot ];
         nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
         postBuild = ''
           wrapProgram $out/bin/pi --prefix PATH : ${
