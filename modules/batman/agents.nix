@@ -1,8 +1,7 @@
 # Agent deployment integration for batman.
 #
-# The selected rig owns its tools, Pi entrypoint, preferences and skills.
-# This module only deploys the composed personal agent rig and supplies
-# machine-owned credentials / optional MCP configuration.
+# The selected rig owns the agent experience. This module deploys it on Linux
+# and supplies machine-owned credentials / optional MCP configuration.
 { inputs, ... }:
 
 {
@@ -10,7 +9,11 @@
     let
       system = pkgs.stdenv.hostPlatform.system;
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
-      agentRig = inputs.riglets.rigs.${system}.ryan-agents;
+
+      # riglets currently exports the personal deployment for Linux only.
+      # Keep the reference lazy and out of the Darwin Home Manager config.
+      agentRig = if isLinux then inputs.riglets.rigs.${system}.ryan-agents else null;
+
       piSkills = pkgs.runCommandLocal "pi-global-skills" { } ''
         mkdir -p "$out"
 
@@ -29,8 +32,6 @@
       '';
     in
     {
-      # This is a Home Manager module. Once it declares options, its
-      # configuration assignments must be nested under config.
       options.programs.piAgent.mcpServers = lib.mkOption {
         type = lib.types.attrsOf lib.types.anything;
         default = { };
@@ -38,14 +39,9 @@
       };
 
       config = {
-        # Consume the composed rig as a unit. NixOS does not maintain a
-        # second package list for Pi, Bun, RTK, Herdr, or their dependencies.
-        # The upstream rigup Pi entrypoint injects RIG_MANIFEST/RIG_DOCS and
-        # starts Pi with the composed rig's manifest in its system prompt.
-        # Keep the rig's tools on PATH without adding the whole toolRoot
-        # to home.packages, where its binaries can collide with host-owned
-        # versions (git, gcc, etc.). The Pi entrypoint also prepends this
-        # same toolRoot for PATH-poor launch contexts.
+        # Pi and its personal configuration are a Linux deployment choice.
+        # Do not evaluate the riglets output on Intel macOS, where this
+        # repository intentionally does not export the personal agent rig.
         home.sessionPath = lib.mkIf isLinux [
           "${agentRig.toolRoot}/bin"
         ];
@@ -54,26 +50,27 @@
           agentRig.entrypoint
         ];
 
-        # Materialize the personal rig's config at conventional user paths.
-        home.file.".pi/agent/settings.json".source =
-          "${agentRig.configRoot}/.pi/agent/settings.json";
-        home.file.".pi/agent/model-router.json".source =
-          "${agentRig.configRoot}/.pi/agent/model-router.json";
-        home.file.".pi/agent/fzf.json".source =
-          "${agentRig.configRoot}/.pi/agent/fzf.json";
-        home.file.".pi/agent/skills" = {
-          source = piSkills;
-          recursive = true;
-        };
-        home.file.".npmrc".source = "${agentRig.configRoot}/.npmrc";
-        home.file.".bunfig.toml".source = "${agentRig.configRoot}/.bunfig.toml";
-        home.file.".config/herdr/config.toml".source =
-          "${agentRig.configRoot}/herdr/config.toml";
+        home.file = lib.mkIf isLinux {
+          ".pi/agent/settings.json".source =
+            "${agentRig.configRoot}/.pi/agent/settings.json";
+          ".pi/agent/model-router.json".source =
+            "${agentRig.configRoot}/.pi/agent/model-router.json";
+          ".pi/agent/fzf.json".source =
+            "${agentRig.configRoot}/.pi/agent/fzf.json";
+          ".pi/agent/skills" = {
+            source = piSkills;
+            recursive = true;
+          };
+          ".npmrc".source = "${agentRig.configRoot}/.npmrc";
+          ".bunfig.toml".source = "${agentRig.configRoot}/.bunfig.toml";
+          ".config/herdr/config.toml".source =
+            "${agentRig.configRoot}/herdr/config.toml";
 
-        # Pi's MCP adapter expects a top-level mcpServers object.
-        # Empty by default; credentials remain outside the Nix store.
-        home.file.".pi/agent/mcp.json".text = builtins.toJSON {
-          mcpServers = config.programs.piAgent.mcpServers;
+          # Pi's MCP adapter expects a top-level mcpServers object.
+          # Empty by default; credentials remain outside the Nix store.
+          ".pi/agent/mcp.json".text = builtins.toJSON {
+            mcpServers = config.programs.piAgent.mcpServers;
+          };
         };
       };
     };
