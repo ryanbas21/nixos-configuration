@@ -116,6 +116,8 @@ jobs:
         # everything else substitutes from nix-configs. Same caveat for
         # any fresh machine: build before the first flake check.
         run: nix build --no-link .#homeConfigurations.ryan-linux.activationPackage
+      - name: Report resolved riglets lock entry
+        run: nix flake metadata --json | jq -c '{root: .locks.nodes.root.inputs, riglets: .locks.nodes.riglets, personalDotfiles: .locks.nodes.personal-dotfiles}'
       - name: Evaluate all flake outputs
         run: nix flake check --no-build
   build-homes:
