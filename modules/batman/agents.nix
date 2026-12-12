@@ -26,10 +26,6 @@
       home.file.".pi/agent/model-router.json".source =
         "${agentRig.configRoot}/.pi/agent/model-router.json";
 
-      # Personal fzf configuration remains sourced from the dotfiles repo
-      # until it is folded into the personal Pi riglet.
-      home.file.".pi/agent/fzf.json".source =
-        "${inputs.ryan-nvim}/pi/.pi/agent/fzf.json";
 
       # MCP configuration is intentionally deployment-owned and empty by
       # default: users opt into their own servers and provide credentials
