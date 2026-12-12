@@ -4,9 +4,10 @@
 
 ## The tool bundle
 
-From the **llm-agents** flake input (github:numtide/llm-agents.nix, own
-nixpkgs pin — which is why its tools substitute from
-`cache.numtide.com`, see [nix caches](nix-caches.md)):
+The shared Pi harness and Bun runtime come from the **riglets** flake input.
+The remaining agent utilities come from **llm-agents** (github:numtide/llm-agents.nix,
+own nixpkgs pin — which is why its tools substitute from `cache.numtide.com`,
+see [nix caches](nix-caches.md)):
 
 | Tool | What it is |
 |---|---|
@@ -44,9 +45,32 @@ packages. Assigned to `home.base`, so the laptop gets the bundle too.
   never reads it), with zai GLM tiers:
   `glm-5.3`+high thinking for `high`, `glm-5.2`+medium for `medium`,
   `glm-5.0`+medium for `low`.
-- **`fzf.json` + `skills/`**: sourced **from the dotfiles repo** (the
-  `ryan-nvim` input, same tree nvf reads) — recursive copy for skills.
-- **`mcp.json`**: deliberately empty (`piMcp = { }`).
+- **`fzf.json`**: sourced from the dotfiles repo (`ryan-nvim`).
+- **`skills/`**: composed from the shared `agents` rig, the language rigs,
+  and the personal skills in `ryan-nvim`.
+- **`mcp.json`**: user-extensible through the `programs.piAgent.mcpServers`
+  Home Manager option. It defaults to an empty attrset; no MCP servers are
+  imposed by the shared rig.
+
+For example, add a server in the `users.batman.home.base` Home Manager
+configuration:
+
+```nix
+programs.piAgent.mcpServers = {
+  my-server = {
+    command = "${pkgs.my-mcp-server}/bin/my-mcp-server";
+    args = [ "--stdio" ];
+    env = {
+      API_TOKEN = "${API_TOKEN}";
+    };
+  };
+};
+```
+
+Keep credentials in the secret manager/environment rather than committing
+literal tokens. Pi's MCP configuration is kept in the deployment layer: rigup
+currently does not generate Pi MCP configuration, so riglets remain free
+of harness-specific MCP assumptions.
 
 ## The ZAI key flow
 
