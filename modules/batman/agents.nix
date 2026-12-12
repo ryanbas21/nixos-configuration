@@ -31,7 +31,7 @@
         postBuild = ''
           wrapProgram $out/bin/pi --prefix PATH : ${
             pkgs.lib.makeBinPath [
-              pkgs.bun # npmCommand = [ "bun" ]
+              agentRig.toolRoot # Pi and Bun supplied by the rig
               pkgs.nodejs
               pkgs.typescript-language-server # pi-lsp-tools TS LSP (loads tsconfig plugins: @effect/language-service)
               nodeGyp
