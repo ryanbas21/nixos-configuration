@@ -6,22 +6,21 @@
 
 The **riglets** flake owns the agent experience:
 
-- `pi` provides the Pi executable and Bun runtime.
-- `pi-personal` provides personal Pi settings and model-router defaults.
+- `pi` reuses rigup's Pi entrypoint, which exposes the composed rig's tools and documentation, sets `RIG_DOCS` and `RIG_MANIFEST`, and injects the rig manifest into Pi's system prompt.
+- `pi-personal` owns personal Pi settings, extensions, model-router defaults, Herdr configuration, package-manager policy, supporting tools, and the existing personal skill library.
 - `obsidian` provides the shared Obsidian skill.
-- Language rigs provide their own toolchains and language skills when selected by a project.
+- Language riglets provide their own toolchains, instructions, and language-specific integrations (including the Effect-aware TypeScript language-server wrapper).
 
-The `agents` rig composes the shared Pi runtime, personal preferences, and shared skills. Each language rig composes the reusable Pi runtime, your personal Pi configuration/utilities, shared skills, and only that language's capabilities.
-
-NixOS does not install Pi or Bun, define Pi preferences, or aggregate every language skill globally. Use the project's rigup shell (or the composed `agents` rig) to put Pi and its runtime on PATH.
+Language rigs import the personal agent foundation, so selecting a language rig composes its tools and docs with Pi and your personal agent setup. NixOS does not maintain a parallel list of agent packages, language tools, extensions, or skills.
 
 ## Deployment responsibilities
 
-`agents.nix` is intentionally a thin adapter:
+`agents.nix` is a deployment adapter:
 
-- Materializes `agents.configRoot` into the user's config locations (Pi settings, fzf, Bun/npm policy, and herdr config).
-- Supplies an empty-by-default `programs.piAgent.mcpServers` option for deployment-specific MCP servers.
-- Keeps only the deployment-owned MCP extension point and credential/host integration.
+- Deploys the composed `agents` rig's `toolRoot` and rigup Pi `entrypoint` on Linux.
+- Materializes the personal rig's config files at Pi, Bun/npm, and Herdr user paths.
+- Supplies an empty-by-default `programs.piAgent.mcpServers` extension point.
+- Leaves credentials and host-specific integration in the deployment layer.
 
 For example:
 
@@ -34,14 +33,30 @@ programs.piAgent.mcpServers = {
 };
 ```
 
-Keep credentials in the secret manager/environment rather than committing literal tokens. Pi API credentials are supplied independently of riglet configuration; a riglet defines provider/model preferences, never secrets.
+Pi's MCP adapter expects this serialized shape:
 
-## Personal preferences
+```json
+{
+  "mcpServers": {
+    "my-server": {
+      "command": "my-mcp-server",
+      "args": ["--stdio"]
+    }
+  }
+}
+```
 
-Change Pi settings, model-router defaults, fzf preferences, package-manager policy, and herdr preferences in `riglets/pi-personal/config/`, not in this repository. The riglet can be composed into your personal `agents` rig without forcing those preferences on other users or projects.
+Keep credentials in the secret manager/environment rather than committing literal tokens. Riglets define provider/model preferences, never API secrets.
+
+## Project activation
+
+Select a language rig in the project's `rigup.toml`. For example, a TypeScript rig composes the Pi foundation, personal configuration, shared skills, TypeScript tools, and the Effect-aware TypeScript language-server wrapper. The project's rigup Pi entrypoint supplies that project's manifest and docs to Pi.
+
+The global NixOS deployment only installs the personal `agents` rig. It does not install every language toolchain or every language skill.
 
 ## Editing
 
-- Change reusable tools, skills, and personal agent preferences in the riglets repository.
-- Change credentials and host-specific integration here.
-- Select language riglets in each project's `rigup.toml`; do not add every language's tools or skills to the host.
+- Change reusable tools, skills, extensions, and personal preferences in the riglets repository.
+- Change credentials and genuinely host-specific integration here.
+- Add MCP servers through `programs.piAgent.mcpServers`, with credentials supplied externally.
+- Select project capabilities in each project's `rigup.toml`.
