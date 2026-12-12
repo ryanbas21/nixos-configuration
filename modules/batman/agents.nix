@@ -11,6 +11,22 @@
       system = pkgs.stdenv.hostPlatform.system;
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
       agentRig = inputs.riglets.rigs.${system}.agents;
+      piSkills = pkgs.runCommandLocal "pi-global-skills" { } ''
+        mkdir -p "$out"
+
+        # Shared riglet docs (e.g. Obsidian) become native Pi skills.
+        for skill in ${agentRig.docRoot}/*; do
+          [ -d "$skill" ] || continue
+          ln -sfn "$skill" "$out/$(basename "$skill")"
+        done
+
+        # Preserve personal skills from pi-personal; they take precedence
+        # over a shared skill with the same directory name.
+        for skill in ${agentRig.configRoot}/.pi/agent/skills/*; do
+          [ -e "$skill" ] || continue
+          ln -sfn "$skill" "$out/$(basename "$skill")"
+        done
+      '';
     in
     {
       # This is a Home Manager module. Once it declares options, its
@@ -39,7 +55,7 @@
         home.file.".pi/agent/fzf.json".source =
           "${agentRig.configRoot}/.pi/agent/fzf.json";
         home.file.".pi/agent/skills" = {
-          source = "${agentRig.configRoot}/.pi/agent/skills";
+          source = piSkills;
           recursive = true;
         };
         home.file.".npmrc".source = "${agentRig.configRoot}/.npmrc";
