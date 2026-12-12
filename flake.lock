@@ -665,8 +665,10 @@
     "rigup": {
       "inputs": {
         "blueprint": "blueprint",
-        "llm-agents": "llm-agents_2",
-        "nixpkgs": "nixpkgs_6"
+        "llm-agents": "llm-agents",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
       },
       "locked": {
         "lastModified": 1796538306,
