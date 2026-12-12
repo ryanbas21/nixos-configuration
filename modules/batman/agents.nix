@@ -18,13 +18,6 @@
         description = "Additional Pi MCP server configuration using Pi's mcp.json schema. Supply credentials through the user's secret manager.";
       };
 
-      # These are supporting agent utilities, not the Pi runtime itself.
-      # Pi and its JavaScript runtime are provided by the selected riglet.
-      home.packages = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
-        inputs.llm-agents.packages.${system}.plannotator
-        inputs.llm-agents.packages.${system}.plannotator-tui
-        inputs.llm-agents.packages.${system}.herdr
-      ];
 
       # Materialize the selected personal riglet's configuration at Pi's
       # user config location. NixOS does not define Pi preferences.
