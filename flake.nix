@@ -46,7 +46,7 @@
 
     # The routing policy is owned here; Riglets reads it from this repository root.
     model-router = {
-      url = "github:ryanbas21/nixos-configuration/feat/agents-riglets-integration";
+      url = "path:./config/model-router";
       flake = false;
     };
 
