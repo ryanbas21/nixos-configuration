@@ -46,7 +46,7 @@
 
     # Track the integration branch until the riglets PR is merged.
     riglets = {
-      url = "github:ryanbas21/riglets/fbe54810df60877fbd0fbaa464ef26947a621548";
+      url = "github:ryanbas21/riglets/da17193c00ed3a288b1d01d31269591246964206";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.llm-agents.follows = "llm-agents";
       inputs.rigup.follows = "rigup";
