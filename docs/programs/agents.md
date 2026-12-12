@@ -11,7 +11,7 @@ The **riglets** flake owns the agent experience:
 - `obsidian` provides the shared Obsidian skill.
 - Language rigs provide their own toolchains and language skills when selected by a project.
 
-The `agents` rig composes the shared Pi runtime, personal preferences, and shared skills. Project rigs compose the reusable Pi/runtime foundation and only the language-specific capabilities they need.
+The `agents` rig composes the shared Pi runtime, personal preferences, and shared skills. Each language rig composes the reusable Pi runtime, your personal Pi configuration/utilities, shared skills, and only that language's capabilities.
 
 NixOS does not install Pi or Bun, define Pi preferences, or aggregate every language skill globally. Use the project's rigup shell (or the composed `agents` rig) to put Pi and its runtime on PATH.
 
