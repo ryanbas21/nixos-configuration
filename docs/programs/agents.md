@@ -21,7 +21,7 @@ NixOS does not install Pi or Bun, define Pi preferences, or aggregate every lang
 
 - Materializes `agents.configRoot` Pi settings into `~/.pi/agent/`.
 - Supplies an empty-by-default `programs.piAgent.mcpServers` option for deployment-specific MCP servers.
-- Keeps supporting host utilities and the existing herdr config integration.
+- Keeps the deployment-owned MCP extension point and the existing herdr configuration integration.
 
 For example:
 
