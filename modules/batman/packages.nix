@@ -22,7 +22,6 @@
         # the repo's ops surface — Justfile recipes (just check, just
         # rebuild, just usbguard-add, …); see docs/operations.md
         just
-        tor-browser
       ])
 
       # Linux-only
@@ -30,6 +29,9 @@
         inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
         inputs.psysonic.packages.${pkgs.stdenv.hostPlatform.system}.psysonic
         inputs.rigup.packages.${pkgs.stdenv.hostPlatform.system}.rigup
+
+        # Add temperature monitoring
+        pkgs.tor-browser
 
         # Add temperature monitoring
         pkgs.lm_sensors
