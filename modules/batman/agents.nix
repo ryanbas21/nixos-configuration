@@ -3,7 +3,7 @@
 
 
 {
-  users.batman.home.base = { lib, pkgs, ... }:
+  users.batman.home.base = { config, lib, pkgs, ... }:
     let
       system = pkgs.stdenv.hostPlatform.system;
       llm-agents = inputs.llm-agents.packages.${system};
@@ -128,7 +128,6 @@
         });
         process.stdin.on("end", () => child.stdin.end());
       '';
-      piMcp = { };
       piModelRouter = {
         maxSessionBudget = 1.0;
         # No enableOnNewSession here: pi-model-router 0.4.4 never reads
@@ -214,6 +213,12 @@
 
     in
     {
+      options.programs.piAgent.mcpServers = lib.mkOption {
+        type = lib.types.attrsOf lib.types.anything;
+        default = { };
+        description = "Additional Pi MCP server configuration using Pi's mcp.json schema. Supply credentials through the user's secret manager.";
+      };
+
       # Linux-only: llm-agents exports no x86_64-darwin packages (its
       # per-system set stops at aarch64/x86_64-linux), so forcing these
       # on the Intel Mac export throws "attribute 'x86_64-darwin' missing".
@@ -257,11 +262,11 @@
         "${inputs.ryan-nvim}/pi/.pi/agent/fzf.json";
 
       home.file.".pi/agent/skills" = {
-        source = "${inputs.ryan-nvim}/pi/.pi/agent/skills/";
+        source = sharedSkills;
         recursive = true;
       };
       home.file.".pi/agent/mcp.json".text =
-        builtins.toJSON piMcp;
+        builtins.toJSON config.programs.piAgent.mcpServers;
 
       # herdr config sourced from the dotfiles repo, same as the pi
       # files above — one source of truth for agent tooling config.
