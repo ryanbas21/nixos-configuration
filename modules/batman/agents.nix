@@ -25,6 +25,12 @@
         "${agentRig.configRoot}/.pi/agent/settings.json";
       home.file.".pi/agent/model-router.json".source =
         "${agentRig.configRoot}/.pi/agent/model-router.json";
+      home.file.".pi/agent/fzf.json".source =
+        "${agentRig.configRoot}/.pi/agent/fzf.json";
+      home.file.".npmrc".source = "${agentRig.configRoot}/.npmrc";
+      home.file.".bunfig.toml".source = "${agentRig.configRoot}/.bunfig.toml";
+      home.file.".config/herdr/config.toml".source =
+        "${agentRig.configRoot}/.config/herdr/config.toml";
 
 
       # MCP configuration is intentionally deployment-owned and empty by
@@ -33,9 +39,5 @@
       home.file.".pi/agent/mcp.json".text =
         builtins.toJSON config.programs.piAgent.mcpServers;
 
-      # herdr is a supporting session utility; its config remains in the
-      # dotfiles repo rather than being coupled to the generic Pi riglet.
-      home.file.".config/herdr/config.toml".source =
-        "${inputs.ryan-nvim}/herdr/.config/herdr/config.toml";
     };
 }
