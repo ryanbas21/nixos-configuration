@@ -106,9 +106,11 @@ jobs:
             # fails outright (2.35).
             substituters = https://nix-configs.cachix.org https://cache.nixos.org
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
-      - name: Report resolved riglets lock entry
+      - name: Resolve flake inputs and report the lock graph
         run: |
-          nix flake metadata --json | jq -c '{root: .locks.nodes.root.inputs, riglets: .locks.nodes.riglets, personalDotfiles: .locks.nodes["personal-dotfiles"]}'
+          nix flake lock
+          nix flake metadata --json | jq -c '{root: .locks.nodes.root.inputs, riglets: .locks.nodes.riglets, modelRouter: .locks.nodes["model-router"], personalDotfiles: .locks.nodes["personal-dotfiles"]}'
+          cat flake.lock
       - name: Warm eval-context sources
         # flake check --no-build cannot realize eval-context sources on a
         # cold store: vicinae's mkRayCastExtension filters the raycast
