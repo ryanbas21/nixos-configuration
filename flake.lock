@@ -665,7 +665,9 @@
     "rigup": {
       "inputs": {
         "blueprint": "blueprint",
-        "llm-agents": "llm-agents",
+        "llm-agents": [
+          "llm-agents"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
