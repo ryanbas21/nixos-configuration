@@ -158,10 +158,10 @@ jobs:
         # self-owned signing key), so CI was green before the cache
         # existed. The secrets context is not allowed in `if:`
         # expressions — the check is routed through env, which is
-        # allowed. Fork PRs never see secrets and skip the step.
+        # allowed. Fork PRs never see secrets and skip the step. Intel macOS also skips this optional cache setup because the action's default Cachix installer resolves unstable nixpkgs, which no longer supports x86_64-darwin.
         env:
           have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
-        if: env.have_cachix_keys == 'true'
+        if: runner.os == 'Linux' && env.have_cachix_keys == 'true'
         uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
         with:
           name: nix-configs
