@@ -164,9 +164,6 @@
     nixpkgs.config.allowUnfreePredicate = pkg:
       builtins.elem (lib.getName pkg) unfreeNames;
 
-    # Install firefox.
-    programs.firefox.enable = true;
-
     # Fish
     programs.fish.enable = true;
 
