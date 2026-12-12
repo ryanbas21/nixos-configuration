@@ -44,15 +44,15 @@
       inputs.llm-agents.follows = "llm-agents";
     };
 
-    # Default deployment model-routing policy, independently editable here.
+    # The routing policy is owned here; Riglets reads it from this repository root.
     model-router = {
-      url = "github:ryanbas21/nixos-configuration/feat/agents-riglets-integration?dir=config/model-router";
+      url = "github:ryanbas21/nixos-configuration/feat/agents-riglets-integration";
       flake = false;
     };
 
-    # Track the integration branch until the riglets PR is merged.
+    # Pin the current Riglets PR head until it is merged.
     riglets = {
-      url = "github:ryanbas21/riglets/142129bc08e64e3bceee9969025af091ea25ed8b";
+      url = "github:ryanbas21/riglets/40870f3d3764ec20cf7cf6476731e423ea1cb25b";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.llm-agents.follows = "llm-agents";
       inputs.rigup.follows = "rigup";
