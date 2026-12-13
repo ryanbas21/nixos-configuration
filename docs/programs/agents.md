@@ -2,84 +2,68 @@
 
 [← program notes](index.md) · module: `batman/agents.nix`
 
-## The tool bundle
+## Ownership
 
-From the **llm-agents** flake input (github:numtide/llm-agents.nix, own
-nixpkgs pin — which is why its tools substitute from
-`cache.numtide.com`, see [nix caches](nix-caches.md)):
+The **riglets** flake owns the agent experience:
 
-| Tool | What it is |
-|---|---|
-| **pi** | the coding-agent harness this config centers on |
-| openskills | skill/package discovery for pi |
-| plannotator | planning tool |
-| herdr | session herd manager |
-| rtk | runtime toolkit |
+- `pi` reuses rigup's Pi entrypoint, which exposes the composed rig's tools and documentation, sets `RIG_DOCS` and `RIG_MANIFEST`, and injects the rig manifest into Pi's system prompt.
+- `pi-personal` owns personal Pi settings, extensions, Herdr configuration, package-manager policy, supporting tools, the existing personal skill library, and its default model-router file.
+- `obsidian` provides the shared Obsidian skill.
+- Language riglets provide their own toolchains, instructions, and language-specific integrations (including the Effect-aware TypeScript language-server wrapper).
 
-Plus `pkgs.bun` — pi's `npmCommand` is set to `bun`, so extension/package
-installs run through bun, not npm.
+Language riglets are agent-neutral. Selecting Haskell or TypeScript does not select Pi, personal settings, or Obsidian. A project opts into those independently in its own `rigup.toml`. This machine intentionally selects the `ryan-agents` convenience rig because it is the personal deployment.
 
-All Linux-only (`mkIf isLinux`): llm-agents exports no x86_64-darwin
-packages. Assigned to `home.base`, so the laptop gets the bundle too.
+## Deployment responsibilities
 
-## What lands where
+`agents.nix` is a deployment adapter:
 
-`agents.nix` writes pi's config files into `~/.pi/agent/`:
+- Adds the explicitly selected `ryan-agents` rig's `toolRoot/bin` to `home.sessionPath` and installs its rigup Pi `entrypoint` on Linux. The entrypoint also prepends the tool root for launch contexts that do not source Home Manager session variables.
+- Materializes the personal rig's config files at Pi, Bun/npm, and Herdr user paths.
+- Supplies an empty-by-default `programs.piAgent.mcpServers` extension point.
+- Leaves credentials and host-specific integration in the deployment layer.
 
-- **`settings.json`** (declarative, from `piSettings`): theme
-  `catppuccin-mocha`, `defaultProvider = "zai-coding-plan"`,
-  `defaultModel = "router/auto"` (sessions start on the model
-  router's logical provider — see below), `defaultThinkingLevel =
-  "high"`, `hideThinkingBlock`, telemetry off,
-  and the extension package list — pi-resource-center, context-mode,
-  pi-studio, pi-subagents, pi-mcp-adapter, obsidian-notes,
-  pi-ralph-wiggum (from a git source), the model router, and more. Treat
-  this list as the source of truth; pi's own runtime additions land
-  outside it (and home-manager's `backupFileExtension` deals with drift
-  on re-activation).
-- **`model-router.json`**: budget-capped automatic model selection —
-  `maxSessionBudget = 1.0`, active from session start via
-  `settings.json`'s `defaultModel = "router/auto"` (the earlier
-  `enableOnNewSession` key was dead config: pi-model-router 0.4.4
-  never reads it), with zai GLM tiers:
-  `glm-5.3`+high thinking for `high`, `glm-5.2`+medium for `medium`,
-  `glm-5.0`+medium for `low`.
-- **`fzf.json` + `skills/`**: sourced **from the dotfiles repo** (the
-  `ryan-nvim` input, same tree nvf reads) — recursive copy for skills.
-- **`mcp.json`**: deliberately empty (`piMcp = { }`).
+For example:
 
-## The ZAI key flow
+```nix
+programs.piAgent.mcpServers = {
+  my-server = {
+    command = "my-mcp-server";
+    args = [ "--stdio" ];
+  };
+};
+```
 
-pi's default provider (`zai-coding-plan`) authenticates with
-`ZAI_API_KEY`. The chain:
+Pi's MCP adapter expects this serialized shape:
 
-1. `secrets/zai-api-key.age` — encrypted in the repo, desktop-only
-   (`home.pc`, declared in `agenix.nix`);
-2. activation decrypts it to `/run/user/1000/agenix/zai-api-key`
-   (tmpfs);
-3. fish's `interactiveShellInit` exports `ZAI_API_KEY` from that path —
-   **guarded by `test -r`** so the standalone machines (no secrets) just
-   skip it instead of erroring on every shell.
+```json
+{
+  "mcpServers": {
+    "my-server": {
+      "command": "my-mcp-server",
+      "args": ["--stdio"]
+    }
+  }
+}
+```
 
-Net effect: on the desktop the key is available to any interactive
-process; on the laptop/Mac pi runs without it (only local/offline
-flows).
+Keep credentials in the secret manager/environment rather than committing literal tokens. Riglets define provider/model preferences, never API secrets.
 
-## Release-age cooldown (npm and bun)
+## Model router
 
-`~/.npmrc` sets `min-release-age=7` and `~/.bunfig.toml` sets
-`minimumReleaseAge = 604800` (seconds — bun's unit): both refuse
-package versions published inside the last 7 days, the
-supply-chain blast-radius window behind Pareto Security's "Package
-managers delay new releases" check. Side effect: installing a
-brand-new release errors (npm ETARGET / bun "no matching version")
-— pi runtime-extension installs included; exempt a genuinely
-can't-wait name via `min-release-age-exclude` (npm) /
-`minimumReleaseAgeExcludes` (bun).
+The default model-routing policy ships with the Riglets `pi-personal` riglet alongside the rest of the personal Pi configuration. This deployment consumes that configuration as part of the selected `ryan-agents` composition; it does not maintain a second copy of the routing policy here.
+
+Change model selection and routing in the Riglets repository's `config/model-router/model-router.json`. The deployed Pi config is materialized from the selected rig during the Nix build.
+
+## Project activation
+
+Select the exact capabilities a project needs in its `rigup.toml`. For example, `my-riglets = ["typescript"]` gives the project TypeScript tools only. Add `"pi"` to opt into the shared Pi harness; add `"pi-personal"` only if the project owner wants this personal setup; add `"obsidian"` only if the Obsidian workflow is useful. A project can choose another harness or no agent at all.
+
+The global NixOS deployment intentionally installs the personal `ryan-agents` rig. This is a machine-level choice and is not inherited by project language rigs. It does not install every language toolchain or every language skill.
 
 ## Editing
 
-Everything above is plain Nix data → change and rebuild; there is no
-runtime-only state to preserve except pi's own installed packages.
-The provider/auth model means a new machine is one `fish` spawn away
-from working (after the [bootstrap](../bootstrap.md) key restore).
+- Change reusable tools, skills, and extensions in the Riglets repository.
+- Change model selection and routing in the Riglets repository's `config/model-router/model-router.json`.
+- Change credentials and genuinely host-specific integration here.
+- Add MCP servers through `programs.piAgent.mcpServers`, with credentials supplied externally.
+- Select project capabilities in each project's `rigup.toml`.
