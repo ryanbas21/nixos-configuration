@@ -44,9 +44,9 @@
       inputs.llm-agents.follows = "llm-agents";
     };
 
-    # Pin the current Riglets PR head until it is merged.
+    # Pin the merged Riglets release, not the pre-merge PR head.
     riglets = {
-      url = "github:ryanbas21/riglets/b32e4db81773bd043edea8f9160f6d5c862a81df";
+      url = "github:ryanbas21/riglets/db26e70ea04ee91cdbcf0086e1e890c489aa3ae4";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.llm-agents.follows = "llm-agents";
       inputs.rigup.follows = "rigup";
