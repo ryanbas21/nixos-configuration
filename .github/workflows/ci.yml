@@ -397,8 +397,8 @@ jobs:
     # the default derivation closure, which would flag bootstrap
     # toolchains and fixed-output sources that never ship). `needs: build-hosts` so this job pays only
     # for the scan: the closure it scans is already built and sitting in
-    # nix-configs by the time this runs. Fails the workflow on any
-    # Temporarily report-only: the scanner still runs and publishes its
+    # nix-configs by the time this runs. Temporarily report-only: the scanner
+    # still runs and publishes its findings in the job log, but advisories
     # findings in the job log, but untriaged advisories do not block builds.
     # Re-enable the gate after reviewing findings and documenting accepted CVEs
     # in security/vulnix-whitelist.toml; do not blanket-whitelist findings.
