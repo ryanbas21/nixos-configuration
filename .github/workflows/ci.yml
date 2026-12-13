@@ -111,15 +111,33 @@ jobs:
           # Resolve and report the lock graph using the checked-in lockfile.
           nix flake metadata --json | jq -c '{root: .locks.nodes.root.inputs, riglets: .locks.nodes.riglets}'
       - name: Warm eval-context sources
-        # flake check --no-build cannot realize eval-context sources on a
-        # cold store: vicinae's mkRayCastExtension filters the raycast
-        # monorepo at eval time, and those context drvs cannot be
-        # substituted — flake check dies with "path ... is not valid"
-        # (reproduced in a fresh local store; green locally only because
-        # the desktop's store is warm). A plain build realizes them, and
-        # everything else substitutes from nix-configs. Same caveat for
-        # any fresh machine: build before the first flake check.
-        run: nix build --no-link .#homeConfigurations.ryan-linux.activationPackage
+        # flake check --no-build needs the two Raycast sparse checkouts
+        # present because mkRayCastExtension reads them during evaluation.
+        # Build only those fixed-output fetches: building the whole Linux
+        # activation package here pulls in hundreds of unrelated packages
+        # (including large desktop apps) and can exhaust the runner's Nix
+        # daemon before the actual flake check starts.
+        run: |
+          nix build --no-link --expr '
+            let
+              pkgs = (builtins.getFlake (toString ./.)).inputs.vicinae.inputs.nixpkgs.legacyPackages.x86_64-linux;
+              raycastRev = "7b8979276d77b724ce032155bbc32046087efe47";
+            in [
+              (pkgs.fetchFromGitHub {
+                owner = "raycast";
+                repo = "extensions";
+                rev = raycastRev;
+                hash = "sha256-bUUNGNT9tGK09BUYBn9zX14qhiC7Ad0amR3ZDg0jTSk=";
+                sparseCheckout = [ "/extensions/1password" ];
+              })
+              (pkgs.fetchFromGitHub {
+                owner = "raycast";
+                repo = "extensions";
+                rev = raycastRev;
+                hash = "sha256-NUcEcIdF86BiopYPAOYumsjv9fV9PP12WsIUTLEYDIc=";
+                sparseCheckout = [ "/extensions/homeassistant" ];
+              })
+            ]'
       - name: Evaluate all flake outputs
         run: nix flake check --no-build
   build-homes:
