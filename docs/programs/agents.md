@@ -7,7 +7,7 @@
 The **riglets** flake owns the agent experience:
 
 - `pi` reuses rigup's Pi entrypoint, which exposes the composed rig's tools and documentation, sets `RIG_DOCS` and `RIG_MANIFEST`, and injects the rig manifest into Pi's system prompt.
-- `pi-personal` owns personal Pi settings, extensions, Herdr configuration, package-manager policy, supporting tools, and the existing personal skill library. Its model-router file comes from the separately overridable `model-router` flake input.
+- `pi-personal` owns personal Pi settings, extensions, Herdr configuration, package-manager policy, supporting tools, the existing personal skill library, and its default model-router file.
 - `obsidian` provides the shared Obsidian skill.
 - Language riglets provide their own toolchains, instructions, and language-specific integrations (including the Effect-aware TypeScript language-server wrapper).
 
@@ -50,15 +50,9 @@ Keep credentials in the secret manager/environment rather than committing litera
 
 ## Model router
 
-The NixOS flake provides its own `model-router` input from `config/model-router/model-router.json` and wires Riglets' input to it with `inputs.model-router.follows = "model-router"`. The file is therefore owned and edited in this repository, while Riglets supplies a default for consumers that do not override it.
+The default model-routing policy ships with the Riglets `pi-personal` riglet alongside the rest of the personal Pi configuration. This deployment consumes that configuration as part of the selected `ryan-agents` composition; it does not maintain a second copy of the routing policy here.
 
-Edit `config/model-router/model-router.json` to change models, thinking levels, or routing policy. After editing, refresh the local flake input lock with:
-
-```sh
-nix flake lock --update-input model-router
-```
-
-No Riglets source change is needed for model updates. The deployed Pi config is materialized from the selected input during the Nix build.
+Change model selection and routing in the Riglets repository's `config/model-router/model-router.json`. The deployed Pi config is materialized from the selected rig during the Nix build.
 
 ## Project activation
 
@@ -69,7 +63,7 @@ The global NixOS deployment intentionally installs the personal `ryan-agents` ri
 ## Editing
 
 - Change reusable tools, skills, and extensions in the Riglets repository.
-- Change model selection and routing in `config/model-router/model-router.json` here; update the `model-router` flake lock input after edits.
+- Change model selection and routing in the Riglets repository's `config/model-router/model-router.json`.
 - Change credentials and genuinely host-specific integration here.
 - Add MCP servers through `programs.piAgent.mcpServers`, with credentials supplied externally.
 - Select project capabilities in each project's `rigup.toml`.
