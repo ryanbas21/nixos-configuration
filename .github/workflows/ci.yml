@@ -109,7 +109,7 @@ jobs:
       - name: Resolve flake inputs and report the lock graph
         run: |
           # Resolve and report the lock graph using the checked-in lockfile.
-          nix flake metadata --json | jq -c '{root: .locks.nodes.root.inputs, riglets: .locks.nodes.riglets, modelRouter: .locks.nodes["model-router"], personalDotfiles: .locks.nodes["personal-dotfiles"]}'
+          nix flake metadata --json | jq -c '{root: .locks.nodes.root.inputs, riglets: .locks.nodes.riglets}'
       - name: Warm eval-context sources
         # flake check --no-build cannot realize eval-context sources on a
         # cold store: vicinae's mkRayCastExtension filters the raycast
