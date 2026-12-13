@@ -118,7 +118,7 @@ jobs:
         # (including large desktop apps) and can exhaust the runner's Nix
         # daemon before the actual flake check starts.
         run: |
-          nix build --no-link --expr '
+          nix build --impure --no-link --expr '
             let
               pkgs = (builtins.getFlake (toString ./.)).inputs.vicinae.inputs.nixpkgs.legacyPackages.x86_64-linux;
               raycastRev = "7b8979276d77b724ce032155bbc32046087efe47";
