@@ -111,33 +111,16 @@ jobs:
           # Resolve and report the lock graph using the checked-in lockfile.
           nix flake metadata --json | jq -c '{root: .locks.nodes.root.inputs, riglets: .locks.nodes.riglets}'
       - name: Warm eval-context sources
-        # flake check --no-build needs the two Raycast sparse checkouts
-        # present because mkRayCastExtension reads them during evaluation.
-        # Build only those fixed-output fetches: building the whole Linux
-        # activation package here pulls in hundreds of unrelated packages
-        # (including large desktop apps) and can exhaust the runner's Nix
-        # daemon before the actual flake check starts.
+        # flake check --no-build reads fixed-output sources and riglet docs
+        # during evaluation. Warm only those inputs; building the entire
+        # Linux home activation package pulls in unrelated desktop packages.
         run: |
           nix build --impure --no-link --expr '
             let
-              pkgs = (builtins.getFlake (toString ./.)).inputs.vicinae.inputs.nixpkgs.legacyPackages.x86_64-linux;
+              flake = builtins.getFlake (toString ./.);
+              pkgs = flake.inputs.vicinae.inputs.nixpkgs.legacyPackages.x86_64-linux;
+              rig = flake.inputs.riglets.rigs.x86_64-linux.ryan-agents;
               raycastRev = "7b8979276d77b724ce032155bbc32046087efe47";
-            in [
-              (pkgs.fetchFromGitHub {
-                owner = "raycast";
-                repo = "extensions";
-                rev = raycastRev;
-                hash = "sha256-bUUNGNT9tGK09BUYBn9zX14qhiC7Ad0amR3ZDg0jTSk=";
-                sparseCheckout = [ "/extensions/1password" ];
-              })
-              (pkgs.fetchFromGitHub {
-                owner = "raycast";
-                repo = "extensions";
-                rev = raycastRev;
-                hash = "sha256-NUcEcIdF86BiopYPAOYumsjv9fV9PP12WsIUTLEYDIc=";
-                sparseCheckout = [ "/extensions/homeassistant" ];
-              })
-              rig = (builtins.getFlake (toString ./.)).inputs.riglets.rigs.x86_64-linux.ryan-agents;
             in
               [
                 (pkgs.fetchFromGitHub {
@@ -154,10 +137,6 @@ jobs:
                   hash = "sha256-NUcEcIdF86BiopYPAOYumsjv9fV9PP12WsIUTLEYDIc=";
                   sparseCheckout = [ "/extensions/homeassistant" ];
                 })
-                # flake check reads both riglet configFiles and docs during
-                # evaluation. Warm their aggregate roots and each docs output
-                # directly; configRoot alone does not include docs such as
-                # obsidian-skills-docs.
                 rig.configRoot
               ] ++ builtins.filter (x: x != null) (builtins.attrValues rig.docAttrs)'
       - name: Evaluate all flake outputs
