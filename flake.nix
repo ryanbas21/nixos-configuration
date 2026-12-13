@@ -44,20 +44,13 @@
       inputs.llm-agents.follows = "llm-agents";
     };
 
-    # The routing policy is owned here; Riglets reads it from this repository root.
-    model-router = {
-      url = "path:./config/model-router";
-      flake = false;
-    };
-
     # Pin the current Riglets PR head until it is merged.
     riglets = {
-      url = "github:ryanbas21/riglets/425c339cedaacb954b31dca5f3837a6a66f1d577";
+      url = "github:ryanbas21/riglets/b32e4db81773bd043edea8f9160f6d5c862a81df";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.llm-agents.follows = "llm-agents";
       inputs.rigup.follows = "rigup";
       inputs.personal-dotfiles.follows = "ryan-nvim";
-      inputs.model-router.follows = "model-router";
     };
 
     flake-parts.url = "github:hercules-ci/flake-parts";
