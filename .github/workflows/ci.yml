@@ -138,6 +138,7 @@ jobs:
                   sparseCheckout = [ "/extensions/homeassistant" ];
                 })
                 rig.configRoot
+                rig.docRoot
               ] ++ builtins.filter (x: x != null) (builtins.attrValues rig.docAttrs)'
       - name: Evaluate all flake outputs
         run: nix flake check --no-build
