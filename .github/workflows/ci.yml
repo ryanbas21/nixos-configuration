@@ -140,6 +140,11 @@ jobs:
                 rig.configRoot
                 rig.docRoot
                 rig.manifest
+                # The home and shell exports use manifest.override with
+                # different display paths, producing distinct RIG.md / XML
+                # IFD derivations from the default manifest above.
+                rig.home
+                rig.shell
               ] ++ builtins.filter (x: x != null) (builtins.attrValues rig.docAttrs)'
       - name: Evaluate all flake outputs
         run: nix flake check --no-build
