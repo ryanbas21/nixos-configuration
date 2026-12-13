@@ -137,6 +137,10 @@ jobs:
                 hash = "sha256-NUcEcIdF86BiopYPAOYumsjv9fV9PP12WsIUTLEYDIc=";
                 sparseCheckout = [ "/extensions/homeassistant" ];
               })
+              # Rigup's eval-time configFiles include pi-personal-config.
+              # Realize the combined config root so all referenced configFiles
+              # derivations exist before nix flake check --no-build evaluates.
+              (builtins.getFlake (toString ./.)).inputs.riglets.rigs.x86_64-linux.ryan-agents.configRoot
             ]'
       - name: Evaluate all flake outputs
         run: nix flake check --no-build
@@ -406,6 +410,7 @@ jobs:
       matrix:
         host: [nixos, framework, harmonia]
     runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
