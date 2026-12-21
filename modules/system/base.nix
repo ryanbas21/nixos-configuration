@@ -234,7 +234,7 @@
     # compiles from source.
     nix.settings = {
       substituters = [
-        "http://192.168.1.82:5000"
+        # "http://192.168.1.82:5000"
         # Personal cachix (lib.nix cachixCache): the CI build jobs push
         # to it, so this machine substitutes the repo-specific paths —
         # nvf wrapper, home-manager generations, llm-agents tools —
@@ -247,7 +247,7 @@
       ];
 
       trusted-substituters = [
-        "http://192.168.1.82:5000"
+        # "http://192.168.1.82:5000"
       ];
 
       trusted-public-keys = [

@@ -1463,8 +1463,8 @@ in
       {
         mode = "n";
         key = "<leader>cl";
-        action = "<cmd>Trouble lsp toggle focus=false win.position=right<cr>";
-        desc = "LSP Definitions / references / ... (Trouble)";
+        action = "vim.lsp.code_lens.run";
+        desc = "LSP Run Code Lens";
       }
       {
         mode = "n";

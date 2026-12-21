@@ -50,6 +50,7 @@
     # Bluetooth: the hardware is present (hci0) and Plasma ships
     # bluedevil; enable the bluez daemon so the UI actually works.
     hardware.bluetooth.enable = true;
+    hardware.bluetooth.settings.General.ControllerMode = "bredr";
 
     # Firmware updates (SSD/motherboard/BIOS) via `fwupdmgr`.
     services.fwupd.enable = true;

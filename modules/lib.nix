@@ -20,6 +20,7 @@
     "obsidian"
     "1password"
     "1password-cli"
+    "stremio-linux-shell"
   ];
 
   # The personal cachix binary cache (nix-configs): the substituter URL

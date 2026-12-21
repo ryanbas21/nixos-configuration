@@ -20,11 +20,6 @@
         # unknown lvalue that resolved silently ignores (leaving DoT at
         # the module default "false").
         DNSOverTLS = "opportunistic";
-        DNS = [
-          "192.168.1.1"
-          # pihole
-          "192.168.1.39"
-        ];
       };
     };
   };
