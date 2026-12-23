@@ -2,6 +2,11 @@
 # fzf-git-sh input is closed over from the flake inputs.
 { inputs, ... }: {
   users.batman.home.base = { pkgs, ... }: {
+    # Fish stores universal variables under XDG_CONFIG_HOME/fish. Keep that
+    # directory in the writable home config tree, not an isolated read-only
+    # config root supplied by tooling such as Rig.
+    home.sessionVariables.XDG_CONFIG_HOME = "$HOME/.config";
+
     # The fzf-fish plugin requires fd at runtime; this keeps the module
     # self-contained on machines where fd isn't otherwise installed.
     home.packages = [ pkgs.fd ];
