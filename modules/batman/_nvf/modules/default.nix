@@ -7,9 +7,7 @@
     ./canola.nix
     ./diagnostics.nix
     ./formatting.nix
-    ./ghcid.nix
     ./git.nix
-    ./haskell-tools.nix
     ./hover.nix
     ./inc-rename.nix
     ./leetcode.nix

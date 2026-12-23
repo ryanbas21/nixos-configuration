@@ -1,4 +1,4 @@
-# Conform formatters and per-filetype formatting policy.
+# Cross-language Conform setup and format-on-save policy.
 { lib, ... }:
 let
   inherit (lib.generators) mkLuaInline;
@@ -22,7 +22,6 @@ in
         gleam = [ "gleam" ];
         yaml = [ "yamlfix" ];
         markdown = [ "mdformat" ];
-        haskell = [ "fourmolu" ];
         purescript = [ "purs-tidy" ];
         rescript = [ "rescript-format" ];
         python = [ "ruff_format" ];

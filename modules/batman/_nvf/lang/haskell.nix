@@ -1,17 +1,48 @@
-# Haskell Tools, snippet integration, and Haskell-buffer keybindings.
+# Haskell toolchain, language services, plugins, and buffer-local mappings.
 { pkgs, lib, ... }:
 let
   vp = pkgs.vimPlugins;
   inherit (lib.generators) mkLuaInline;
 in
 {
-  vim.extraPlugins.haskell-snippets-nvim.package =
-    vp.haskell-snippets-nvim.overrideAttrs (_: { dependencies = [ ]; doCheck = false; });
+  vim.extraPackages = [
+    pkgs.haskell-language-server
+    pkgs.hlint
+    pkgs.haskellPackages.fourmolu
+    pkgs.ghcid
+  ];
 
-  vim.lazy.plugins."haskell-tools.nvim" = {
-    package = vp.haskell-tools-nvim;
-    lazy = false;
+  vim.extraPlugins = {
+    haskell-snippets-nvim.package =
+      vp.haskell-snippets-nvim.overrideAttrs (_: { dependencies = [ ]; doCheck = false; });
+    neotest-haskell.package =
+      vp.neotest-haskell.overrideAttrs (_: { dependencies = [ ]; doCheck = false; });
   };
+
+  vim.lazy.plugins = {
+    "haskell-tools.nvim" = {
+      package = vp.haskell-tools-nvim;
+      lazy = false;
+    };
+
+    "${vp.ghcid.pname}" = {
+      package = vp.ghcid;
+      cmd = "Ghcid";
+      ft = [ "haskell" ];
+      after = ''
+        vim.opt.rtp:append("${vp.ghcid}/plugins/nvim")
+      '';
+    };
+  };
+
+  vim.luaConfigRC.haskell = ''
+    vim.lsp.config("hls", {
+      settings = { haskell = { formattingProvider = "fourmolu" } },
+    })
+  '';
+
+  vim.formatter.conform-nvim.setupOpts.formatters_by_ft.haskell = [ "fourmolu" ];
+  vim.diagnostics.nvim-lint.linters_by_ft.haskell = [ "hlint" ];
 
   vim.augroups = [{ name = "user_haskell_keymaps"; }];
   vim.autocmds = [{

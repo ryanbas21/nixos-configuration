@@ -4,7 +4,6 @@ let vp = pkgs.vimPlugins;
 in {
   vim.extraPlugins = {
     neotest-elixir.package = vp.neotest-elixir.overrideAttrs (_: { dependencies = [ ]; doCheck = false; });
-    neotest-haskell.package = vp.neotest-haskell.overrideAttrs (_: { dependencies = [ ]; doCheck = false; });
     neotest-jest.package = vp.neotest-jest.overrideAttrs (_: { dependencies = [ ]; doCheck = false; });
     neotest-playwright.package = vp.neotest-playwright.overrideAttrs (_: { dependencies = [ ]; doCheck = false; });
     neotest-vitest.package = vp.neotest-vitest.overrideAttrs (_: { dependencies = [ ]; doCheck = false; });
