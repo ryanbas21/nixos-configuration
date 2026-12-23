@@ -1,18 +1,11 @@
-# Trouble diagnostics, symbols, and location-list views.
-{ pkgs, ... }:
-let vp = pkgs.vimPlugins;
-in {
-  vim.lazy.plugins."trouble.nvim" = {
-    package = vp.trouble-nvim;
-    cmd = "Trouble";
-    setupModule = "trouble";
-    setupOpts = { };
-    keys = [
-      { key = "<leader>xx"; mode = "n"; action = "<cmd>Trouble diagnostics toggle<cr>"; desc = "Diagnostics"; }
-      { key = "<leader>xX"; mode = "n"; action = "<cmd>Trouble diagnostics toggle filter.buf=0<cr>"; desc = "Buffer Diagnostics"; }
-      { key = "<leader>cs"; mode = "n"; action = "<cmd>Trouble symbols toggle focus=false<cr>"; desc = "Symbols"; }
-      { key = "<leader>xL"; mode = "n"; action = "<cmd>Trouble loclist toggle<cr>"; desc = "Location List"; }
-      { key = "<leader>qf"; mode = "n"; action = "<cmd>Trouble qflist toggle<cr>"; desc = "Quickfix List"; }
-    ];
-  };
+# Trouble diagnostics, symbols, and location-list keymaps.
+{ ... }:
+{
+  vim.keymaps = [
+    { mode = "n"; key = "<leader>xx"; action = ":Trouble diagnostics toggle<CR>"; desc = "Diagnostics"; }
+    { mode = "n"; key = "<leader>xX"; action = ":Trouble diagnostics toggle filter.buf=0<CR>"; desc = "Buffer Diagnostics"; }
+    { mode = "n"; key = "<leader>cs"; action = ":Trouble symbols toggle focus=false<CR>"; desc = "Symbols"; }
+    { mode = "n"; key = "<leader>xL"; action = ":Trouble loclist toggle<CR>"; desc = "Location List"; }
+    { mode = "n"; key = "<leader>qf"; action = ":Trouble qflist toggle<CR>"; desc = "Quickfix List"; }
+  ];
 }
