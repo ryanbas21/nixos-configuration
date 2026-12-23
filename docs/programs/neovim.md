@@ -26,12 +26,15 @@ root:
 |---|---|
 | `core.nix` | Runtime paths, Treesitter, and shared NVF LSP UI |
 | `ui/default.nix` | Explicit imports for theme, statusline, icons, and notifications |
-| `editor/default.nix` | Explicit imports for completion, snippets, folds, files, and editing |
+| `editor/default.nix` | Explicit imports for completion, snippets, folds, Snacks, and editing |
+| `editor/snacks.nix` | Snacks dashboard, picker, explorer, indent guides, scrolling, and statuscolumn |
 | `git.nix` | Git signs, conflict resolution, Neogit, Diffview, and keymaps |
-| `modules/default.nix` | Explicit imports for shared editor features |
+| `modules/*.nix` | Shared editor features and plugin integrations |
 | `lang/default.nix` | Explicit imports for language-owned configuration |
 | `lang/<language>.nix` | Language server, packages, formatter, linter, plugins, and keymaps |
 | `lang/simple.nix` | Servers without additional language-specific configuration |
+| `lang/web.nix` | CSS, HTML, JSON, SchemaStore, and web formatters |
+| `lang/dprint.nix` | Multi-language dprint server and formatter executable |
 | `lsp.nix` | LSP server registry option and activation |
 | `packages.nix` | Shared plugin libraries and cross-language tools |
 
@@ -50,13 +53,16 @@ HLS is started by Haskell Tools and is intentionally excluded from
   Tools, snippets, the Neotest Haskell adapter package, and buffer-local
   mappings. It contributes its formatter and linter while the shared
   format-on-save and lint policies remain central.
-- **TypeScript and Effect:** `lang/typescript.nix` owns `ts_ls`, `tsgo`,
-  dprint, and the TypeScript/JavaScript formatter chain. The Effect language
+- **TypeScript and Effect:** `lang/typescript.nix` owns `ts_ls`, `tsgo`, and
+  the TypeScript/JavaScript formatter chain. `lang/dprint.nix` owns the
+  multi-language dprint server and executable. The Effect language
   service is injected only in workspaces that install it; those workspaces
   use `ts_ls`, while projects with the `tsgo` binary use `tsgo`.
 - **Nix, Lua, Python, Elm, OCaml, Gleam, PureScript, ReScript, Markdown, and
   YAML:** each language module owns its server and associated toolchain,
   formatter, and linter where applicable.
+- **Web tooling:** `lang/web.nix` owns CSS, HTML, and JSON servers, the
+  SchemaStore plugin, and their formatter configuration.
 - **Other servers:** `lang/simple.nix` groups servers that need no dedicated
   language-specific configuration.
 
