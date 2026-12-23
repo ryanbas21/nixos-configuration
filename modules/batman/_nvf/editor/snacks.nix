@@ -1,4 +1,4 @@
-# Snacks.nvim utilities, picker/explorer, and their keybindings.
+# Snacks.nvim utilities, dashboard, picker/explorer, and visual enhancements.
 { ... }:
 {
   vim.utility.snacks-nvim = {

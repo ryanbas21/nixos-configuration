@@ -2,6 +2,7 @@
 { ... }:
 {
   imports = [
+    ./dprint.nix
     ./elm.nix
     ./gleam.nix
     ./haskell.nix
@@ -14,6 +15,7 @@
     ./rescript.nix
     ./simple.nix
     ./typescript.nix
+    ./web.nix
     ./yaml.nix
   ];
 }

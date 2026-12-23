@@ -4,7 +4,7 @@
   imports = [
     ./autopairs.nix
     ./completion.nix
-    ./files.nix
+    ./snacks.nix
     ./folds.nix
     ./snippets.nix
     ./terminal.nix
