@@ -1,11 +1,11 @@
 # Fish + shell UX for batman. Ported from ./fish.nix (top level); the
 # fzf-git-sh input is closed over from the flake inputs.
 { inputs, ... }: {
-  users.batman.home.base = { pkgs, ... }: {
+  users.batman.home.base = { config, pkgs, ... }: {
     # Fish stores universal variables under XDG_CONFIG_HOME/fish. Keep that
     # directory in the writable home config tree, not an isolated read-only
     # config root supplied by tooling such as Rig.
-    home.sessionVariables.XDG_CONFIG_HOME = "$HOME/.config";
+    home.sessionVariables.XDG_CONFIG_HOME = "${config.home.homeDirectory}/.config";
 
     # The fzf-fish plugin requires fd at runtime; this keeps the module
     # self-contained on machines where fd isn't otherwise installed.
