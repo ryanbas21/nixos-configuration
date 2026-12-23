@@ -3,7 +3,7 @@
 let inherit (lib.generators) mkLuaInline; vp = pkgs.vimPlugins;
 in {
   vim.lazy.plugins = {
-# Load the theme before the UI plugins.
+    # Load the theme before the UI plugins.
       "${vp.onedarkpro-nvim.pname}" = {
         package = vp.onedarkpro-nvim;
         lazy = false;

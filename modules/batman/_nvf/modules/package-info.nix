@@ -3,8 +3,7 @@
 let vp = pkgs.vimPlugins;
 in {
   vim.lazy.plugins = {
-
-      "${vp.package-info-nvim.pname}" = {
+    "${vp.package-info-nvim.pname}" = {
         package = vp.package-info-nvim;
         ft = "json";
         setupModule = "package-info";
@@ -59,6 +58,6 @@ in {
             desc = "Packages delete";
           }
         ];
-      };
+    };
   };
 }
