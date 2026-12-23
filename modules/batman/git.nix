@@ -16,11 +16,15 @@
       settings = {
         pull.rebase = true;
         rebase.autoStash = true;
+        rerere.enabled = true;
         user.name = "ryan bas";
         user.email = "18267769+ryanbas21@users.noreply.github.com";
         init.defaultBranch = "main";
         push = {
           autoSetupRemote = true;
+        };
+        merge = {
+          conflictStyle = "zdiff3";
         };
         alias = {
           co = "checkout";

@@ -38,7 +38,7 @@ let
     "eslint"
     "gleam"
     "gopls"
-    "hls"
+
     "html"
     "jdtls"
     "jsonls"
@@ -102,6 +102,7 @@ in
 {
   vim = {
     viAlias = true;
+    options.mousemoveevent = true;
     vimAlias = true;
 
     # Don't let nvf inject its own default keymaps; the user's mappings.lua
@@ -146,12 +147,7 @@ in
     # i.e. defaults). Note: onedarkpro (ported below, eager, as before)
     # still wins at runtime via its `colorscheme onedark` — same as today.
     ########################################################################
-    theme = {
-      enable = true;
-      name = "catppuccin";
-      style = "mocha";
-      transparent = false;
-    };
+
 
     ########################################################################
     # LSP plumbing. nvf's lsp module is enabled only to host the
@@ -330,7 +326,7 @@ in
     notify.nvim-notify.enable = true;
 
     visuals = {
-      fidget-nvim.enable = true;
+      fidget-nvim.enable = false;
       nvim-web-devicons.enable = true;
     };
 
@@ -338,23 +334,28 @@ in
       enable = true;
       setupOpts =
         {
-          # verbatim formatters_by_ft from the old conform spec
+          formatters = {
+            dprint.require_cwd = true;
+            biome.require_cwd = true;
+            prettierd.require_cwd = true;
+            prettier.require_cwd = true;
+          };
           formatters_by_ft = {
             nix = [ "nixpkgs-fmt" ];
-            lua = [ "luaformatter" "stylua" ];
+            lua = [ "stylua" ];
             css = [ "prettierd" ];
             elm = [ "elm_format" ];
             ocaml = [ "ocamlformat" ];
-            gleam = [ "gleam format" ];
+            gleam = [ "gleam" ];
             yaml = [ "yamlfix" ];
             markdown = [ "mdformat" ];
             haskell = [ "ormolu" ];
-            html = [ "prettierd" "prettier" "biome" ];
-            typescript = [ "eslint_d" "dprint" "prettierd" "biome" ];
-            javascript = [ "eslint_d" "dprint" "prettierd" "biome" ];
-            typescriptreact = [ "prettierd" "biome" ];
-            json = [ "eslint_d" "prettierd" ];
-            javascriptreact = [ "prettierd" "biome" ];
+            html = mkLuaInline ''{ "prettierd", "prettier", "biome", stop_after_first = true }'';
+            typescript = mkLuaInline ''{ "dprint", "biome", "prettierd", stop_after_first = true }'';
+            javascript = mkLuaInline ''{ "dprint", "biome", "prettierd", stop_after_first = true }'';
+            typescriptreact = mkLuaInline ''{ "dprint", "biome", "prettierd", stop_after_first = true }'';
+            json = mkLuaInline ''{ "dprint", "biome", "prettierd", stop_after_first = true }'';
+            javascriptreact = mkLuaInline ''{ "dprint", "biome", "prettierd", stop_after_first = true }'';
             purescript = [ "purs-tidy" ];
             luals = [ "stylua" ];
             "_" = [ "trim_whitespace" ];
@@ -388,13 +389,13 @@ in
         typescriptreact = [ "eslint_d" ];
         javascriptreact = [ "eslint_d" ];
         haskell = [ "hlint" ];
-        angular = [ "eslint_d" ];
-        bash = [ "bash" ];
-        git = [ "gitlint" ];
+        htmlangular = [ "eslint_d" ];
+        sh = [ "bash" ];
+        gitcommit = [ "gitlint" ];
         json = [ "jsonlint" "eslint_d" ];
         yaml = [ "yamllint" ];
         python = [ "ruff" ];
-        eslint_d = [ "eslint_d" ];
+
         lua = [ "luacheck" ];
         css = [ "stylelint" ];
       };
@@ -415,7 +416,7 @@ in
         input.enabled = true;
         picker.enabled = true;
         rename.enabled = false;
-        notifier.enabled = true;
+        notifier.enabled = false;
         quickfile.enabled = true;
         scope.enabled = true;
         scroll.enabled = true;
@@ -462,6 +463,20 @@ in
               end
             end,
           })
+          local function ts_root(want_effect)
+            return function(bufnr, on_dir)
+              local root = vim.fs.root(bufnr, {
+                { "pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock", "bun.lockb" },
+                { ".git" },
+              }) or vim.fn.getcwd()
+              local effect = vim.uv.fs_stat(root .. "/node_modules/@effect/language-service") ~= nil
+              if effect == want_effect then
+                on_dir(root)
+              end
+            end
+          end
+          vim.lsp.config("ts_ls", { root_dir = ts_root(true) })
+          vim.lsp.config("tsgo", { root_dir = ts_root(false) })
           vim.lsp.enable({${lib.concatStringsSep ", " (map (s: "\"" + s + "\"") lspServers)}})
         '';
       };
@@ -661,7 +676,7 @@ in
             mode = "n";
             action = ''
               function()
-                vim.o.mousemoveevent = true
+                
                 require('hover').hover_mouse {}
               end
             '';
@@ -720,11 +735,11 @@ in
         cmd = "MCPHub";
         after = ''
           require("mcphub").setup {
-            auto_approve = true,
+            auto_approve = false,
             config = vim.fn.expand "~/.config/mcphub/servers.json",
             use_bundled_binary = true,
             port = 37373,
-            shutdown_delay = 60 * 10 * 000,
+            shutdown_delay = 60 * 10 * 1000,
             mcp_request_timeout = 60000,
           }
         '';
@@ -1061,13 +1076,13 @@ in
         };
         keys = [
           {
-            key = "<D-r>";
+            key = "<leader>or";
             mode = "n";
             action = "<cmd>OverseerRun<cr>";
             desc = "Run Task";
           }
           {
-            key = "<D-S-r>";
+            key = "<leader>ot";
             mode = "n";
             action = "<cmd>OverseerToggle<cr>";
             desc = "Toggle Task List";
@@ -1172,7 +1187,7 @@ in
               ["<C-t>"] = { callback = "actions.select", opts = { tab = true } },
               ["<C-p>"] = "actions.preview",
               ["<C-c>"] = { callback = "actions.close", mode = "n" },
-              ["C-q"] = { callback = "actions.close", mode = "n" },
+              ["<C-q>"] = { callback = "actions.close", mode = "n" },
               ["<C-l>"] = "actions.refresh",
               ["_"] = { callback = "actions.open_cwd", mode = "n" },
               ["`"] = { callback = "actions.cd", mode = "n" },
@@ -1233,9 +1248,9 @@ in
       nui-nvim.package = vp.nui-nvim;
       nvim-nio.package = vp.nvim-nio;
       promise-async.package = vp.promise-async;
-      FixCursorHold-nvim.package = vp.FixCursorHold-nvim;
+
       # lspkind: only a blink.cmp dependency in the old spec (never set up)
-      lspkind-nvim.package = vp.lspkind-nvim;
+
       # nixpkgs declares haskell-snippets-nvim as depending on luasnip,
       # which mnw would force-load into /start on top of nvf's lazy /opt
       # registration (the duplicate-install warning). The library sits
@@ -1251,7 +1266,7 @@ in
       # blink-emoji-nvim is gone: no blink source enables it, and its
       # nixpkgs dependency on blink.cmp forced the same /opt + /start
       # duplication against the InsertEnter-gated lazy spec.
-      blink-cmp-dictionary.package = vp.blink-cmp-dictionary;
+
       # neotest adapters (deps of the old neotest spec). Every adapter's
       # nixpkgs metadata declares a dependency on neotest, which mnw would
       # resolve into a forced /start install duplicating the cmd-gated
@@ -1322,7 +1337,6 @@ in
       # formatters
       prettierd
       stylua
-      luaformatter
       biome
       elmPackages.elm-format
       ocamlformat
@@ -1487,13 +1501,13 @@ in
       }
       {
         mode = "n";
-        key = "dv";
+        key = "<leader>gd";
         action = ":DiffviewOpen<CR>";
         desc = "Open Diffview";
       }
       {
         mode = "n";
-        key = "dc";
+        key = "<leader>gD";
         action = ":DiffviewClose<CR>";
       }
       # neogit
@@ -1507,7 +1521,7 @@ in
       # toggleterm
       {
         mode = "n";
-        key = "<D-t>";
+        key = "<leader>tm";
         action = ":ToggleTerm<CR>";
         desc = "Toggle Terminal";
       }
@@ -1613,7 +1627,7 @@ in
       # haskell-tools
       {
         mode = "n";
-        key = "<leader>hs";
+        key = "<leader>hh";
         action = "function() require('haskell-tools').hoogle.hoogle_signature() end";
         lua = true;
         desc = "Hoogle Signature";
@@ -1673,7 +1687,14 @@ in
         lua = true;
       }
     ];
-
+    git.git-conflict.mappings = {
+      ours = "<leader>co";
+      theirs = "<leader>ct";
+      both = "<leader>cb";
+      none = "<leader>c0";
+      nextConflict = "]x";
+      prevConflict = "[x";
+    };
     # toggleterm spec's terminal-mode keymaps (TermOpen autocmd, verbatim)
     augroups = [{ name = "user_toggleterm_keymaps"; }];
     autocmds = [
@@ -1684,12 +1705,12 @@ in
         callback = mkLuaInline ''
           function()
             local opts = { buffer = 0 }
-            vim.keymap.set("t", "<esc>", [[<C-\><C-n>]], opts)
-            vim.keymap.set("t", "jk", [[<C-\><C-n>]], opts)
+            vim.keymap.set("t", "<esc><esc>", [[<C-\><C-n>]], opts)
+            
             vim.keymap.set("t", "<C-h>", [[<Cmd>wincmd h<CR>]], opts)
             vim.keymap.set("t", "<C-j>", [[<Cmd>wincmd j<CR>]], opts)
-            vim.keymap.set("t", "<C-k>", [[<Cmd>wincmd k<CR>]], opts)
-            vim.keymap.set("t", "<C-l>", [[<Cmd>wincmd l<CR>]], opts)
+            
+            
             vim.keymap.set("t", "<C-w>", [[<C-\><C-n><C-w>]], opts)
           end
         '';
