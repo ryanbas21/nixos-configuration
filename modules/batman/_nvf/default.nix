@@ -6,6 +6,7 @@
     ./core.nix
     ./modules/default.nix
     ./lsp/default.nix
+    ./lang/default.nix
     ./lazy-lsp.nix
     ./packages.nix
   ];
