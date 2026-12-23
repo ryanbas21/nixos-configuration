@@ -3,16 +3,9 @@
 let vp = pkgs.vimPlugins;
 in {
   vim.lazy.plugins = {
-# ---- canola (oil fork). The fork has NO setup(): config is a
-      # plain serializable table in vim.g.canola, read by its own
-      # plugin/canola.lua (require("canola").init()) as the pack is
-      # sourced — so the old spec's require("canola").setup({...})
-      # throws "attempt to call field 'setup' (a nil value)". The table
-      # is assigned in `before`, which lz.n runs before sourcing the
-      # pack. Two old options are not portable: default_file_explorer
-      # (canola always takes over netrw) and g\ toggle_trash (moved to
-      # the unpackaged canola-collection); table-form keymaps use the
-      # fork's callback= spelling.
+# The fork reads vim.g.canola while its plugin is sourced and has no
+      # setup() function. Assign the options in before, which runs first.
+      # It always replaces netrw, and its keymap tables use callback=.
       "${vp.canola-nvim.pname}" = {
         package = vp.canola-nvim;
         lazy = false;
