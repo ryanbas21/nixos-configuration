@@ -1,0 +1,4 @@
+# Fourmolu's traditional leading-comma layout.
+indentation: 4
+comma-style: leading
+import-export-style: diff-friendly
