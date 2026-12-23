@@ -18,7 +18,6 @@
     ./eslint.nix
     ./gleam.nix
     ./gopls.nix
-    ./hls.nix
     ./html.nix
     ./jdtls.nix
     ./jsonls.nix
