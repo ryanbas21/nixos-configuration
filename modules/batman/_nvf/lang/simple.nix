@@ -6,7 +6,6 @@
     "bashls"
     "clojure_lsp"
     "elixirls"
-    "eslint"
     "gopls"
     "jdtls"
     "prismals"

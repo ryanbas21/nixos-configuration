@@ -15,7 +15,7 @@ let
   };
 in
 {
-  ryan.nvim.lspServers = [ "cssls" "html" "jsonls" ];
+  ryan.nvim.lspServers = [ "cssls" "eslint" "html" "jsonls" ];
   vim.extraPackages = [ pkgs.vscode-langservers-extracted ];
   vim.extraPlugins.schemastore-nvim.package = schemastore-nvim;
   vim.formatter.conform-nvim.setupOpts.formatters_by_ft = {
