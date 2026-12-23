@@ -24,66 +24,56 @@ root:
 
 | Path | Responsibility |
 |---|---|
-| `core.nix` | Runtime paths, aliases, Treesitter, and shared LSP plumbing |
-| `modules/default.nix` | Explicit imports for cross-language editor features |
-| `modules/git.nix` | Gitsigns, Git conflict, Neogit, Diffview, and their keymaps |
-| `modules/formatting.nix` | Cross-language Conform setup and format-on-save policy |
-| `modules/diagnostics.nix` | Cross-language nvim-lint setup |
-| `modules/neotest.nix` | Test runner, adapters, and test keymaps |
-| `modules/trouble.nix`, `modules/snacks.nix` | Diagnostics UI, picker/explorer, and associated keymaps |
-| `lsp/default.nix` | Explicit imports for standalone language-server modules |
-| `lsp/<server>.nix` | Standalone server activation and required executable(s) |
+| `core.nix` | Runtime paths, Treesitter, and shared NVF LSP UI |
+| `ui/default.nix` | Explicit imports for theme, statusline, icons, and notifications |
+| `editor/default.nix` | Explicit imports for completion, snippets, folds, files, and editing |
+| `git.nix` | Git signs, conflict resolution, Neogit, Diffview, and keymaps |
+| `modules/default.nix` | Explicit imports for shared editor features |
 | `lang/default.nix` | Explicit imports for language-owned configuration |
-| `lang/haskell.nix` | HLS, Haskell Tools, ghcid, Fourmolu, HLint, and Haskell keymaps |
-| `lazy-lsp.nix` | Loads Lua LSP handlers and activates the standalone server registry |
-| `packages.nix` | Shared formatter, linter, and plugin-library dependencies |
+| `lang/<language>.nix` | Language server, packages, formatter, linter, plugins, and keymaps |
+| `lang/simple.nix` | Servers without additional language-specific configuration |
+| `lsp.nix` | LSP server registry option and activation |
+| `packages.nix` | Shared plugin libraries and cross-language tools |
 
 The Lua tree at `${ryan-nvim}/nvim/.config/nvim` is prepended to runtimepath.
-Its `lsp/*.lua` files remain the per-server Neovim configurations; the Nix
-`lsp/*.nix` modules own standalone server activation and Nix-provided
-executables. Language-owned modules can also configure their server and
-toolchain without spreading those choices across the shared feature modules.
+Its `lsp/*.lua` files remain the per-server Neovim configurations; the
+language modules own server activation and language toolchains. The LSP
+registry is explicit: add each server to its language module's
+`ryan.nvim.lspServers` list.
 
 ## Language servers and formatting
 
-The standalone native-LSP registry activates 28 servers. HLS is started by
-Haskell Tools and is intentionally excluded from `vim.lsp.enable` to avoid a
-duplicate client.
+HLS is started by Haskell Tools and is intentionally excluded from
+`vim.lsp.enable` to avoid a duplicate client.
 
 - **Haskell:** `lang/haskell.nix` owns HLS, HLint, Fourmolu, ghcid, Haskell
-  Tools, Haskell snippets, the Neotest Haskell adapter package, and
-  buffer-local Haskell keymaps. It contributes its formatter and linter to
-  Conform and nvim-lint while the cross-language format-on-save and lint
-  policies remain central. The HLS formatter provider is configured as
-  Fourmolu.
-- **PureScript:** `purescriptls` is enabled and its module provides the
-  Node.js runtime. Nixpkgs does not package `purescript-language-server` or
-  `purs-tidy`, so the project dev shell must expose both on `PATH`; Conform
-  runs `purs-tidy` for `.purs` files and the LSP config also selects it as
-  the formatter. The compiler (`purs`) and Spago also come from the project
-  toolchain.
-- **TypeScript and Effect:** `ts_ls` is retained for projects using
-  `@effect/language-service`, because the tsserver plugin is not loaded by
-  tsgo. The Effect plugin is injected only when the project has installed it.
-  `tsgo` handles workspaces without the Effect plugin only when the project
-  provides `node_modules/.bin/tsgo`; otherwise ordinary JS/TS projects fall
-  back to `ts_ls`.
-- **Python:** Pyright supplies language intelligence; Ruff supplies linting
-  and the `ruff_format` formatter.
-- **Other languages:** Elm, OCaml, Gleam, ReScript, Nix, Lua, YAML, and
-  Markdown toolchains remain with their existing standalone server or shared
-  formatting modules until their language modules are migrated.
+  Tools, snippets, the Neotest Haskell adapter package, and buffer-local
+  mappings. It contributes its formatter and linter while the shared
+  format-on-save and lint policies remain central.
+- **TypeScript and Effect:** `lang/typescript.nix` owns `ts_ls`, `tsgo`,
+  dprint, and the TypeScript/JavaScript formatter chain. The Effect language
+  service is injected only in workspaces that install it; those workspaces
+  use `ts_ls`, while projects with the `tsgo` binary use `tsgo`.
+- **Nix, Lua, Python, Elm, OCaml, Gleam, PureScript, ReScript, Markdown, and
+  YAML:** each language module owns its server and associated toolchain,
+  formatter, and linter where applicable.
+- **Other servers:** `lang/simple.nix` groups servers that need no dedicated
+  language-specific configuration.
+
+Cross-language format-on-save behavior remains in
+`modules/formatting.nix`; language modules contribute their own formatter
+and linter entries. The shared lint module contains only filetypes without
+language-owned rules.
 
 ## Testing and task execution
 
-Neotest lives in `modules/neotest.nix`. Its packaged adapters cover
-Haskell, Elixir, Jest, Vitest, and Playwright. The Haskell adapter package is
-owned by `lang/haskell.nix`, while Neotest keeps the shared runner setup and
-adapter registration. The upstream `neotest-gleam-unitest` adapter exists,
+Neotest's shared runner and adapter registration live in
+`modules/neotest.nix`. The Haskell adapter package is owned by
+`lang/haskell.nix`. The upstream `neotest-gleam-unitest` adapter exists,
 but it is not packaged in this repository's pinned nixpkgs revision; OCaml
-still has no maintained, dedicated Neotest adapter that I could verify. Both
-languages therefore continue to use their project test commands through
-Overseer for now.
+still has no maintained, dedicated Neotest adapter that I could verify.
+Both languages therefore continue to use their project test commands
+through Overseer for now.
 
 ## Behavior and maintenance notes
 
@@ -96,8 +86,8 @@ Overseer for now.
   built from pinned commits and hashes.
 - Some nixpkgs vimPlugins declare dependencies that force-load plugins into
   `/start`, duplicating nvf's lazy `/opt` registrations. The targeted
-  `overrideAttrs` dependency removals and `doCheck = false` settings in
-  `packages.nix` are intentional.
+  `overrideAttrs` dependency removals and `doCheck = false` settings are
+  intentional.
 - The manual ESLint-fix mapping in the sourced Lua config still uses
   `eslint_d`, so that executable remains installed.
 

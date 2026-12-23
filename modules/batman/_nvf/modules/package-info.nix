@@ -1,10 +1,9 @@
-# package-info plugin, setup, and keybindings.
+# Package metadata plugin and keybindings.
 { pkgs, ... }:
 let vp = pkgs.vimPlugins;
 in {
   vim.lazy.plugins = {
-# ---- package-info (setupOpts taken from the spec's `opt` table — the
-      # spec's `opts` key was a typo, so the table was never applied before)
+
       "${vp.package-info-nvim.pname}" = {
         package = vp.package-info-nvim;
         ft = "json";

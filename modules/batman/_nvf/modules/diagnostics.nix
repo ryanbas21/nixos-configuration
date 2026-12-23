@@ -1,4 +1,4 @@
-# Cross-language nvim-lint setup.
+# Shared nvim-lint setup for filetypes without language-owned lint rules.
 { ... }:
 {
   vim.diagnostics.nvim-lint = {
@@ -6,9 +6,6 @@
     linters_by_ft = {
       sh = [ "bash" ];
       gitcommit = [ "gitlint" ];
-      yaml = [ "yamllint" ];
-      python = [ "ruff" ];
-      lua = [ "luacheck" ];
     };
     lint_after_save = false;
   };

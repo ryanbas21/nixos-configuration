@@ -1,9 +1,9 @@
-# markview plugin, setup, and keybindings.
+# Markdown preview plugin and toggle keymap.
 { pkgs, ... }:
 let vp = pkgs.vimPlugins;
 in {
   vim.lazy.plugins = {
-# ---- markview (was lazy=false)
+
       "${vp.markview-nvim.pname}" = {
         package = vp.markview-nvim;
         lazy = false;

@@ -1,13 +1,13 @@
-# Explicit feature-module imports. Keep this list in sync when adding modules.
+# Explicit imports for shared editor features and plugin integrations.
 { ... }:
 {
   imports = [
-    ./autopairs.nix
-    ./blink.nix
+    ../editor/default.nix
+    ../ui/default.nix
+    ../git.nix
     ./canola.nix
     ./diagnostics.nix
     ./formatting.nix
-    ./git.nix
     ./hover.nix
     ./inc-rename.nix
     ./leetcode.nix
@@ -15,20 +15,10 @@
     ./markview.nix
     ./mcphub.nix
     ./neotest.nix
-    ./notifications.nix
-    ./onedarkpro.nix
     ./overseer.nix
     ./package-info.nix
-    ./snacks.nix
-    ./snippets.nix
-    ./statusline.nix
-    ./terminal.nix
-    ./treesitter-endwise.nix
     ./trouble.nix
     ./ts-error-translator.nix
-    ./ufo.nix
-    ./vim-repeat.nix
-    ./visuals.nix
     ./which-key.nix
   ];
 }

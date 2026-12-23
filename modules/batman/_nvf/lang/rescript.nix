@@ -1,4 +1,4 @@
-# ReScript language server, syntax support, and formatter toolchain.
+# ReScript language server, syntax support, and formatter.
 { pkgs, ... }:
 let
   vim-rescript = pkgs.vimUtils.buildVimPlugin {
@@ -12,8 +12,10 @@ let
       hash = "sha256-LCIcxsE4fJ2DnQN2inzoKsnoKfBF2ktr4Bt8hrT0gts=";
     };
   };
-in {
+in
+{
   ryan.nvim.lspServers = [ "rescript" ];
   vim.extraPackages = [ pkgs.rescript-language-server ];
   vim.extraPlugins.vim-rescript.package = vim-rescript;
+  vim.formatter.conform-nvim.setupOpts.formatters_by_ft.rescript = [ "rescript-format" ];
 }
