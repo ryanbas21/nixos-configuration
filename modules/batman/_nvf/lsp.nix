@@ -11,7 +11,7 @@ in
     description = "Language servers enabled by the NVF Neovim configuration.";
   };
 
-  vim.lazy.plugins = {
+  config.vim.lazy.plugins = {
     "${vp.nvim-lspconfig.pname}" = {
       package = vp.nvim-lspconfig;
       event = "BufReadPre";
