@@ -34,6 +34,10 @@ root:
 | `lang/<language>.nix` | Language server, packages, formatter, linter, plugins, and keymaps |
 | `lang/simple.nix` | Servers without additional language-specific configuration |
 | `lang/web.nix` | CSS, HTML, JSON, SchemaStore, and web formatters |
+| `lang/config-files.nix` | TOML, Docker, Terraform, XML, SQL, LaTeX, Helm, and Just servers |
+| `lang/systems.nix` | C/C++, CMake, Zig, Typst, and Swift servers |
+| `lang/frontend.nix` | Astro, Vue, and GraphQL servers |
+| `lang/application.nix` | PHP, Ruby, Kotlin, C#, and PowerShell servers |
 | `lang/dprint.nix` | Multi-language dprint server and formatter executable |
 | `lsp.nix` | LSP server registry option and activation |
 | `packages.nix` | Shared plugin libraries and cross-language tools |
@@ -63,6 +67,17 @@ HLS is started by Haskell Tools and is intentionally excluded from
   formatter, and linter where applicable.
 - **Web tooling:** `lang/web.nix` owns CSS, HTML, and JSON servers, the
   SchemaStore plugin, and their formatter configuration.
+- **Frontend projects:** Svelte and SvelteKit use the existing `svelte`
+  language server together with `ts_ls`, ESLint, and Tailwind CSS. The
+  optional frontend module adds Astro, Vue, and GraphQL servers.
+- **Configuration files:** TOML uses Taplo; Dockerfiles use Docker LS;
+  Terraform uses terraform-ls; XML uses LemMinX; SQL uses sqls; Helm charts
+  use helm_ls; and Justfiles use the Just LSP. YAML/JSON support continues
+  to cover Compose files and common workflow/configuration documents.
+- **Additional ecosystems:** focused modules cover C/C++, CMake, Zig, Typst,
+  Swift, PHP, Ruby, Kotlin, C#, and PowerShell when their corresponding
+  nixpkgs packages are available. Intelephense is only enabled when
+  unfree packages are allowed.
 - **Other servers:** `lang/simple.nix` groups servers that need no dedicated
   language-specific configuration.
 
