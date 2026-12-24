@@ -7,4 +7,6 @@
     pkgs.yamlfix
     pkgs.yamllint
   ];
+  vim.formatter.conform-nvim.setupOpts.formatters_by_ft.yaml = [ "yamlfix" ];
+  vim.diagnostics.nvim-lint.linters_by_ft.yaml = [ "yamllint" ];
 }

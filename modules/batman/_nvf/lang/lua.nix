@@ -7,4 +7,9 @@
     pkgs.stylua
     pkgs.luajitPackages.luacheck
   ];
+  vim.formatter.conform-nvim.setupOpts.formatters_by_ft = {
+    lua = [ "stylua" ];
+    luals = [ "stylua" ];
+  };
+  vim.diagnostics.nvim-lint.linters_by_ft.lua = [ "luacheck" ];
 }
