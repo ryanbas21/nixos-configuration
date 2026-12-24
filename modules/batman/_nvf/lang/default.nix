@@ -2,7 +2,10 @@
 { ... }:
 {
   imports = [
+    ./application.nix
+    ./config-files.nix
     ./dprint.nix
+    ./frontend.nix
     ./elm.nix
     ./gleam.nix
     ./haskell.nix
@@ -14,6 +17,7 @@
     ./python.nix
     ./rescript.nix
     ./simple.nix
+    ./systems.nix
     ./typescript.nix
     ./web.nix
     ./yaml.nix
