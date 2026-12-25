@@ -73,8 +73,10 @@ Read the repo in this order:
    | `homeManager.modules.base` | the shared home-manager module | `home-manager.nix` |
    | `home.configurations.<name>` | per-machine data for the standalone home-manager exports | `home.nix` |
    | `users.<name>.nixos.base` | the NixOS-side module for a user | `users.nix` (slots), `batman/*.nix` |
-   | `users.<name>.home.base` | the home-manager-side module for a user, all machines | `batman/*.nix` |
-   | `users.<name>.home.pc` | home.base plus desktop-only extras (backups); NixOS hosts only | `batman/*.nix` |
+   | `users.<name>.home.base` | shared user environment | `batman/*.nix` |
+   | `users.<name>.home.linux` / `home.darwin` | OS-specific user features | `batman/*.nix` |
+   | `users.<name>.home.pc` | shared base + Linux tier for NixOS hosts | `users.nix` |
+   | `users.<name>.home.desktop` / `home.framework` | host-specific user features | `batman/*.nix` and `computers/*.nix` |
 
    A directory is a tier: `system/` holds system-tier features, `batman/`
    user-tier features, `computers/` hosts. The top level holds only
@@ -91,9 +93,9 @@ Read the repo in this order:
 1. `modules/users.nix` wires a user together: the static part of
    `users.batman.nixos.base` declares the batman account (normal user,
    `wheel` + `networkmanager`) and sets
-   `home-manager.users.batman = users.batman.home.pc`, so everything the
-   batman feature files assign to `users.batman.home.base` (plus the
-   desktop-only `home.pc` extras) lands inside home-manager.
+   `home-manager.users.batman = users.batman.home.pc`, which composes the
+   shared base and Linux tier. `computers/nixos.nix` adds `home.desktop`;
+   `computers/framework.nix` adds `home.framework`.
 
 1. `modules/home-manager.nix` adds home-manager's NixOS module to
    `nixos.modules.base` (with `useGlobalPkgs` and `useUserPackages`) and sets
@@ -102,9 +104,10 @@ Read the repo in this order:
 
 1. `modules/home.nix` is the standalone counterpart: each
    `home.configurations.<name>` wraps home-manager's
-   `homeManagerConfiguration` over `homeManager.modules.base` +
-   `users.batman.home.base` (never `home.pc`, and never the osConfig
-   stateVersion sync — `osConfig` is null standalone) and exports
+   `homeManagerConfiguration` over `homeManager.modules.base`,
+   `users.batman.home.base`, the OS tier, and the matching machine tier
+   (never `home.pc`, and never the osConfig stateVersion sync — `osConfig`
+   is null standalone) and exports
    `flake.homeConfigurations.<name>`. The Intel Mac entry builds against
    the `nixpkgs-intel-mac` input because unstable dropped `x86_64-darwin`.
 
@@ -257,7 +260,7 @@ Read the repo in this order:
 │       ├── fzf.nix              fzf with fd as the file finder
 │       ├── git.nix              git identity, signing, aliases
 │       ├── gh_cli.nix           gh CLI over ssh protocol
-│       ├── ghostty.nix          ghostty terminal (Catppuccin Frappe)
+│       ├── ghostty.nix          Linux ghostty terminal (Catppuccin Frappe)
 │       ├── ssh.nix              ssh client config; dedicated GitHub push key
 │       ├── agenix.nix           user-level secrets + GPG auto-import
 │       ├── agents.nix           pi + llm-agents tools, model router
@@ -266,13 +269,13 @@ Read the repo in this order:
 │       ├── backup.nix           borgmatic to the NAS (home.pc; desktop)
 │       ├── cachix.nix           nix-configs cache: agenix creds + CI secret
 │       │                        sync + Mac's declarative nix.conf
-│       ├── obsidian.nix         obsidian vault (home.pc; desktop)
-│       ├── kodi.nix             kodi media center + IPTV PVR (home.pc; desktop)
-│       ├── hypnotix.nix         IPTV player, XWayland-forced (home.pc; desktop)
-│       ├── screen-capture.nix   kooha screen recorder (home.pc; desktop)
-│       ├── hyprland.nix        Hyprland session stack (home.pc; desktop)
+│       ├── obsidian.nix         obsidian vault (home.desktop)
+│       ├── kodi.nix             kodi media center + IPTV PVR (home.desktop)
+│       ├── hypnotix.nix         IPTV player, XWayland-forced (home.desktop)
+│       ├── screen-capture.nix   kooha screen recorder (home.desktop)
+│       ├── hyprland.nix        Hyprland session stack (home.desktop)
 │       ├── time-of-day-gamma.nix KWin Night Light, fixed Denver coordinates
-│       │                        (home.pc; desktop)
+│       │                        (home.desktop)
 │       ├── vicinae.nix          vicinae launcher (HM module + NixOS setcap)
 │       └── _nvf/
 │           └── default.nix      nvf settings module (manual import)
