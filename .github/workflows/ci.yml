@@ -1,5 +1,5 @@
 ---
-# CI: evaluate the whole flake and build both standalone homes.
+# CI: evaluate the whole flake and build standalone homes for Linux and both Mac architectures.
 #
 # flake-check evaluates every output the flake exports — the NixOS host
 # against its tracked hardware file, both standalone homeConfigurations,
@@ -158,6 +158,9 @@ jobs:
             home: ryan-linux
           - os: macos-26-intel
             home: ryan-intel-mac
+          # macos-26 is GitHub's native Apple Silicon (ARM64) runner.
+          - os: macos-26
+            home: ryan-apple-silicon-mac
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
