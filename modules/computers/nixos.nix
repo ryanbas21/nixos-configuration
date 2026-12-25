@@ -97,7 +97,7 @@
         ./nixos/_hardware.nix
         config.nixos.modules.base
         config.users.batman.nixos.base
-        { home-manager.users.batman.imports = [ config.users.batman.home.desktop ]; }
+        { home-manager.users.batman.imports = [ config.users.batman.home.desktop config.users.batman.home.linuxDesktop ]; }
       ];
     };
   };
