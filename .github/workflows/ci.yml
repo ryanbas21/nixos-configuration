@@ -187,8 +187,8 @@ jobs:
           "$HOME_PATH/bin/fish" --version
           "$HOME_PATH/bin/fish" -c 'functions -q fish_prompt'
           out="$("$HOME_PATH/bin/nvim" --headless '+qa!' 2>&1)"
-          printf '%s\\n' "$out"
-          ! printf '%s\\n' "$out" | grep -Eq 'Error|E[0-9]+:'
+          printf '%s\n' "$out"
+          ! printf '%s\n' "$out" | grep -Eq 'Error|E[0-9]+:'
       - name: Verify a Git commit succeeds
         run: |
           repo="$(mktemp -d)"
