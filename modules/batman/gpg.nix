@@ -9,10 +9,10 @@
 { ... }:
 
 {
-  users.batman.home.pc = { config, pkgs, ... }: {
+  users.batman.home.nixos = { config, pkgs, ... }: {
     # The .age file and fingerprint the activation hooks below
     # consume. The OPTIONS are declared in home-manager.nix's
-    # sharedModules (home.pc is a deferredModule, which cannot carry
+    # sharedModules (home.nixos is a deferredModule, which cannot carry
     # top-level `options`); this file assigns the real values, and the
     # fresh-boot VM tests (modules/vm-tests.nix) override them with
     # committed throwaway material — the REAL hooks run either way.
