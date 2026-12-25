@@ -7,7 +7,7 @@ namespaces every feature file assigns to, and a complete file tour.
 
 ## The big picture
 
-Two repos, four machines:
+Two repos, five machine profiles:
 
 - **github:ryanbas21/dotfiles** — remaining GNU Stow configs and personal Pi
   agent skills consumed through Riglets; Neovim configuration is now owned
