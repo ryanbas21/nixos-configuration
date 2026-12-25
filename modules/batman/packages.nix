@@ -13,7 +13,7 @@
     ];
   };
 
-  users.batman.home.linuxDesktop = { pkgs, ... }: {
+  users.batman.home.nixos = { pkgs, ... }: {
     home.packages = with pkgs; [
       xclip
       inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
