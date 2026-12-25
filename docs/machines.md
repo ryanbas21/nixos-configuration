@@ -8,16 +8,14 @@ The fleet and how to extend it.
 |---|---|---|---|
 | Desktop (host `nixos`, user batman) | NixOS | `nixosConfigurations.nixos` | `cd /etc/nixos && git pull && sudo nixos-rebuild switch --flake .#nixos` |
 | Framework laptop (host `framework`, user batman) | NixOS | `nixosConfigurations.framework` | `cd /etc/nixos && git pull && sudo nixos-rebuild switch --flake .#framework` |
-| CachyOS laptop (user ryan) | Arch-based Linux | `homeConfigurations.ryan-linux` | `nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-linux` |
-| Intel Mac (user ryan) | macOS + nix | `homeConfigurations.ryan-intel-mac` | `nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-intel-mac` |
+| Apple Silicon Mac (user ryan) | macOS + nix | `homeConfigurations.ryan-apple-silicon-mac` | `nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-apple-silicon-mac` |
 | Harmonia cache server (192.168.1.82) | NixOS, headless | `nixosConfigurations.harmonia` | from the desktop: `sudo nixos-rebuild switch --flake .#harmonia --target-host root@192.168.1.82` |
 
 On the desktop the repo lives at `/etc/nixos` — a symlink to
 `~/programming/nixos`, the actual checkout — so the steady state is
 `git pull` followed by the rebuild command above; the framework
 laptop's `/etc/nixos` **is** the checkout itself (a real directory,
-not a symlink), with the same pull-then-rebuild steady state; the
-CachyOS laptop and Mac need nothing but nix installed. That checkout
+not a symlink), with the same pull-then-rebuild steady state; the Mac needs nothing but nix installed. That checkout
 path is bound once, as `repoPath`, in `modules/batman/backup.nix`
 (it feeds borgmatic's source list), so moving a checkout means
 changing that binding.
@@ -68,19 +66,7 @@ Add an entry to `home.configurations` in `modules/home.nix` (username,
 system, homeDirectory) and commit. The Mac entry assumes username `ryan`;
 if the account is named differently, change `username` in that entry.
 
-Notes on the existing entries:
-
-- `ryan-linux` builds against the root `nixpkgs` input (unstable).
-- `ryan-intel-mac` builds against `nixpkgs-intel-mac`
-  (`nixpkgs-26.05-darwin`), the last branch that ships `x86_64-darwin`,
-  and carries two workarounds for that older set: a `problems.handlers`
-  warn (fzf 0.72 vs fishPlugins.fzf-fish meta) and
-  `programs.fzf.enableNushellIntegration = false` (home-manager master's
-  fzf 0.73 floor). See the comments in `modules/home.nix`.
-- The Mac self-manages 1Password: the app + `op` are installed on macOS
-  itself, outside this repo. That's why `1password-cli` in
-  `batman/packages.nix` is Linux-only — nothing on the Mac needs it
-  from the profile, so this is intentional, not a regression.
+The Apple Silicon Mac uses the root `nixpkgs` input and the shared base plus Darwin tier.
 
 ## Hardware
 
