@@ -1,5 +1,5 @@
 { ... }: {
-  users.batman.home.pc = { config, pkgs, ... }: {
+  users.batman.home.nixos = { config, pkgs, ... }: {
 
     age.identityPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
     age.secrets.mutt-account.file = ../../secrets/mutt-account.age;
