@@ -36,7 +36,7 @@
 { ... }:
 
 {
-  users.batman.home.pc = { config, lib, pkgs, ... }:
+  users.batman.home.desktop = { config, lib, pkgs, ... }:
     let
       # The values the gammastep config carried.
       latitude = "39.7392";
