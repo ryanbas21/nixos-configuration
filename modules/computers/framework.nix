@@ -1,8 +1,7 @@
 { config, inputs, lib, ... }:
 
 {
-  nixos.hostModules.framework =
-  {
+  nixos.hostModules.framework = { ... }: {
       networking.hostName = "framework";
 
 
