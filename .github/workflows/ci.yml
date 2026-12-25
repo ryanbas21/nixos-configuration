@@ -1,13 +1,8 @@
 ---
-# CI: evaluate the whole flake and build standalone homes for Linux and both Mac architectures.
+# CI: evaluate the flake, build the Apple Silicon home, and test NixOS hosts.
 #
-# flake-check evaluates every output the flake exports — the NixOS host
-# against its tracked hardware file, both standalone homeConfigurations,
-# and the rest — without building anything (~1 min). It catches the common
-# failure mode (module/option breakage after a `nix flake update`) fast.
-#
-# build-homes goes one step further: it builds the exact activationPackage
-# The Apple Silicon Mac is evaluated on a native ARM64 runner.
+# flake-check evaluates every output without building anything. build-homes
+# builds the Apple Silicon activation package on a native ARM64 runner.
 # test-hosts does the same for the two desktop-style hosts (nixos,
 # framework): boots each REAL host module as a UEFI QEMU guest
 # (modules/vm-tests.nix) and asserts a fresh boot reaches the state a
@@ -132,7 +127,6 @@ jobs:
         run: nix flake check --no-build
   build-homes:
     strategy:
-      # A darwin failure should not cancel the linux build (or vice versa).
       fail-fast: false
       matrix:
         include:
@@ -143,56 +137,16 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
 
-      # The Apple Silicon home closure (nvf, Ghostty, Obsidian, ...) plus
-      # toolchains can outgrow the ~14GB free on stock ubuntu runners.
-      - name: Free disk space
-        if: runner.os == 'Linux'
-        run: |
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
-          df -h /
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
           # Same pin as flake-check (see comment there): evaluator parity
-          # with the desktop and freedom from 2.35's eval-context change.
+          # with the flake-check job and freedom from 2.35's eval-context change.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
             substituters = https://nix-configs.cachix.org https://cache.nixos.org https://cache.numtide.com https://psysonic.cachix.org
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA=
-      - name: Configure cachix
-        # Skipped until both cachix secrets exist (auth token + the
-        # self-owned signing key), so CI was green before the cache
-        # existed. The secrets context is not allowed in `if:`
-        # expressions — the check is routed through env, which is
-        # allowed. Fork PRs never see secrets and skip the step. Intel macOS also skips this optional cache setup because the action's default Cachix installer resolves unstable nixpkgs, which no longer supports x86_64-darwin.
-        env:
-          have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
-        if: runner.os == 'Linux' && env.have_cachix_keys == 'true'
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
-        with:
-          name: nix-configs
-          # Self-signing mode: the keypair is ours, not cachix's — the
-          # secret half lives in CACHIX_SIGNING_KEY, the public half is
-          # registered at cachix and in modules/system/base.nix.
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
-          # useDaemon: false — the daemon's post-build-hook push path
-          # does not inherit the signing key; uploads go unsigned and
-          # every batch 400s server-side while the step still reports
-          # success. The post-step push applies the key correctly.
-          #
-          # CACHIX_SIGNING_KEY holds the BARE secret — exactly as
-          # `cachix generate-keypair` stores it in cachix.dhall, with NO
-          # `name:` prefix. A prefixed value fails server-side signature
-          # verification on every pushed path (verified twice, the
-          # painful way). Do not "fix" it back to name:secret format.
-          #
-          # installCommand is left at the action default on purpose:
-          # `nix profile install nixpkgs#cachix` evaluates unstable
-          # nixpkgs, which throws "dropped support for x86_64-darwin"
-          # on the Intel macOS runner.
-          useDaemon: false
       - name: Build the ${{ matrix.home }} activation package
         run: nix build .#homeConfigurations.${{ matrix.home }}.activationPackage
   build-hosts:
