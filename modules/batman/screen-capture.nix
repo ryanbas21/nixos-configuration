@@ -4,7 +4,7 @@
 { ... }:
 
 {
-  users.batman.home.pc = { pkgs, ... }: {
+  users.batman.home.desktop = { pkgs, ... }: {
     home.packages = [ pkgs.kooha ];
   };
 }
