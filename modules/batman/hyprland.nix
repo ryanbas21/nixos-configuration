@@ -37,7 +37,7 @@
 { inputs, ... }:
 
 {
-  users.batman.home.linuxDesktop = { config, lib, pkgs, ... }:
+  users.batman.home.nixos = { config, lib, pkgs, ... }:
     let
       # Everforest (medium, dark) palette, single source for the hypr
       # conf, hyprlock, waybar and wofi styling below. Values are the
@@ -757,7 +757,7 @@
           battery = {
             # No `bat` device pinned — waybar auto-detects via upower/sysfs,
             # so this stays silent on batman-the-desktop and shows on the
-            # AMD laptop (same home.linuxDesktop config, different hardware).
+            # AMD laptop (same home.nixos config, different hardware).
             states = {
               warning = 30;
               critical = 15;
