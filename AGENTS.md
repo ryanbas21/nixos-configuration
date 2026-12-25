@@ -17,7 +17,7 @@ architecture.
    auto-import.
 3. **Feature files only assign to option namespaces** —
    `nixos.modules.base` (shared system tier), `users.batman.home.base`,
-   shared and platform tiers (`home.base`, `home.darwin`, `home.linuxDesktop`, `home.nixos`), `nixos.configurations.<host>`
+   home tiers (`home.base`, `home.darwin`, `home.nixos`), `nixos.configurations.<host>`
    (host wiring). They never import each other. No
    `specialArgs`/`extraSpecialArgs`: close over `inputs` directly
    (`{ inputs, ... }: { ... inputs.agenix ... }`).
