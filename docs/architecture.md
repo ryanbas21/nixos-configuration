@@ -66,7 +66,7 @@ Read the repo in this order:
 
    | Namespace | Holds | Files |
    |---|---|---|
-   | `nixos.configurations.<name>` | per-host data, one submodule per host | `computers/<name>.nix` |
+   | `nixos.hostModules.<name>` | per-host NixOS module | `computers/<name>.nix` |
    | `nixos.modules.base` | the shared system-level module, merged into every host that imports it (the two desktop-style hosts; harmonia runs its own minimal base) | `system/*.nix` |
    | `homeManager.modules.base` | the shared home-manager module | `home-manager.nix` |
    | `users.<name>.nixos.base` | the NixOS-side module for a user | `users.nix` (slots), `batman/*.nix` |
@@ -79,8 +79,8 @@ Read the repo in this order:
    machinery, wiring, and checks — the files that make the tiers exist,
    not the features that fill them.
 
-1. `modules/nixos.nix` is machinery: each `nixos.configurations.<name>`
-   wraps nixpkgs' `eval-config.nix` and exports, per host:
+1. `modules/nixos.nix` passes each `nixos.hostModules.<name>` module to
+   `nixpkgs.lib.nixosSystem` (`x86_64-linux`) and exports, per host:
 
    - `flake.nixosConfigurations.<name>` — the full evaluation result;
    - `flake.checks."x86_64-linux"."configurations:nixos:<name>"` — the host
@@ -184,8 +184,7 @@ Read the repo in this order:
 ├── .github/workflows/ci.yml     CI: eval check + home/host builds + VM boot tests
 ├── modules/
 │   ├── lib.nix                  mkModuleOption helper; unfree allowlist; cachixCache
-│   ├── eval-modules.nix         generic "wrap any eval-config" machinery
-│   ├── nixos.nix                host option tree; nixosConfigurations / checks exports
+│   ├── nixos.nix                nixosSystem host outputs and build checks
 │   ├── home.nix                 direct standalone Apple Silicon Home Manager output
 │   ├── home-manager.nix         homeManager.modules.base; wires HM into NixOS
 │   ├── users.nix                users.<name>.* slots; declares batman
@@ -201,7 +200,6 @@ Read the repo in this order:
 │   │                            nixos.modules.base, the shared layer the
 │   │                            desktop-style hosts import (harmonia does not)
 │   │   ├── base.nix             host-agnostic system base (ex-configuration.nix)
-│   │   ├── flake-source.nix     nixpkgs.flake.source + version metadata
 │   │   ├── time.nix             ntpd-rs time sync (timeZone static in base.nix)
 │   │   ├── dns.nix              systemd-resolved: pihole first, then mullvad/
 │   │   │                        quad9/cloudflare; opportunistic DoT
@@ -282,16 +280,8 @@ Read the repo in this order:
 
 Notes on the machinery files that are not self-explanatory:
 
-- `modules/eval-modules.nix`: a reusable option set (`fn`, `module`, `args`,
-  `configuration`) that calls an eval-config-style function with the
-  accumulated NixOS module; `modules/nixos.nix` instantiates it with
-  `import "${inputs.nixpkgs}/nixos/lib/eval-config.nix"`. The standalone
-  Mac Home Manager output is simple enough to define directly in `home.nix`.
-- `modules/system/flake-source.nix`: restores what
-  `nixpkgs.lib.nixosSystem` injects but plain eval-config loses:
-  `nixpkgs.flake.source = mkDefault inputs.nixpkgs.outPath` (keeps
-  `<nixpkgs>`/registry resolution working — the fish abbreviation
-  `ns = "nix shell nixpkgs#"` depends on it) plus revision-aware
-  `system.nixos` version metadata.
+- `modules/nixos.nix` is intentionally small: it passes host modules to
+  `nixpkgs.lib.nixosSystem`, which supplies the flake source and revision
+  metadata as part of the standard NixOS evaluation.
 
 Per-feature notes live in [docs/programs/](programs/index.md).
