@@ -2,7 +2,7 @@
 { inputs, ... }:
 
 {
-  users.batman.home.pc = { ... }: {
+  users.batman.home.nixos = { ... }: {
     imports = [
       inputs.agenix.homeManagerModules.default
     ];
