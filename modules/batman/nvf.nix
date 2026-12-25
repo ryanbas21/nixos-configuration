@@ -1,4 +1,5 @@
 
+# Shared Neovim configuration.
 {inputs, ...}: {
   users.batman.home.base = {
     imports = [inputs.nvf.homeManagerModules.nvf];
