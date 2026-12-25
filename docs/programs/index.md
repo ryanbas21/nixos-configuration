@@ -5,7 +5,7 @@
 One page per topic: what each program does, why it is there, and the
 things that are not easy to remember. Files are grouped by the option
 namespace they assign to (`home.base` reaches every machine;
-`home.pc` is desktop-only; `nixos.modules.base` is the shared system
+`home.nixos` composes the shared base and Linux desktop tier on both NixOS hosts; `nixos.modules.base` is the shared system
 layer).
 
 | Page | Module files | What it covers |
@@ -20,7 +20,7 @@ layer).
 | [Security](security.md) | `system/sudo.nix`, `system/security.nix`, `system/base.nix` (sshd/known_hosts) | sudo-rs, paretosecurity, sshd, the pre-trusted GitHub host key |
 | [Virtualization](virtualization.md) | `system/virtualization.nix` | rootless + socket-activated docker, VirtualBox |
 | [Vicinae](vicinae.md) | `batman/vicinae.nix` | the launcher, setcap input server, desktop-entry shadow, raycast extensions |
-| [Desktop apps](desktop-apps.md) | `batman/{ghostty,obsidian,kodi,hypnotix,screen-capture,time-of-day-gamma}.nix`, `system/base.nix` | Plasma/pipewire base, ghostty, kodi + hypnotix IPTV, obsidian, kooha, Night Light, 1Password |
+| [Desktop apps](desktop-apps.md) | `batman/{ghostty,obsidian,hypnotix,screen-capture,time-of-day-gamma}.nix`, `system/base.nix` | Plasma/pipewire base, ghostty, hypnotix IPTV, obsidian, kooha, Night Light, 1Password |
 | [Hyprland](hyprland.md) | `batman/hyprland.nix`, `system/base.nix` | the second Wayland session: xmonad keybinds, everforest rice, 0.56 gotchas, session daemons |
 | [AI agents](agents.md) | `batman/agents.nix` | pi + llm-agents tools, model router, ZAI key flow |
 | [Identity](identity.md) | `batman/{git,gh_cli,ssh,agenix}.nix` | git signing, GPG auto-import, SSH key inventory, gh |
