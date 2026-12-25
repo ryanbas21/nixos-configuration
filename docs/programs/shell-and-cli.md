@@ -21,7 +21,7 @@ NixOS side). `fish.nix` assigns to `home.base`, so the NixOS hosts and the Mac g
     `test -r`** so standalone machines (which carry no secrets) don't
     error on every shell.
 - **fd is a hard dependency:** the fzf-fish plugin requires `fd` at
-    runtime, so `fish.nix` installs it itself to stay self-contained.
+  runtime, so `fish.nix` installs it itself to stay self-contained.
 
 **fzf-git.sh** (junegunn) keybindings (`Ctrl-G` prefixes) are closed over
 from the `fzf-git-sh` flake input and dropped into
@@ -53,10 +53,10 @@ hidden files included, `.git` excluded. There is no platform-specific fzf workar
 
 ## Package inventory (`batman/packages.nix`)
 
-Assigned to `home.base` for portable tools and `home.nixos` for Linux applications:
+Assigned to `home.base` for portable tools and `home.nixos` for Linux applications and the NixOS-only Cachix CLI:
 
-- **Shared:** `fd`, `bat`, `bind`, `cachix`, `ripgrep`, `tree`, `just`, `git`.
-- **Linux desktop:** `xclip`, `agenix`, `psysonic`, `rigup`, `tor-browser`, `lm_sensors`, `btop`, `signal-desktop`, `telegram-desktop`, `discord`, `1password-cli`, `gnumake`, `gcc`, `sshfs`.
+- **Shared:** `fd`, `bat`, `bind`, `ripgrep`, `tree`, `just`, `git`.
+- **Linux / NixOS:** `cachix`, `xclip`, `agenix`, `psysonic`, `rigup`, `tor-browser`, `lm_sensors`, `btop`, `signal-desktop`, `telegram-desktop`, `discord`, `1password-cli`, `gnumake`, `gcc`, `sshfs`.
 - `ghostty` is installed by `programs.ghostty`, using `ghostty-bin` on macOS.
 - `discord`, `obsidian`, and `stremio-linux-shell` are on the `unfreeNames` allowlist in `modules/lib.nix`.
 
