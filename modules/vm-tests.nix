@@ -102,7 +102,7 @@ in
       let
         host = lib.head (lib.splitString ":" checkName);
         hostEval = config.flake.nixosConfigurations.${host};
-        hostModule = config.nixos.hostModules.${host};
+        hostModule = config.nixos.hostModules.${host}.module;
         # Baked into the testScript so a wrong host module silently
         # booting fails the test, not just the hostname check.
         expectedHostname = hostEval.config.networking.hostName;
