@@ -1,11 +1,9 @@
 # Standalone home-manager machinery: consumes the same user modules as the
 # NixOS host (homeManager.modules.base + users.<name>.home.base) and exports
-# them as flake.homeConfigurations for non-NixOS machines. The desktop-only
-# layer (users.<name>.home.pc: backups, NFS mount) is intentionally NOT
-# merged here — it stays NixOS-side via users.<name>.nixos.base.
+# them as flake.homeConfigurations for non-NixOS machines. Platform and machine tiers are selected for each standalone export.
 { config, lib, inputs, evalModulesModule, unfreeNames, ... }: {
   options.home.configurations = lib.mkOption {
-    type = lib.types.lazyAttrsOf (lib.types.submodule (homeArgs @ { ... }: {
+    type = lib.types.lazyAttrsOf (lib.types.submodule (homeArgs @ { name, ... }: {
       imports = [ evalModulesModule ];
       options = {
         username = lib.mkOption { type = lib.types.str; };
@@ -46,6 +44,11 @@
             (if lib.hasSuffix "darwin" homeArgs.config.system
               then config.users.batman.home.darwin
               else config.users.batman.home.linux)
+            (if name == "ryan-intel-mac"
+              then config.users.batman.home.intelMac
+              else if name == "ryan-apple-silicon-mac"
+                then config.users.batman.home.appleSiliconMac
+                else config.users.batman.home.ryanLinux)
           ];
 
           home = {
