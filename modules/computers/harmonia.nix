@@ -26,7 +26,7 @@
 # One-time adoption runbook: docs/programs/nix-caches.md,
 # "Bringing .82 under management".
 { inputs, ... }: {
-  nixos.hostModules.harmonia =
+  nixos.hostModules.harmonia.module =
     # The underscore in ./harmonia/_hardware.nix keeps import-tree from
     # auto-importing it as a flake-parts module; it is a NixOS module
     # imported manually here, as the host's data.
