@@ -314,5 +314,5 @@ in
   # assertion in harmonia.nix keeps the knob off) — so there is nothing
   # to alert on. (fstrim/snapper wiring would materialize phantom stub
   # units here: its minimal base has neither.)
-  nixos.configurations.harmonia.module = client;
+  nixos.hostModules.harmonia = client;
 }
