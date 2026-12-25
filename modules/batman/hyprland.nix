@@ -343,6 +343,15 @@
             { name = "no-anim-selection"; match.namespace = "^selection$"; no_anim = true; }
           ];
 
+          # Three-finger horizontal swipe switches workspaces.
+          gesture = [
+            {
+              fingers = 3;
+              direction = "horizontal";
+              action = "workspace";
+            }
+          ];
+
           # --- keybinds: the xmonad translation (see module header) ---
           bind = [
             # Launchers (xmonad: M-Return ghostty, M-Space launcher,
