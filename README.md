@@ -6,8 +6,7 @@ user batman), a CachyOS laptop (standalone home-manager as ryan), an
 Intel Mac (standalone home-manager as ryan), and the harmonia
 cache server on the LAN (NixOS, headless). The repo is
 organized as one feature per file: dropping a `.nix` file into `modules/` is
-the only step needed to enable it. Neovim is built by nvf, with its lua
-sourced from the dotfiles repo through the `ryan-nvim` flake input.
+the only step needed to enable it. Neovim is built by nvf, with its Lua configuration owned directly by this repo.
 
 [![CI](https://github.com/ryanbas21/nixos-configuration/actions/workflows/ci.yml/badge.svg)](https://github.com/ryanbas21/nixos-configuration/actions/workflows/ci.yml)
 
