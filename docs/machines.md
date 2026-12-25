@@ -39,7 +39,7 @@ restored first) is covered in [bootstrap.md](bootstrap.md).
 ## Adding a NixOS host
 
 1. Create `modules/computers/<name>.nix` assigning
-   `nixos.hostModules.<name>`: `system.stateVersion`, the machine's
+   `nixos.hostModules.<name>.module`: `system.stateVersion`, the machine's
    `networking.hostName` and any
    NFS mounts it needs (with `boot.supportedFilesystems = [ "nfs" ]` —
    host-specific data lives here, not in the shared base), and
