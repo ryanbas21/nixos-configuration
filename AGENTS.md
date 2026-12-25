@@ -3,7 +3,7 @@
 NixOS flake for the fleet: desktop (`nixos`), Framework laptop
 (`framework`), LAN cache server (`harmonia`); standalone
 home-manager for the CachyOS laptop (`ryan-linux`) and the Intel Mac
-(`ryan-intel-mac`). One feature per file, auto-imported. The full
+(`ryan-intel-mac`, `ryan-apple-silicon-mac`). One feature per file, auto-imported. The full
 pattern is [docs/architecture.md](docs/architecture.md); this file is
 the minimum that keeps an agent's changes from fighting the
 architecture.
@@ -17,8 +17,10 @@ architecture.
    `_disko.nix`; nvf settings data). Don't "fix" these into
    auto-import.
 3. **Feature files only assign to option namespaces** —
-   `nixos.modules.base` (shared system tier), `users.batman.home.base`
-   / host-scoped user tiers (user features), `nixos.configurations.<host>`
+   `nixos.modules.base` (shared system tier), `users.batman.home.base`,
+   platform tiers (`home.linux` / `home.darwin`), and machine tiers
+   (`home.desktop`, `home.framework`, `home.ryanLinux`, `home.intelMac`,
+   `home.appleSiliconMac`), `nixos.configurations.<host>`
    (host wiring). They never import each other. No
    `specialArgs`/`extraSpecialArgs`: close over `inputs` directly
    (`{ inputs, ... }: { ... inputs.agenix ... }`).
