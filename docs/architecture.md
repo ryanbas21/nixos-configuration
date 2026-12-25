@@ -7,7 +7,7 @@ namespaces every feature file assigns to, and a complete file tour.
 
 ## The big picture
 
-Two repos, five machine profiles:
+Two repos, four machine profiles:
 
 - **github:ryanbas21/dotfiles** — remaining GNU Stow configs and personal Pi
   agent skills consumed through Riglets; Neovim configuration is now owned
@@ -24,8 +24,6 @@ github:ryanbas21/nixos-configuration   (this repo; all four machines)
         v
 github:ryanbas21/riglets + github:ryanbas21/dotfiles
         ├── nixos desktop: system config + batman's home-manager
-        ├── ryan-linux:     standalone home-manager for the CachyOS laptop
-        ├── ryan-intel-mac: standalone home-manager for the Intel Mac
         ├── ryan-apple-silicon-mac: standalone home-manager for Apple Silicon
         └── harmonia:       NixOS cache server (192.168.1.82), headless
 ```
@@ -73,10 +71,9 @@ Read the repo in this order:
    | `home.configurations.<name>` | per-machine data for the standalone home-manager exports | `home.nix` |
    | `users.<name>.nixos.base` | the NixOS-side module for a user | `users.nix` (slots), `batman/*.nix` |
    | `users.<name>.home.base` | shared user environment | `batman/*.nix` |
-   | `users.<name>.home.linux` / `home.darwin` | OS-specific user features | `batman/*.nix` |
-   | `users.<name>.home.pc` | shared base + Linux tier for NixOS hosts | `users.nix` |
-   | `users.<name>.home.linuxDesktop` | Linux GUI features shared by NixOS hosts | `batman/*.nix` |
-   | `users.<name>.home.desktop` / `home.framework` | host-specific user features | `batman/*.nix` and `computers/*.nix` |
+   | `users.<name>.home.darwin` | macOS-specific user features | `batman/*.nix` |
+   | `users.<name>.home.linuxDesktop` | Linux desktop apps and integrations | `batman/*.nix` |
+   | `users.<name>.home.nixos` | shared base + Linux desktop tier for NixOS hosts | `users.nix` |
 
    A directory is a tier: `system/` holds system-tier features, `batman/`
    user-tier features, `computers/` hosts. The top level holds only
@@ -93,9 +90,8 @@ Read the repo in this order:
 1. `modules/users.nix` wires a user together: the static part of
    `users.batman.nixos.base` declares the batman account (normal user,
    `wheel` + `networkmanager`) and sets
-   `home-manager.users.batman = users.batman.home.pc`, which composes the
-   shared base and Linux tier. `computers/nixos.nix` adds `home.desktop` and `home.linuxDesktop`;
-   `computers/framework.nix` adds `home.framework` and `home.linuxDesktop`.
+   `home-manager.users.batman = users.batman.home.nixos`, which composes
+   the shared base and Linux desktop tier for both NixOS hosts.
 
 1. `modules/home-manager.nix` adds home-manager's NixOS module to
    `nixos.modules.base` (with `useGlobalPkgs` and `useUserPackages`) and sets
@@ -105,11 +101,9 @@ Read the repo in this order:
 1. `modules/home.nix` is the standalone counterpart: each
    `home.configurations.<name>` wraps home-manager's
    `homeManagerConfiguration` over `homeManager.modules.base`,
-   `users.batman.home.base`, the OS tier, and the matching machine tier
-   (never `home.pc`, and never the osConfig stateVersion sync — `osConfig`
-   is null standalone) and exports
-   `flake.homeConfigurations.<name>`. The Intel Mac entry builds against
-   the `nixpkgs-intel-mac` input because unstable dropped `x86_64-darwin`.
+   `users.batman.home.base` and `users.batman.home.darwin` (never
+   `home.nixos`, and never the osConfig stateVersion sync — `osConfig` is
+   null standalone) and exports `flake.homeConfigurations.<name>`.
 
 1. `modules/computers/nixos.nix` is the host itself, as data:
    `system.stateVersion = "26.05"`, plain
@@ -164,8 +158,7 @@ Read the repo in this order:
 
 | Input | Provides |
 |---|---|
-| `nixpkgs` | `github:NixOS/nixpkgs/nixos-unstable`; the package set for the system, the desktop's home, and `ryan-linux` |
-| `nixpkgs-intel-mac` | `github:NixOS/nixpkgs/nixpkgs-26.05-darwin`; feeds only the `ryan-intel-mac` export, since unstable dropped `x86_64-darwin` |
+| `nixpkgs` | `github:NixOS/nixpkgs/nixos-unstable`; the package set for NixOS and the Apple Silicon Mac |
 | `agenix` | secrets: the home-manager module + `agenix` CLI; follows `nixpkgs` |
 | `home-manager` | user environments; follows `nixpkgs` |
 | `disko` | declarative partitioning, consumed by the disko CLI via `flake.diskoConfigurations`; follows `nixpkgs` |
@@ -265,17 +258,17 @@ Read the repo in this order:
 │       ├── agents.nix           pi + llm-agents tools, model router
 │       ├── nvf.nix              shared NVF wiring for Linux and macOS
 │       ├── packages.nix         home.packages (messaging, 1Password CLI, build tools)
-│       ├── backup.nix           borgmatic to the NAS (home.pc; desktop)
+│       ├── backup.nix           borgmatic to the NAS (home.nixos)
 │       ├── cachix.nix           nix-configs cache: agenix creds + CI secret
 │       │                        sync + Mac's declarative nix.conf
-│       ├── obsidian.nix         obsidian vault (home.linuxDesktop)
+│       ├── obsidian.nix         Obsidian notes (home.base)
 │       ├── hypnotix.nix         IPTV player, XWayland-forced (home.linuxDesktop)
 │       ├── iptvnator.nix        IPTV player (home.linuxDesktop)
 │       ├── stremio.nix          Stremio client (home.linuxDesktop)
 │       ├── screen-capture.nix   kooha screen recorder (home.linuxDesktop)
 │       ├── hyprland.nix        Hyprland session stack (home.linuxDesktop)
 │       ├── time-of-day-gamma.nix KWin Night Light, fixed Denver coordinates
-│       │                        (home.desktop)
+│       │                        (home.linuxDesktop)
 │       ├── vicinae.nix          vicinae launcher (HM module + NixOS setcap)
 │       └── _nvf/
 │           └── default.nix      nvf settings module (manual import)
