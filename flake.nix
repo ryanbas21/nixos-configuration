@@ -20,10 +20,6 @@
       url = "github:nix-community/lanzaboote/v1.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    ryan-nvim = {
-      url = "github:ryanbas21/dotfiles";
-      flake = false;
-    };
     nvf = {
       url = "github:NotAShelf/nvf/v26.07";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -50,7 +46,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.llm-agents.follows = "llm-agents";
       inputs.rigup.follows = "rigup";
-      inputs.personal-dotfiles.follows = "ryan-nvim";
     };
 
     flake-parts.url = "github:hercules-ci/flake-parts";
