@@ -22,7 +22,7 @@
     };
 
     # The .age file the activation hook below decrypts. The OPTION is
-    # declared in home-manager.nix's sharedModules (home.pc is a
+    # declared in home-manager.nix's sharedModules (home.nixos is a
     # deferredModule, which cannot carry top-level `options`); this
     # file assigns the real value, and the fresh-boot VM tests
     # (modules/vm-tests.nix) override it with throwaway material — the
