@@ -219,7 +219,7 @@ The moving parts and the reasoning:
     with no fix in the pinned nixpkgs. These are self-retiring: the
     next lock bump changes the version, the section stops matching,
     and CI goes red until the new version is triaged. The heavy ones
-    (glibc, unbound, ffmpeg via kodi's unmaintained ffmpeg_6 pin) all
+    (glibc and unbound) all
     have "re-review on the next nixpkgs bump" notes.
 - **How to triage.** Don't eyeball names — dump the NVD CPE nodes
   vulnix itself matched on. `just triage-vulnix CVE-…`
