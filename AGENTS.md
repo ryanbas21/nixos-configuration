@@ -54,7 +54,7 @@ architecture.
   `pkgs` does not exist ("attribute 'pkgs' missing"). Bind it house-style:
   `let pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;` (see
   `system/observability.nix`, `system/kernel-hardening.nix`). Host
-  modules (`nixos.configurations.<host>.module`, like `computers/harmonia.nix`)
+  modules (`nixos.hostModules.<host>`, like `computers/harmonia.nix`)
   are different: those DO get `{ config, lib, pkgs, ... }`.
 - **`nixpkgs` and `home-manager` move together** — a lock where they
   diverge is the classic "option does not exist" eval failure
