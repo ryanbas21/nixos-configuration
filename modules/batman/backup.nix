@@ -10,7 +10,7 @@
   # exactly one line. (The automated git-backup timer that also keyed
   # off this path is gone — commits are hand-made now, gated by the
   # pre-commit hook in modules/pre-commit.nix.)
-  users.batman.home.pc = { config, lib, osConfig, ... }:
+  users.batman.home.nixos = { config, lib, osConfig, ... }:
     let
       repoPath = "/etc/nixos";
       # The Synology backup share's automount point (the export itself
