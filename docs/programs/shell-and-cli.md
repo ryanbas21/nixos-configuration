@@ -33,8 +33,7 @@ raw scripts.
 The repo's operations surface — every workflow is a Justfile recipe
 (`just check`, `just rebuild`, `just usbguard-add`, …); docs/operations.md
 is the ritual behind them. Installed for batman on every host, so the
-Mac and CachyOS can at least run the eval-only recipes against the
-same flake.
+Mac can run the eval-only recipes against the same flake.
 
 ## fzf
 
