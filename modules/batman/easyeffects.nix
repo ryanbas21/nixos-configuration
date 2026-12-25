@@ -1,5 +1,5 @@
 { ... }: {
-  users.batman.home.pc = { pkgs, ... }: {
+  users.batman.home.nixos = { pkgs, ... }: {
     services.easyeffects = {
       enable = true;
       preset = "cabs-fav"; # filename without .json
