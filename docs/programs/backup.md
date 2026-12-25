@@ -2,7 +2,7 @@
 
 [← program notes](index.md) · modules: `batman/backup.nix`
 
-NixOS hosts only: assigned to `home.pc`, not `home.base`, so the
+NixOS hosts only: assigned to `home.nixos`, not `home.base`, so the
 standalone home-manager exports (CachyOS laptop, Mac) never inherit the
 backup timer or the NFS-mount-dependent borgmatic config. Two halves:
 data (borgmatic) and config (git itself — the repo is its own backup,
