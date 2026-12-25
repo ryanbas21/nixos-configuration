@@ -17,14 +17,14 @@ architecture.
    auto-import.
 3. **Feature files only assign to option namespaces** —
    `nixos.modules.base` (shared system tier), `users.batman.home.base`,
-   home tiers (`home.base`, `home.darwin`, `home.nixos`), `nixos.configurations.<host>`
+   home tiers (`home.base`, `home.darwin`, `home.nixos`), `nixos.hostModules.<host>`
    (host wiring). They never import each other. No
    `specialArgs`/`extraSpecialArgs`: close over `inputs` directly
    (`{ inputs, ... }: { ... inputs.agenix ... }`).
 4. **Lower-level modules are data**: they live inside option values
-   typed `deferredModule` (via `mkModuleOption`, modules/lib.nix) and
-   the machinery files (modules/nixos.nix, modules/home.nix,
-   eval-modules.nix) feed them to the real evaluations. Don't eval
+   typed `deferredModule` (via `mkModuleOption`, modules/lib.nix); the
+   host modules are passed to `nixpkgs.lib.nixosSystem` in modules/nixos.nix.
+   Don't eval
    anything yourself — assign.
 5. **harmonia is deployed, never edited on the box.** From the
    desktop: `just deploy-harmonia` (a `--target-host` rebuild). Its
