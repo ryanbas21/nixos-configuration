@@ -6,8 +6,7 @@ user batman), a CachyOS laptop (standalone home-manager as ryan), an
 Intel Mac (standalone home-manager as ryan), and the harmonia
 cache server on the LAN (NixOS, headless). The repo is
 organized as one feature per file: dropping a `.nix` file into `modules/` is
-the only step needed to enable it. Neovim is built by nvf, with its lua
-sourced from the dotfiles repo through the `ryan-nvim` flake input.
+the only step needed to enable it. Neovim is built by nvf, with its Lua configuration owned directly by this repo.
 
 [![CI](https://github.com/ryanbas21/nixos-configuration/actions/workflows/ci.yml/badge.svg)](https://github.com/ryanbas21/nixos-configuration/actions/workflows/ci.yml)
 
@@ -134,7 +133,7 @@ need:
 System-level things that are not obvious from the code alone — what each
 program does, why it is there, and the war stories:
 
-- [Neovim (nvf)](docs/programs/neovim.md) — the nvf + dotfiles-lua bridge.
+- [Neovim (nvf)](docs/programs/neovim.md) — the NVF-native editor configuration.
 - [Shell & CLI](docs/programs/shell-and-cli.md) — fish, fzf, starship,
   zoxide, carapace, eza, direnv, and the package inventory.
 - [Backups](docs/programs/backup.md) — borgmatic to the NAS; the

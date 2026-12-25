@@ -7,7 +7,8 @@
 Neovim is built by **nvf** (github:NotAShelf/nvf, pinned `v26.07`), a
 Nix-native Neovim distribution. It builds the wrapped editor, plugins, LSP
 servers, Treesitter grammars, and Lua runtime from the Nix store. The existing
-Lua configuration is sourced from the `ryan-nvim` flake input; Mason and
+Neovim options, mappings, autocmds, native LSP configs, and shared LSP Lua
+modules are owned by this repository and packaged with NVF. Mason and
 lazy.nvim are retired.
 
 The editor runs under `NVIM_APPNAME=nvf`, separate from any hand-managed
@@ -16,15 +17,15 @@ Neovim configuration.
 ## Wiring
 
 `modules/batman/nvf.nix` enables nvf for Linux Home Manager and imports
-`./_nvf/default.nix` as the settings module. The settings module receives
-`ryan-nvim` through `programs.nvf.settings._module.args`.
+`./_nvf/default.nix` as the settings module. No external dotfiles runtime
+input is injected into NVF.
 
 The manually imported `modules/batman/_nvf/default.nix` is the composition
 root:
 
 | Path | Responsibility |
 |---|---|
-| `core.nix` | Runtime paths, Treesitter, and shared NVF LSP UI |
+| `core.nix` | Treesitter and shared NVF LSP UI |
 | `ui/default.nix` | Explicit imports for theme, statusline, icons, and notifications |
 | `editor/default.nix` | Explicit imports for completion, snippets, folds, Snacks, and editing |
 | `editor/snacks.nix` | Snacks dashboard, picker, explorer, indent guides, scrolling, and statuscolumn |
@@ -39,14 +40,14 @@ root:
 | `lang/frontend.nix` | Astro, Vue, and GraphQL servers |
 | `lang/application.nix` | PHP, Ruby, Kotlin, C#, and PowerShell servers |
 | `lang/dprint.nix` | Multi-language dprint server and formatter executable |
-| `lsp.nix` | LSP server registry option and activation |
+| `lsp.nix` | Native LSP runtime path, shared handlers, server registry, and activation |
 | `packages.nix` | Shared plugin libraries and cross-language tools |
 
-The Lua tree at `${ryan-nvim}/nvim/.config/nvim` is prepended to runtimepath.
-Its `lsp/*.lua` files remain the per-server Neovim configurations; the
-language modules own server activation and language toolchains. The LSP
-registry is explicit: add each server to its language module's
-`ryan.nvim.lspServers` list.
+The NVF module tree itself is prepended to runtimepath. Its `lsp/*.lua`
+files define native per-server configurations, while `lua/configs/lsp/`
+contains the shared LSP handlers and PureScript-specific behavior. Language
+modules own server activation and toolchains. The LSP registry is explicit:
+add each server to its language module's `ryan.nvim.lspServers` list.
 
 ## Language servers and formatting
 
@@ -109,8 +110,8 @@ through Overseer for now.
   `/start`, duplicating nvf's lazy `/opt` registrations. The targeted
   `overrideAttrs` dependency removals and `doCheck = false` settings are
   intentional.
-- The manual ESLint-fix mapping in the sourced Lua config still uses
-  `eslint_d`, so that executable remains installed.
+- The manual ESLint-fix mapping in `mappings.nix` uses `eslint_d`, so that
+  executable remains installed.
 
 ## Checks and updates
 
@@ -120,5 +121,4 @@ the editor to check plugin and tool availability.
 
 nvf follows the root nixpkgs input. Update nvf with `nix flake update nvf`;
 nixpkgs and Home Manager are updated together per the
-[operations ritual](../operations.md). The dotfiles Lua moves independently
-through the `ryan-nvim` input.
+[operations ritual](../operations.md). Neovim configuration changes are made directly in this repository.

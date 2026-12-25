@@ -1,28 +1,13 @@
-# NVF runtime paths, Treesitter, and shared LSP plugin support.
-{ pkgs, ryan-nvim, ... }:
+# Core NVF setup: Treesitter and shared LSP plugin support.
+{ pkgs, ... }:
 let
   vp = pkgs.vimPlugins;
-  nvimCfg = "${ryan-nvim}/nvim/.config/nvim";
 in
 {
   vim = {
     viAlias = true;
-    options.mousemoveevent = true;
     vimAlias = true;
     vendoredKeymaps.enable = false;
-
-    additionalRuntimePaths = [
-      {
-        path = nvimCfg;
-        position = "prepend";
-      }
-    ];
-
-    extraLuaFiles = [
-      (nvimCfg + "/lua/options.lua")
-      (nvimCfg + "/lua/mappings.lua")
-      (nvimCfg + "/lua/autocmds.lua")
-    ];
 
     treesitter = {
       enable = true;

@@ -583,9 +583,7 @@
           "nixpkgs"
         ],
         "obsidian-skills": "obsidian-skills",
-        "personal-dotfiles": [
-          "ryan-nvim"
-        ],
+        "personal-dotfiles": "personal-dotfiles",
         "rigup": [
           "rigup"
         ]
@@ -646,7 +644,6 @@
         "psysonic": "psysonic",
         "riglets": "riglets",
         "rigup": "rigup",
-        "ryan-nvim": "ryan-nvim",
         "summer-day-and-night": "summer-day-and-night",
         "vicinae": "vicinae"
       }
@@ -669,22 +666,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "ryan-nvim": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1788113982,
-        "narHash": "sha256-D+IlY21VPoiOsQfnCUs84gnVYbpZ/FMzh4Nmojgoivo=",
-        "owner": "ryanbas21",
-        "repo": "dotfiles",
-        "rev": "af79d180bb1b01439f3991b5967d4932928af4c0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ryanbas21",
-        "repo": "dotfiles",
         "type": "github"
       }
     },
@@ -789,6 +770,22 @@
       "original": {
         "owner": "vicinaehq",
         "repo": "vicinae",
+        "type": "github"
+      }
+    },
+    "personal-dotfiles": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1788113982,
+        "narHash": "sha256-D+IlY21VPoiOsQfnCUs84gnVYbpZ/FMzh4Nmojgoivo=",
+        "owner": "ryanbas21",
+        "repo": "dotfiles",
+        "rev": "af79d180bb1b01439f3991b5967d4932928af4c0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ryanbas21",
+        "repo": "dotfiles",
         "type": "github"
       }
     }

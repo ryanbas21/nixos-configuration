@@ -9,21 +9,20 @@ namespaces every feature file assigns to, and a complete file tour.
 
 Two repos, four machines:
 
-- **github:ryanbas21/dotfiles** — home of the nvim lua tree, pinned here as
-  the `ryan-nvim` flake input and consumed by nvf (plus a few pi agent
-  config files); its remaining GNU Stow configs turn legacy as machines
-  move onto this repo.
+- **github:ryanbas21/dotfiles** — remaining GNU Stow configs and personal Pi
+  agent skills consumed through Riglets; Neovim configuration is now owned
+  directly by this repository.
 - **github:ryanbas21/nixos-configuration** — this repo, the only Nix repo:
   the NixOS desktop's system plus batman's home-manager (fish shell bundle,
   nvf-managed neovim, backups), and the standalone home-manager exports the
   laptop and Mac pull as users `ryan`.
 
 ```
-github:ryanbas21/dotfiles        (data only; the nvim lua tree)
-        |
-        | pinned as flake input `ryan-nvim`
-        v
 github:ryanbas21/nixos-configuration   (this repo; all four machines)
+        |
+        | Riglets consumes personal Pi skills from dotfiles
+        v
+github:ryanbas21/riglets + github:ryanbas21/dotfiles
         ├── nixos desktop: system config + batman's home-manager
         ├── ryan-linux:     standalone home-manager for the CachyOS laptop
         ├── ryan-intel-mac: standalone home-manager for the Intel Mac
@@ -135,7 +134,7 @@ Read the repo in this order:
   `modules/batman/` grouping is convention, not mechanism.
 - **No `specialArgs` / `extraSpecialArgs`.** Feature files close over the
   `inputs` they need when assigning modules (`fish.nix` over
-  `inputs.fzf-git-sh`; `nvf.nix` over `inputs.nvf` and `inputs.ryan-nvim`),
+  `inputs.fzf-git-sh`; `nvf.nix` over `inputs.nvf`),
   so nothing is threaded through the NixOS/home-manager evaluations.
 - **Lower-level modules are data.** NixOS/home-manager modules live in
   option values typed `deferredModule` (via `mkModuleOption`); the machinery
@@ -169,7 +168,7 @@ Read the repo in this order:
 | `home-manager` | user environments; follows `nixpkgs` |
 | `disko` | declarative partitioning, consumed by the disko CLI via `flake.diskoConfigurations`; follows `nixpkgs` |
 | `nvf` | the neovim distribution, `github:NotAShelf/nvf/v26.07`; follows `nixpkgs` |
-| `ryan-nvim` | `github:ryanbas21/dotfiles`, `flake = false`; the pinned lua tree nvf sources |
+| `riglets` | reusable agent/tooling modules; its personal Pi skills input points to dotfiles |
 | `fzf-git-sh` | `github:junegunn/fzf-git.sh`, `flake = false`; fish keybindings |
 | `psysonic` | the psysonic tool (`packages.nix`); own nixpkgs pin |
 | `llm-agents` | pi, openskills, plannotator, herdr, rtk (`agents.nix`); own nixpkgs pin |
@@ -262,7 +261,7 @@ Read the repo in this order:
 │       ├── ssh.nix              ssh client config; dedicated GitHub push key
 │       ├── agenix.nix           user-level secrets + GPG auto-import
 │       ├── agents.nix           pi + llm-agents tools, model router
-│       ├── nvf.nix              nvf wiring (+ ryan-nvim injection); Linux-only
+│       ├── nvf.nix              NVF wiring; Linux-only
 │       ├── packages.nix         home.packages (messaging, 1Password CLI, build tools)
 │       ├── backup.nix           borgmatic to the NAS (home.pc; desktop)
 │       ├── cachix.nix           nix-configs cache: agenix creds + CI secret

@@ -8,7 +8,7 @@
 # Design notes, because this file makes two deliberate blends:
 #
 # 1. KEYBINDS follow the xmonad config in the ryanbas21/dotfiles repo
-#    (input ryan-nvim), not Hyprland defaults — the goal was "hyprland
+#    (the historical dotfiles config), not Hyprland defaults — the goal was "hyprland
 #    like my xmonad": SUPER as $mainMod (Hyprland's convention;
 #    xmonad itself used mod1Mask/ALT, but the chords are identical
 #    apart from the modifier, and SUPER leaves Alt free for

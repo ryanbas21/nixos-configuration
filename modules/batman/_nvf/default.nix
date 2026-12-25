@@ -3,6 +3,9 @@
 {
   imports = [
     ./core.nix
+    ./options.nix
+    ./mappings.nix
+    ./autocmds.nix
     ./editor/default.nix
     ./ui/default.nix
     ./git.nix
