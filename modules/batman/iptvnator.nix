@@ -1,5 +1,5 @@
 { ... }: {
-  users.batman.home.linuxDesktop = { pkgs, ... }: {
+  users.batman.home.nixos = { pkgs, ... }: {
     home.packages = [
       pkgs.iptvnator
     ];
