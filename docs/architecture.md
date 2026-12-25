@@ -199,6 +199,7 @@ Read the repo in this order:
 │   │                            nixos.modules.base, the shared layer the
 │   │                            desktop-style hosts import (harmonia does not)
 │   │   ├── base.nix             host-agnostic system base (ex-configuration.nix)
+│   │   ├── flake-source.nix     flake metadata for direct VM-test host imports
 │   │   ├── time.nix             ntpd-rs time sync (timeZone static in base.nix)
 │   │   ├── dns.nix              systemd-resolved: pihole first, then mullvad/
 │   │   │                        quad9/cloudflare; opportunistic DoT
@@ -280,7 +281,8 @@ Read the repo in this order:
 Notes on the machinery files that are not self-explanatory:
 
 - `modules/nixos.nix` is intentionally small: it passes host modules to
-  `nixpkgs.lib.nixosSystem`, which supplies the flake source and revision
-  metadata as part of the standard NixOS evaluation.
+  `nixpkgs.lib.nixosSystem`. `system/flake-source.nix` repeats its flake
+  metadata at `mkDefault` priority so VM tests that import host modules
+  directly retain the same `<nixpkgs>` and version metadata.
 
 Per-feature notes live in [docs/programs/](programs/index.md).
