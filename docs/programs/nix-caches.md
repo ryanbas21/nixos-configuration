@@ -280,9 +280,6 @@ not machine or GitHub-vault state:
 - **Mac:** `~/.config/nix/nix.conf` (substituters + keys + flakes) is
   written declaratively by the home config — single-user nix on macOS
   reads the user config directly, so that is the whole story there.
-- **CachyOS laptop:** the one machine this cannot reach — its nix daemon
-  is root-owned and only reads `/etc/nix/nix.conf`. One-time sudo step,
-  exact lines in [bootstrap](../bootstrap.md#fresh-laptop-runbook-cachyos-user-ryan).
 
 `modules/lib.nix`'s `cachixCache` (URL + public key) is the single
 source consumed by both the desktop's `nix.settings` and the Mac's
@@ -300,9 +297,6 @@ rebuilding. Three hard-won settings:
   push applies the key correctly.
 - `signingKey` carries the BARE secret (see above — do not "fix" it back
   to `name:secret` format).
-- `installCommand` stays at the action default — `nix profile install
-  nixpkgs#cachix` evaluates unstable nixpkgs, which throws
-  "dropped support for x86_64-darwin" on the Intel macOS runner.
 
 The step is skipped when either secret is absent (fork PRs, or before
 the cache existed), so the workflow stays green without them. CI's
