@@ -2,8 +2,8 @@
 
 NixOS flake for the fleet: desktop (`nixos`), Framework laptop
 (`framework`), LAN cache server (`harmonia`); standalone
-home-manager for the CachyOS laptop (`ryan-linux`) and the Intel Mac
-(`ryan-intel-mac`, `ryan-apple-silicon-mac`). One feature per file, auto-imported. The full
+home-manager for the CachyOS laptop (`ryan-linux`), Intel Mac
+(`ryan-intel-mac`), and Apple Silicon Mac (`ryan-apple-silicon-mac`). One feature per file, auto-imported. The full
 pattern is [docs/architecture.md](docs/architecture.md); this file is
 the minimum that keeps an agent's changes from fighting the
 architecture.
