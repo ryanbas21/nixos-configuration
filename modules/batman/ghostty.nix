@@ -1,5 +1,5 @@
 { ... }: {
-  users.batman.home.linux = { pkgs, ... }: {
+  users.batman.home.base = { ... }: {
     programs.ghostty = {
       enable = true;
 
