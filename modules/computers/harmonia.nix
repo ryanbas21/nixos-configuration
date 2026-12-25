@@ -26,12 +26,11 @@
 # One-time adoption runbook: docs/programs/nix-caches.md,
 # "Bringing .82 under management".
 { inputs, ... }: {
-  nixos.configurations.harmonia = {
+  nixos.hostModules.harmonia =
     # The underscore in ./harmonia/_hardware.nix keeps import-tree from
     # auto-importing it as a flake-parts module; it is a NixOS module
     # imported manually here, as the host's data.
-    module =
-      { config, lib, pkgs, ... }:
+  { config, lib, pkgs, ... }:
       let
         # Forced-command gate for the fleet-wide build/push key: pass
         # through the nix store protocol (the legacy ssh store's
@@ -52,11 +51,8 @@
       {
         # Host-specific data.
         networking.hostName = "harmonia";
-        # nixpkgs.hostPlatform is deliberately NOT set here: the real
-        # eval gets it from the eval wiring (modules/nixos.nix
-        # extraModules), and the VM test (harmonia/vm-test.nix) imports
-        # this module under the test framework's read-only pkgs, where
-        # any definition collides ("set multiple times").
+        # nixpkgs.hostPlatform is set by nixosSystem, not here, so the
+        # module remains importable by the VM test framework.
 
         # Verified 2026-09-04 against the live box (root@192.168.1.82,
         # /etc/nixos/configuration.nix on `nix-cache`): installed at
@@ -220,6 +216,5 @@
             message = "harmonia: nix.gc.automatic is on — a collector on the LAN cache host deletes the cache itself (2026-09-07: 7,304 paths / 38.4 GiB). See modules/system/maintenance.nix.";
           }
         ];
-      };
   };
 }
