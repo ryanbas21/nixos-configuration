@@ -131,14 +131,16 @@ the full feed into `/var/lib/vulnix-nvd/nvd`.
 
 ## CI (.github/workflows/ci.yml)
 
-CI runs on every push to main and on every pull request, in six jobs:
+CI runs on pushes to main and pull requests. The workflow has these jobs:
 
 - **flake-check** — a fast eval-only job (`nix flake check --no-build`)
   covering every output: the NixOS hosts against their tracked hardware
   files, the Apple Silicon standalone home, and the rest. Catches module/option
   breakage after a `nix flake update` in ~1 minute.
-- **build-homes** — a matrix job that builds the exact `activationPackage`
-  Apple Silicon Home Manager profile on a native ARM64 macOS runner.
+- **build-homes** — builds the Apple Silicon Home Manager activation package
+  on a native macOS runner.
+- **test-macos** — activates the CI-only Home Manager profile, then checks
+  Fish, Neovim, and a Git commit under the runner identity.
 - **build-hosts** — a matrix job that builds the **real** toplevel of
   every NixOS host (`nixos`, `framework`, `harmonia`) and pushes the
   built paths to `nix-configs`. The VM-test closures are close but
