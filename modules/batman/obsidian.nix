@@ -2,7 +2,7 @@
 # desktop-only (assigned to home.pc) because the vault lives on the
 # desktop's home (and its notes NFS mount).
 {...}: {
-  users.batman.home.pc = {...}: {
+  users.batman.home.desktop = {...}: {
     programs.obsidian = {
       enable = true;
 
