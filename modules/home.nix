@@ -1,6 +1,7 @@
-# Standalone Home Manager export for the Apple Silicon Mac.
-{ config, inputs, unfreeNames, lib, ... }: {
-  flake.homeConfigurations.ryan-apple-silicon-mac =
+# Standalone Home Manager exports for Apple Silicon macOS.
+{ config, inputs, unfreeNames, lib, ... }:
+let
+  mkMac = { username, homeDirectory }:
     inputs.home-manager.lib.homeManagerConfiguration {
       pkgs = import inputs.nixpkgs {
         system = "aarch64-darwin";
@@ -14,11 +15,25 @@
         config.users.batman.home.darwin
         {
           home = {
-            username = "ryan";
-            homeDirectory = "/Users/ryan.basmajian";
+            inherit username;
+            inherit homeDirectory;
             stateVersion = "26.05";
           };
         }
       ];
     };
+in
+{
+  flake.homeConfigurations = {
+    ryan-apple-silicon-mac = mkMac {
+      username = "ryan";
+      homeDirectory = "/Users/ryan.basmajian";
+    };
+
+    # Disposable identity for the macOS activation integration test.
+    ci-macos = mkMac {
+      username = "runner";
+      homeDirectory = "/Users/runner";
+    };
+  };
 }
