@@ -261,7 +261,7 @@ Read the repo in this order:
 │       ├── ssh.nix              ssh client config; dedicated GitHub push key
 │       ├── agenix.nix           user-level secrets + GPG auto-import
 │       ├── agents.nix           pi + llm-agents tools, model router
-│       ├── nvf.nix              nvf wiring (+ ryan-nvim injection); Linux-only
+│       ├── nvf.nix              NVF wiring; Linux-only
 │       ├── packages.nix         home.packages (messaging, 1Password CLI, build tools)
 │       ├── backup.nix           borgmatic to the NAS (home.pc; desktop)
 │       ├── cachix.nix           nix-configs cache: agenix creds + CI secret
