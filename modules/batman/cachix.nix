@@ -76,8 +76,8 @@
   # The CachyOS laptop is the one machine this cannot reach: its nix
   # daemon is root-owned and only /etc/nix/nix.conf counts — that entry
   # stays manual (the exact lines live in README, Hardware & deployment).
-  users.batman.home.base = { lib, pkgs, ... }: {
-    xdg.configFile."nix/nix.conf" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  users.batman.home.darwin = { ... }: {
+    xdg.configFile."nix/nix.conf" = {
       text = ''
         substituters = ${cachixCache.url} https://cache.nixos.org
         trusted-public-keys = ${cachixCache.publicKey} cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
