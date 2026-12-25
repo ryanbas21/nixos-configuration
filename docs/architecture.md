@@ -26,6 +26,7 @@ github:ryanbas21/riglets + github:ryanbas21/dotfiles
         ├── nixos desktop: system config + batman's home-manager
         ├── ryan-linux:     standalone home-manager for the CachyOS laptop
         ├── ryan-intel-mac: standalone home-manager for the Intel Mac
+        ├── ryan-apple-silicon-mac: standalone home-manager for Apple Silicon
         └── harmonia:       NixOS cache server (192.168.1.82), headless
 ```
 
@@ -264,7 +265,7 @@ Read the repo in this order:
 │       ├── ssh.nix              ssh client config; dedicated GitHub push key
 │       ├── agenix.nix           user-level secrets + GPG auto-import
 │       ├── agents.nix           pi + llm-agents tools, model router
-│       ├── nvf.nix              NVF wiring; Linux-only
+│       ├── nvf.nix              shared NVF wiring for Linux and macOS
 │       ├── packages.nix         home.packages (messaging, 1Password CLI, build tools)
 │       ├── backup.nix           borgmatic to the NAS (home.pc; desktop)
 │       ├── cachix.nix           nix-configs cache: agenix creds + CI secret
