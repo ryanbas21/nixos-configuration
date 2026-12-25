@@ -48,7 +48,7 @@
       # "copy author and ID". Secrets never go in settings (world-
       # readable store), and the homeassistant provider takes that
       # further: its whole preferences block (URL + token) rides the
-      # agenix override file in the home.pc block below, so a fresh
+      # agenix override file in the home.nixos block below, so a fresh
       # install needs zero in-app setup.
       # Declarative extensions. Raycast-compat extensions build from the
       # github.com/raycast/extensions monorepo via the vicinae flake's
@@ -81,7 +81,7 @@
   # Secret homeassistant runtime prefs: the ENTIRE provider config
   # (instance URL + long-lived API token) lives in one agenix file,
   # so the extension is fully declarative — no in-app setup step, and
-  # no hostname in the world-readable store. home.pc, not home.base:
+  # no hostname in the world-readable store. home.nixos, not home.base:
   # agenix's home-manager module is imported there (agenix.nix), and
   # the darwin standalone export evaluates home.base alone — a
   # config.age.secrets reference there would break its eval. The .age
@@ -90,7 +90,7 @@
   # preference present in the merged config BEATS the GUI's sqlite
   # secret store (root-item-manager.cpp only falls back to it when
   # the key is absent), so this stays declarative forever.
-  users.batman.home.pc = { config, lib, ... }: {
+  users.batman.home.nixos = { config, lib, ... }: {
     age.secrets.vicinae-homeassistant = {
       file = ../../secrets/vicinae-homeassistant.age;
       # Absolute, uid-pinned: the path is baked into the wrapped
