@@ -757,7 +757,7 @@
           battery = {
             # No `bat` device pinned — waybar auto-detects via upower/sysfs,
             # so this stays silent on batman-the-desktop and shows on the
-            # AMD laptop (same home.pc config, different hardware).
+            # AMD laptop (same home.linuxDesktop config, different hardware).
             states = {
               warning = 30;
               critical = 15;
