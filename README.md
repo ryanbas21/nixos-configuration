@@ -114,8 +114,8 @@ need:
 
 **Using the repo**
 
-- [Architecture](docs/architecture.md) — how the flake is assembled, the
-  option namespaces, the rules of the pattern, and the complete file tour.
+- [Architecture](docs/architecture.md) — host outputs, shared Home Manager
+  profiles, and module layout.
 - [Machines](docs/machines.md) — the four machines, and how to add a
   fifth (NixOS host or standalone box).
 - [Operations](docs/operations.md) — the input-update ritual, deployment
@@ -192,7 +192,7 @@ program does, why it is there, and the war stories:
 │   └── *.nix                    machinery (users, home, nixos, ...)
 ├── secrets/ + secrets.nix       agenix-encrypted secrets (safe to commit)
 ├── scripts/                     host-adoption helper + harmonia warmth probe
-└── .github/workflows/ci.yml     eval-only flake check + standalone home builds
+└── .github/workflows/ci.yml     eval, builds, macOS activation, and NixOS VM tests
 ```
 
 Rules in one breath: drop a file to enable it; `/_` in a path means
