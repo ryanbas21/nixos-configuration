@@ -13,5 +13,5 @@
 { ... }:
 {
   nixos.modules.base.services.earlyoom.enable = true;
-  nixos.configurations.harmonia.module.services.earlyoom.enable = true;
+  nixos.hostModules.harmonia.services.earlyoom.enable = true;
 }
