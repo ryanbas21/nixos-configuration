@@ -101,16 +101,17 @@ in
     (checkName:
       let
         host = lib.head (lib.splitString ":" checkName);
-        hostEval = config.nixos.configurations.${host};
+        hostEval = config.flake.nixosConfigurations.${host};
+        hostModule = config.nixos.hostModules.${host};
         # Baked into the testScript so a wrong host module silently
         # booting fails the test, not just the hostname check.
-        expectedHostname = hostEval.configuration.config.networking.hostName;
+        expectedHostname = hostEval.config.networking.hostName;
       in
       pkgs.testers.runNixOSTest {
         name = "${host}-vm-test";
         node.pkgsReadOnly = false;
         nodes.machine = { ... }: {
-          imports = [ hostEval.module ]
+          imports = [ hostModule ]
             # See header: Lanzaboote's keys exist only on metal — boot
             # the stock systemd-boot path the base module declares
             # instead. Framework-only, and via imports rather than a
