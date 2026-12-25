@@ -3,16 +3,6 @@
   users.batman.home.base = { ... }: {
     programs.git = {
       enable = true;
-      signing = {
-        # The dedicated signing SUBKEY fingerprint (rsa4096, [S],
-        # 2026-09-09) — pinned explicitly, so git signs with exactly
-        # this key rather than relying on gpg's newest-subkey
-        # preference. The primary's secret never touches a host
-        # (gpg.nix's stub-only contract); rotating the subkey means
-        # updating this fingerprint.
-        key = "0818A0D4E91914B4265FD243D1ADFE3B04FA3CE2";
-        signByDefault = true;
-      };
       settings = {
         pull.rebase = true;
         rebase.autoStash = true;
@@ -33,6 +23,18 @@
           po = "push origin";
         };
       };
+    };
+  };
+
+  # The signing subkey is provisioned by gpg.nix on NixOS only.
+  # Keep signing opt-in to that profile so standalone macOS Home
+  # Manager configurations don't fail commits due to a missing key.
+  users.batman.home.nixos = { ... }: {
+    programs.git.signing = {
+      # Dedicated signing SUBKEY fingerprint (rsa4096, [S],
+      # 2026-09-09); update this when rotating the subkey.
+      key = "0818A0D4E91914B4265FD243D1ADFE3B04FA3CE2";
+      signByDefault = true;
     };
   };
 }
