@@ -110,8 +110,8 @@ through Overseer for now.
   `/start`, duplicating nvf's lazy `/opt` registrations. The targeted
   `overrideAttrs` dependency removals and `doCheck = false` settings are
   intentional.
-- The manual ESLint-fix mapping in the sourced Lua config still uses
-  `eslint_d`, so that executable remains installed.
+- The manual ESLint-fix mapping in `mappings.nix` uses `eslint_d`, so that
+  executable remains installed.
 
 ## Checks and updates
 
