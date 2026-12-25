@@ -1,4 +1,4 @@
-# Shared nvf (Neovim) configuration for Linux and macOS.
+
 {inputs, ...}: {
   users.batman.home.base = {
     imports = [inputs.nvf.homeManagerModules.nvf];
