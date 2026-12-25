@@ -106,8 +106,7 @@ Read the repo in this order:
    null standalone).
 
 1. `modules/computers/nixos.nix` is the host itself, as data:
-   `system.stateVersion = "26.05"`, plain
-   `nixpkgs.hostPlatform = "x86_64-linux"`, the hostname, the NFS
+   `system.stateVersion = "26.05"`, the hostname, the NFS
    automounts (media, notes, nix-backups) with
    `boot.supportedFilesystems = [ "nfs" ]`, and
    `imports = [ ./nixos/_hardware.nix config.nixos.modules.base config.users.batman.nixos.base ]`.
