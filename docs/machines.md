@@ -62,9 +62,10 @@ and carry a minimal base inline — the harmonia host
 
 ## Adding a standalone machine (any non-NixOS box)
 
-Add an entry to `home.configurations` in `modules/home.nix` (username,
-system, homeDirectory) and commit. The Mac entry assumes username `ryan`;
-if the account is named differently, change `username` in that entry.
+Add a `flake.homeConfigurations.<name>` entry in `modules/home.nix` using
+`inputs.home-manager.lib.homeManagerConfiguration`, with the machine's
+`pkgs` and Home Manager modules. Keep the standalone imports independent of
+NixOS-only modules and `osConfig`.
 
 The Apple Silicon Mac uses the root `nixpkgs` input and the shared base plus Darwin tier.
 
