@@ -76,6 +76,11 @@
         system = "x86_64-darwin";
         homeDirectory = "/Users/ryan.basmajian";
       };
+      ryan-apple-silicon-mac = {
+        username = "ryan";
+        system = "aarch64-darwin";
+        homeDirectory = "/Users/ryan.basmajian";
+      };
     };
   };
 }
