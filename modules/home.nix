@@ -43,6 +43,9 @@
           imports = [
             config.homeManager.modules.base
             config.users.batman.home.base
+            (if lib.hasSuffix "darwin" homeArgs.config.system
+              then config.users.batman.home.darwin
+              else config.users.batman.home.linux)
           ];
 
           home = {
