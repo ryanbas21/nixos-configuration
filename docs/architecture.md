@@ -35,10 +35,8 @@ The model in three sentences: NixOS machines are hosts under
 (`_hardware.nix`; the underscore keeps import-tree away so the host file
 imports it manually). Non-NixOS machines consume the standalone
 `homeConfigurations` built by `modules/home.nix` — no hardware anything,
-user-space only. Both kinds eat the same feature files through
-`users.<name>.home.*`, so fish and packages stay identical across the
-fleet (modulo the Linux-only bits: nvf, ghostty, sshfs, messaging, and the
-desktop's backup timers).
+user-space only. Both kinds share the base user environment; OS, Linux GUI,
+and machine tiers are composed only where appropriate.
 
 ## Three terms, one sentence each
 
@@ -157,8 +155,7 @@ Read the repo in this order:
 - **`unfreeNames`** — the single allowlist behind every
   `allowUnfreePredicate` in the repo (`modules/system/base.nix` and the
   standalone exports in `modules/home.nix`). Verified against `meta.license`
-  at the locked revisions: everything else in the fleet (ghostty, kodi,
-  psysonic, rigup) is free-licensed. Names are per-derivation
+  at the locked revisions: everything else in the fleet (ghostty, psysonic, rigup) is free-licensed. Names are per-derivation
   (`lib.getName`), so wrapped packages list their unwrapped halves too.
 - **`cachixCache`** — the single source of the personal binary cache's URL
   and public key; see [nix caches](programs/nix-caches.md).
@@ -262,7 +259,7 @@ Read the repo in this order:
 │       ├── fzf.nix              fzf with fd as the file finder
 │       ├── git.nix              git identity, signing, aliases
 │       ├── gh_cli.nix           gh CLI over ssh protocol
-│       ├── ghostty.nix          Linux ghostty terminal (Catppuccin Frappe)
+│       ├── ghostty.nix          Ghostty terminal (Catppuccin Frappe; Linux + macOS)
 │       ├── ssh.nix              ssh client config; dedicated GitHub push key
 │       ├── agenix.nix           user-level secrets + GPG auto-import
 │       ├── agents.nix           pi + llm-agents tools, model router
@@ -271,11 +268,12 @@ Read the repo in this order:
 │       ├── backup.nix           borgmatic to the NAS (home.pc; desktop)
 │       ├── cachix.nix           nix-configs cache: agenix creds + CI secret
 │       │                        sync + Mac's declarative nix.conf
-│       ├── obsidian.nix         obsidian vault (home.desktop)
-│       ├── kodi.nix             kodi media center + IPTV PVR (home.desktop)
-│       ├── hypnotix.nix         IPTV player, XWayland-forced (home.desktop)
-│       ├── screen-capture.nix   kooha screen recorder (home.desktop)
-│       ├── hyprland.nix        Hyprland session stack (home.desktop)
+│       ├── obsidian.nix         obsidian vault (home.linuxDesktop)
+│       ├── hypnotix.nix         IPTV player, XWayland-forced (home.linuxDesktop)
+│       ├── iptvnator.nix        IPTV player (home.linuxDesktop)
+│       ├── stremio.nix          Stremio client (home.linuxDesktop)
+│       ├── screen-capture.nix   kooha screen recorder (home.linuxDesktop)
+│       ├── hyprland.nix        Hyprland session stack (home.linuxDesktop)
 │       ├── time-of-day-gamma.nix KWin Night Light, fixed Denver coordinates
 │       │                        (home.desktop)
 │       ├── vicinae.nix          vicinae launcher (HM module + NixOS setcap)
