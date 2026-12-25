@@ -22,7 +22,7 @@ The signing subkey fingerprint is configured in modules/batman/git.nix.
 |---|---|
 | ~/.ssh/id_borg | Agenix identity for user secrets |
 | ~/.ssh/git | GitHub SSH authentication |
-| Harmonia deploy key | Remote cache-server deployment and cache pushes |
+| ~/.ssh/harmonia | Remote cache-server deployment and cache pushes |
 
 Restore private keys from 1Password during a fresh-machine setup.
 See [Bootstrap](../bootstrap.md) and [Secrets](../secrets.md).
