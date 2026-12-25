@@ -2,8 +2,7 @@
 
 Clone-and-run configuration for every machine in the fleet: a NixOS desktop
 (host `nixos`, user batman), a NixOS Framework laptop (host `framework`,
-user batman), a CachyOS laptop (standalone home-manager as ryan), an
-Intel Mac (standalone home-manager as ryan), and the harmonia
+user batman), an Apple Silicon Mac (standalone home-manager as ryan), and the harmonia
 cache server on the LAN (NixOS, headless). The repo is
 organized as one feature per file: dropping a `.nix` file into `modules/` is
 the only step needed to enable it. Neovim is built by nvf, with its Lua configuration owned directly by this repo.
@@ -20,8 +19,7 @@ implementation.
 |---|---|---|---|
 | Desktop (host `nixos`, user batman) | NixOS | `nixosConfigurations.nixos` | `cd /etc/nixos && git pull && sudo nixos-rebuild switch --flake .#nixos` |
 | Framework laptop (host `framework`, user batman) | NixOS | `nixosConfigurations.framework` | `cd /etc/nixos && git pull && sudo nixos-rebuild switch --flake .#framework` |
-| CachyOS laptop (user ryan) | Arch-based Linux | `homeConfigurations.ryan-linux` | `nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-linux` |
-| Intel Mac (user ryan) | macOS + nix | `homeConfigurations.ryan-intel-mac` | `nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-intel-mac` |
+| Apple Silicon Mac (user ryan) | macOS + nix | `homeConfigurations.ryan-apple-silicon-mac` | `nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-apple-silicon-mac` |
 | Harmonia cache server (192.168.1.82) | NixOS, headless | `nixosConfigurations.harmonia` | from the desktop: `sudo nixos-rebuild switch --flake .#harmonia --target-host root@192.168.1.82` |
 
 On the desktop the repo lives at `/etc/nixos`; the laptop and Mac need
@@ -154,7 +152,7 @@ program does, why it is there, and the war stories:
 - [Vicinae](docs/programs/vicinae.md) — the desktop launcher and its
   setcap wrapper.
 - [Desktop apps](docs/programs/desktop-apps.md) — Plasma, pipewire,
-  ghostty, kodi, hypnotix, obsidian, Night Light, kooha, 1Password.
+  Ghostty, Hypnotix, Obsidian, Night Light, Kooha, 1Password.
 - [Hyprland](docs/programs/hyprland.md) — the second Wayland session:
   xmonad muscle memory on SUPER, the everforest rice, and the 0.56
   gotchas (hyprlang-vs-Lua, the donation nag, the uwsm entry).
