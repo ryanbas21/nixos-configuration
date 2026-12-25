@@ -1,6 +1,6 @@
 { ... }: {
-  users.batman.home.base = { lib, pkgs, ... }: {
-    programs.ghostty = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  users.batman.home.linux = { pkgs, ... }: {
+    programs.ghostty = {
       enable = true;
 
       settings = {
