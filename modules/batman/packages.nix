@@ -5,7 +5,6 @@
       fd
       bat
       bind
-      cachix
       ripgrep
       tree
       just
@@ -15,6 +14,7 @@
 
   users.batman.home.nixos = { pkgs, ... }: {
     home.packages = with pkgs; [
+      cachix
       xclip
       inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.psysonic.packages.${pkgs.stdenv.hostPlatform.system}.psysonic
