@@ -3,7 +3,7 @@
 let
   candidates = [
     { server = "taplo"; package = "taplo"; }
-    { server = "dockerls"; package = "dockerfile-language-server-nodejs"; }
+    { server = "dockerls"; package = "dockerfile-language-server"; }
     { server = "terraformls"; package = "terraform-ls"; }
     { server = "lemminx"; package = "lemminx"; }
     { server = "sqls"; package = "sqls"; }
