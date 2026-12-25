@@ -19,6 +19,7 @@
         home.darwin = mkModuleOption {key = "${name}-home-darwin";};
         home.desktop = mkModuleOption {key = "${name}-home-desktop";};
         home.framework = mkModuleOption {key = "${name}-home-framework";};
+        home.linuxDesktop = mkModuleOption {key = "${name}-home-linux-desktop";};
         home.ryanLinux = mkModuleOption {key = "${name}-home-ryan-linux";};
         home.intelMac = mkModuleOption {key = "${name}-home-intel-mac";};
         home.appleSiliconMac = mkModuleOption {key = "${name}-home-apple-silicon-mac";};
