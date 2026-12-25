@@ -30,7 +30,7 @@ Terminal, shared through `home.base`. Home Manager uses `pkgs.ghostty` on Linux 
 ### Night Light (`batman/time-of-day-gamma.nix`)
 
 Day/night screen temperature via **KWin's built-in Night Light**,
-Linux desktop tier (`home.linuxDesktop`): GUI/Wayland-only. A previous incarnation ran
+Linux desktop tier (`home.nixos`): GUI/Wayland-only. A previous incarnation ran
 gammastep, which cannot drive Plasma Wayland at all — KWin implements
 neither wlr-gamma-control nor a usable randr gamma path over XWayland
 ("SetCrtcGamma returned error 148"), so the indicator crash-looped
@@ -54,7 +54,7 @@ coordinates and temperatures, started per-session via exec-once.
 
 ### hypnotix (`batman/hypnotix.nix`)
 
-IPTV player, in the shared Linux desktop tier (`home.linuxDesktop`). The embedded mpv
+IPTV player, in the shared Linux desktop tier (`home.nixos`). The embedded mpv
 renders into an X11 window (no Wayland surface), so under Hyprland it
 runs via XWayland: the module's symlinkJoin wrapper forces
 `GDK_BACKEND=x11`, and the declared dconf key
@@ -73,7 +73,7 @@ allowlist in `modules/lib.nix`.
 
 ### kooha (`batman/screen-capture.nix`)
 
-Screen recorder, one line: `home.packages = [ pkgs.kooha ]`. Linux desktop tier (`home.linuxDesktop`): Wayland-native screen capture.
+Screen recorder, one line: `home.packages = [ pkgs.kooha ]`. Linux desktop tier (`home.nixos`): Wayland-native screen capture.
 
 ### 1Password
 
@@ -98,4 +98,4 @@ wins via PATH order. Account sign-in is interactive state.
 
 ### xclip
 
-Clipboard glue for X11 clients, installed in `home.linuxDesktop`.
+Clipboard glue for X11 clients, installed in `home.nixos`.
