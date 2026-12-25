@@ -53,7 +53,7 @@ hidden files included, `.git` excluded. There is no platform-specific fzf workar
 
 ## Package inventory (`batman/packages.nix`)
 
-Assigned to `home.base` for portable tools and `home.linuxDesktop` for Linux applications:
+Assigned to `home.base` for portable tools and `home.nixos` for Linux applications:
 
 - **Shared:** `fd`, `bat`, `bind`, `cachix`, `ripgrep`, `tree`, `just`, `git`.
 - **Linux desktop:** `xclip`, `agenix`, `psysonic`, `rigup`, `tor-browser`, `lm_sensors`, `btop`, `signal-desktop`, `telegram-desktop`, `discord`, `1password-cli`, `gnumake`, `gcc`, `sshfs`.
