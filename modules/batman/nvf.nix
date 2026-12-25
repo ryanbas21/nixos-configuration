@@ -1,5 +1,4 @@
-# nvf (Neovim) for batman. Ported from ./nvim.nix (top level); ryan-nvim is
-# closed over from the flake inputs.
+# nvf (Neovim) for batman. All editor configuration is owned by this repo.
 {inputs, ...}: {
   # Linux-only: the settings module's tool bundle includes packages with
   # no x86_64-darwin support (clojure-lsp is the hard blocker in
@@ -15,13 +14,7 @@
     programs.nvf = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       enable = true;
       defaultEditor = true;
-      settings = {
-        # nvf's settings.imports modules don't receive module args from
-        # the outer eval, so ryan-nvim must be injected into the settings
-        # module system.
-        _module.args.ryan-nvim = inputs.ryan-nvim;
-        imports = [./_nvf/default.nix];
-      };
+      settings.imports = [./_nvf/default.nix];
     };
   };
 }
