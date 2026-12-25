@@ -8,7 +8,7 @@
   # imported unconditionally — imports must never reference module args
   # like pkgs (that recurses) — and only programs.vicinae is gated on
   # Linux, same convention as nvf.nix/ghostty.nix: the vicinae flake only
-  # packages x86_64-linux, so the Intel Mac export must evaluate this as
+  # packages x86_64-linux, so the Darwin export evaluates this as
   # disabled (self.packages.x86_64-darwin would not exist).
   users.batman.home.base = { lib, pkgs, ... }: {
     imports = [ inputs.vicinae.homeManagerModules.default ];
