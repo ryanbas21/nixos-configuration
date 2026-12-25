@@ -3,7 +3,7 @@
 # nixos.base block at the bottom). Declares what previously lived
 # in a hand-written ~/.ssh/config: GitHub auth is bound to ~/.ssh/git,
 # the dedicated push key (id_borg is the agenix identity only), so this
-# is desktop-only (home.nixos) — the standalone exports don't carry the
+# is NixOS-host-only (home.nixos) — the standalone Mac export doesn't carry the
 # key. Home-manager backs the existing manual ~/.ssh/config up to *.bak
 # on first activation (backupFileExtension).
 { ... }: {
