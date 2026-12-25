@@ -42,7 +42,7 @@
 { inputs, ... }:
 
 {
-  users.batman.home.pc = { config, lib, pkgs, ... }:
+  users.batman.home.desktop = { config, lib, pkgs, ... }:
     let
       # Everforest (medium, dark) palette, single source for the hypr
       # conf, hyprlock, waybar and wofi styling below. Values are the
