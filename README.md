@@ -133,7 +133,7 @@ need:
 System-level things that are not obvious from the code alone — what each
 program does, why it is there, and the war stories:
 
-- [Neovim (nvf)](docs/programs/neovim.md) — the nvf + dotfiles-lua bridge.
+- [Neovim (nvf)](docs/programs/neovim.md) — the NVF-native editor configuration.
 - [Shell & CLI](docs/programs/shell-and-cli.md) — fish, fzf, starship,
   zoxide, carapace, eza, direnv, and the package inventory.
 - [Backups](docs/programs/backup.md) — borgmatic to the NAS; the
