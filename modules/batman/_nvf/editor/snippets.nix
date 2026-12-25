@@ -13,7 +13,7 @@
     { mode = [ "i" "s" ]; key = "<C-j>"; action = "function() require('luasnip').jump(1) end"; lua = true; desc = "Next snippet field"; }
     { mode = [ "i" "s" ]; key = "<C-l>"; action = "function() require('luasnip').jump(-1) end"; lua = true; desc = "Previous snippet field"; }
     {
-      mode = [ "i" "s" ]; key = "<C-e>"; lua = true; desc = "Cycle snippet choice";
+      mode = [ "s" ]; key = "<C-e>"; lua = true; desc = "Cycle snippet choice";
       action = ''function()
         local ls = require "luasnip"
         if ls.choice_active() then ls.change_choice(1) end

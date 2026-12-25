@@ -148,7 +148,19 @@ in
               ["<C-b>"] = { "scroll_documentation_up", "fallback" },
               ["<C-f>"] = { "scroll_documentation_down", "fallback" },
               ["<C-space>"] = { "show", "show_documentation", "hide_documentation" },
-              ["<C-e>"] = { "hide", "fallback" },
+              ["<C-e>"] = {
+                function(cmp)
+                  -- Preserve LuaSnip choice cycling while using <C-e> to hide
+                  -- Blink's completion menu when no snippet choice is active.
+                  local ls = require("luasnip")
+                  if ls.choice_active() then
+                    ls.change_choice(1)
+                    return true
+                  end
+                  return cmp.hide()
+                end,
+                "fallback",
+              },
             },
           }
         '';
