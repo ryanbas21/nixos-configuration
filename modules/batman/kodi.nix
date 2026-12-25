@@ -2,7 +2,7 @@
 # desktop-only (assigned to home.pc) because kodiPackages are Linux-only
 # and the IPTV PVR setup belongs to the living-room box.
 {...}: {
-  users.batman.home.pc = {pkgs, ...}: {
+  users.batman.home.desktop = {pkgs, ...}: {
     programs.kodi = {
       enable = true;
       package = pkgs.kodi.withPackages (kodiPkgs: with kodiPkgs; [
