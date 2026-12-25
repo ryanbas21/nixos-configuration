@@ -13,7 +13,10 @@
             home-manager.users.${name} = userArgs.config.home.nixos;
             # Activation can legitimately block for minutes inside
             # reloadSystemd when a changed oneshot unit gets restarted
-            # in-switch. 15min avoids false failures during a backup.
+            # in-switch (2026-09-04: borgmatic's "sleep 3m" + backup
+            # outran the 5min default start timeout and false-failed
+            # the switch while the backup succeeded). 15min tolerates
+            # that wait instead of reporting phantom failures.
             systemd.services."home-manager-${name}".serviceConfig.TimeoutStartSec = lib.mkForce "15min";
           };
         };
