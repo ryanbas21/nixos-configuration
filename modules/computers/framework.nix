@@ -1,8 +1,8 @@
 { config, inputs, lib, ... }:
 
 {
-  nixos.configurations.framework = {
-    module = {
+  nixos.hostModules.framework =
+  {
       networking.hostName = "framework";
 
 
@@ -92,6 +92,5 @@
         config.nixos.modules.base
         config.users.batman.nixos.base
       ];
-    };
   };
 }
