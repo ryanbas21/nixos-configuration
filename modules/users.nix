@@ -10,24 +10,21 @@
               description = name;
               extraGroups = ["networkmanager" "wheel"];
             };
-            home-manager.users.${name} = userArgs.config.home.pc;
+            home-manager.users.${name} = userArgs.config.home.nixos;
+            # Activation can legitimately block for minutes inside
+            # reloadSystemd when a changed oneshot unit gets restarted
+            # in-switch. 15min avoids false failures during a backup.
             systemd.services."home-manager-${name}".serviceConfig.TimeoutStartSec = lib.mkForce "15min";
           };
         };
         home.base = mkModuleOption {key = "${name}-home-base";};
-        home.linux = mkModuleOption {key = "${name}-home-linux";};
         home.darwin = mkModuleOption {key = "${name}-home-darwin";};
-        home.desktop = mkModuleOption {key = "${name}-home-desktop";};
-        home.framework = mkModuleOption {key = "${name}-home-framework";};
         home.linuxDesktop = mkModuleOption {key = "${name}-home-linux-desktop";};
-        home.ryanLinux = mkModuleOption {key = "${name}-home-ryan-linux";};
-        home.intelMac = mkModuleOption {key = "${name}-home-intel-mac";};
-        home.appleSiliconMac = mkModuleOption {key = "${name}-home-apple-silicon-mac";};
-        home.pc = mkModuleOption {
-          key = "${name}-home-pc";
+        home.nixos = mkModuleOption {
+          key = "${name}-home-nixos";
           static.imports = [
             userArgs.config.home.base
-            userArgs.config.home.linux
+            userArgs.config.home.linuxDesktop
           ];
         };
       };
