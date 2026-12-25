@@ -123,8 +123,8 @@ batch is small:
 `just vulnix [host]` runs the same scan locally before pushing (the
 wrapper warms `~/.cache/vulnix` from harmonia's LAN mirror first —
 see the "Self-hosted NVD warmth" note in
-[security](programs/security.md)). The push CI job stays blocking: a
-lock bump must surface its new package versions for fresh triage.
+[security](programs/security.md)). The CI scan is currently report-only; review new package versions and
+triage findings before accepting a lockfile update.
 The mirror lands on the server with the next `just deploy-harmonia`
 (from the desktop), after which the first `vulnix-nvd-warm` run pulls
 the full feed into `/var/lib/vulnix-nvd/nvd`.
@@ -167,6 +167,8 @@ CI runs on pushes to main and pull requests. The workflow has these jobs:
   off once: it reproduced the framework laptop's real first-boot
   failure, the bare `dconf write` without a D-Bus session, now fixed
   with the same `dbus-run-session` wrapper home-manager itself uses.)
+- **vulnix** — scans each host closure and reports advisory findings.
+  It is currently report-only and does not block the workflow.
 - **test-disko** — executes every `_disko.nix` for real in VMs
   ([modules/disko-tests.nix](../modules/disko-tests.nix), built on
   disko's own `makeDiskoTest` harness): scratch disk →
