@@ -13,8 +13,8 @@ committed here. The ritual, run on the desktop:
    one. Move `nixpkgs` and `home-manager` together — home-manager master
    tracks nixpkgs-unstable, and a lock where the two diverge is the classic
    source of "option does not exist" eval failures.
-2. `nix flake check --no-build` evaluates the NixOS host, both standalone
-   homes, and every other output in about a minute. This is exactly what
+2. `nix flake check --no-build` evaluates the NixOS hosts, the Apple Silicon
+   standalone home, and every other output in about a minute. This is exactly what
    CI runs on every push, so this step just moves any failure from a red
    badge on GitHub to before you committed.
 3. `sudo nixos-rebuild test --flake .#nixos` builds and activates without
@@ -33,8 +33,6 @@ Notes on individual inputs:
   releases rarely, and the locked rev has more than once been HEAD when
   checked. Verify with `nix flake metadata github:ryantm/agenix` before
   treating it as stale (checked 2026-09-01: `b027ee2` is HEAD).
-- `nixpkgs-intel-mac` tracks the last x86_64-darwin branch
-  (`nixpkgs-26.05-darwin`) and moves only when that branch does.
 - `vicinae` deliberately has **no** `follows` on nixpkgs (a follows makes
   its binary cache miss — see
   [nix caches](programs/nix-caches.md#substituter-order-desktop-modulesnixosbasenix)).
@@ -137,12 +135,10 @@ CI runs on every push to main and on every pull request, in six jobs:
 
 - **flake-check** — a fast eval-only job (`nix flake check --no-build`)
   covering every output: the NixOS hosts against their tracked hardware
-  files, both standalone homes, and the rest. Catches module/option
+  files, the Apple Silicon standalone home, and the rest. Catches module/option
   breakage after a `nix flake update` in ~1 minute.
 - **build-homes** — a matrix job that builds the exact `activationPackage`
-  each standalone machine pulls: `ryan-linux` on an x86_64-linux runner,
-  `ryan-intel-mac` on GitHub's Intel macOS runners (the last x86_64 images
-  Actions offers).
+  Apple Silicon Home Manager profile on a native ARM64 macOS runner.
 - **build-hosts** — a matrix job that builds the **real** toplevel of
   every NixOS host (`nixos`, `framework`, `harmonia`) and pushes the
   built paths to `nix-configs`. The VM-test closures are close but
