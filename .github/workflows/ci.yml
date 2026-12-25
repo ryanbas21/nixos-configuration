@@ -220,7 +220,26 @@ jobs:
           signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
           useDaemon: false
       - name: Build the ${{ matrix.host }} system closure
-        run: nix build --no-link .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
+        run: |
+          nix build -o new \
+            .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
+
+      - name: Build the base branch closure
+        if: github.event_name == 'pull_request'
+        run: |
+          nix build -o old \
+            "github:${{ github.repository }}/${{ github.event.pull_request.base.sha }}#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel"
+
+      - name: Compare closures
+        if: github.event_name == 'pull_request'
+        run: |
+          diff="$(nix store diff-closures ./old ./new)"
+          {
+            echo "### Closure diff: ${{ matrix.host }}"
+            echo '```'
+            echo "${diff:-No package version or notable size changes}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
   test-harmonia:
     # Boots the REAL harmonia host module as a UEFI QEMU guest and
     # verifies the cache serves signed narinfos
