@@ -66,7 +66,7 @@ Read the repo in this order:
 
    | Namespace | Holds | Files |
    |---|---|---|
-   | `nixos.hostModules.<name>` | per-host NixOS module | `computers/<name>.nix` |
+   | `nixos.hostModules.<name>.module` | per-host NixOS module | `computers/<name>.nix` |
    | `nixos.modules.base` | the shared system-level module, merged into every host that imports it (the two desktop-style hosts; harmonia runs its own minimal base) | `system/*.nix` |
    | `homeManager.modules.base` | the shared home-manager module | `home-manager.nix` |
    | `users.<name>.nixos.base` | the NixOS-side module for a user | `users.nix` (slots), `batman/*.nix` |
@@ -79,7 +79,7 @@ Read the repo in this order:
    machinery, wiring, and checks — the files that make the tiers exist,
    not the features that fill them.
 
-1. `modules/nixos.nix` passes each `nixos.hostModules.<name>` module to
+1. `modules/nixos.nix` passes each `nixos.hostModules.<name>.module` module to
    `nixpkgs.lib.nixosSystem` (`x86_64-linux`) and exports, per host:
 
    - `flake.nixosConfigurations.<name>` — the full evaluation result;
