@@ -262,13 +262,13 @@ Read the repo in this order:
 │       ├── cachix.nix           nix-configs cache: agenix creds + CI secret
 │       │                        sync + Mac's declarative nix.conf
 │       ├── obsidian.nix         Obsidian notes (home.base)
-│       ├── hypnotix.nix         IPTV player, XWayland-forced (home.linuxDesktop)
-│       ├── iptvnator.nix        IPTV player (home.linuxDesktop)
-│       ├── stremio.nix          Stremio client (home.linuxDesktop)
-│       ├── screen-capture.nix   kooha screen recorder (home.linuxDesktop)
-│       ├── hyprland.nix        Hyprland session stack (home.linuxDesktop)
+│       ├── hypnotix.nix         IPTV player, XWayland-forced (home.nixos)
+│       ├── iptvnator.nix        IPTV player (home.nixos)
+│       ├── stremio.nix          Stremio client (home.nixos)
+│       ├── screen-capture.nix   kooha screen recorder (home.nixos)
+│       ├── hyprland.nix        Hyprland session stack (home.nixos)
 │       ├── time-of-day-gamma.nix KWin Night Light, fixed Denver coordinates
-│       │                        (home.linuxDesktop)
+│       │                        (home.nixos)
 │       ├── vicinae.nix          vicinae launcher (HM module + NixOS setcap)
 │       └── _nvf/
 │           └── default.nix      nvf settings module (manual import)
