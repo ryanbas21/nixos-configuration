@@ -31,7 +31,7 @@
 # this saga were real but beside the point).
 { config, lib, inputs, ... }:
 let
-  hostModule = config.nixos.configurations.harmonia.module;
+  hostModule = config.nixos.hostModules.harmonia;
   pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
   # The probe target: the harmonia package itself — guaranteed present
   # AND registered in the VM's nix db (ExecStart references it, so it
