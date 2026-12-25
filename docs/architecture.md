@@ -33,8 +33,9 @@ The model in three sentences: NixOS machines are hosts under
 (`_hardware.nix`; the underscore keeps import-tree away so the host file
 imports it manually). Non-NixOS machines consume the standalone
 `homeConfigurations` built by `modules/home.nix` — no hardware anything,
-user-space only. Both kinds share the base user environment; OS, Linux GUI,
-and machine tiers are composed only where appropriate.
+user-space only. Both kinds share the base user environment; the Mac adds Darwin-specific
+features, while NixOS hosts add Linux desktop applications and NixOS-only
+integrations.
 
 ## Three terms, one sentence each
 
@@ -68,12 +69,10 @@ Read the repo in this order:
    | `nixos.configurations.<name>` | per-host data, one submodule per host | `computers/<name>.nix` |
    | `nixos.modules.base` | the shared system-level module, merged into every host that imports it (the two desktop-style hosts; harmonia runs its own minimal base) | `system/*.nix` |
    | `homeManager.modules.base` | the shared home-manager module | `home-manager.nix` |
-   | `home.configurations.<name>` | per-machine data for the standalone home-manager exports | `home.nix` |
    | `users.<name>.nixos.base` | the NixOS-side module for a user | `users.nix` (slots), `batman/*.nix` |
    | `users.<name>.home.base` | shared user environment | `batman/*.nix` |
    | `users.<name>.home.darwin` | macOS-specific user features | `batman/*.nix` |
-   | `users.<name>.home.linuxDesktop` | Linux desktop apps and integrations | `batman/*.nix` |
-   | `users.<name>.home.nixos` | shared base + Linux desktop tier for NixOS hosts | `users.nix` |
+   | `users.<name>.home.nixos` | shared base plus Linux desktop and NixOS-only integrations | `users.nix`, `batman/*.nix` |
 
    A directory is a tier: `system/` holds system-tier features, `batman/`
    user-tier features, `computers/` hosts. The top level holds only
@@ -91,19 +90,20 @@ Read the repo in this order:
    `users.batman.nixos.base` declares the batman account (normal user,
    `wheel` + `networkmanager`) and sets
    `home-manager.users.batman = users.batman.home.nixos`, which composes
-   the shared base and Linux desktop tier for both NixOS hosts.
+   the shared base with Linux desktop applications and NixOS-only integrations
+   for both NixOS hosts.
 
 1. `modules/home-manager.nix` adds home-manager's NixOS module to
    `nixos.modules.base` (with `useGlobalPkgs` and `useUserPackages`) and sets
    `sharedModules` to `homeManager.modules.base` plus a small module syncing
    `home.stateVersion` from `osConfig.system.stateVersion`.
 
-1. `modules/home.nix` is the standalone counterpart: each
-   `home.configurations.<name>` wraps home-manager's
+1. `modules/home.nix` defines the standalone Apple Silicon Mac output
+   directly as `flake.homeConfigurations.ryan-apple-silicon-mac`, using
    `homeManagerConfiguration` over `homeManager.modules.base`,
    `users.batman.home.base` and `users.batman.home.darwin` (never
    `home.nixos`, and never the osConfig stateVersion sync — `osConfig` is
-   null standalone) and exports `flake.homeConfigurations.<name>`.
+   null standalone).
 
 1. `modules/computers/nixos.nix` is the host itself, as data:
    `system.stateVersion = "26.05"`, plain
@@ -186,7 +186,7 @@ Read the repo in this order:
 │   ├── lib.nix                  mkModuleOption helper; unfree allowlist; cachixCache
 │   ├── eval-modules.nix         generic "wrap any eval-config" machinery
 │   ├── nixos.nix                host option tree; nixosConfigurations / checks exports
-│   ├── home.nix                 standalone home option tree; homeConfigurations exports
+│   ├── home.nix                 direct standalone Apple Silicon Home Manager output
 │   ├── home-manager.nix         homeManager.modules.base; wires HM into NixOS
 │   ├── users.nix                users.<name>.* slots; declares batman
 │   ├── disko.nix                flake.diskoConfigurations — disk layouts
@@ -283,10 +283,10 @@ Read the repo in this order:
 Notes on the machinery files that are not self-explanatory:
 
 - `modules/eval-modules.nix`: a reusable option set (`fn`, `module`, `args`,
-  `configuration`) that calls any eval-config-style function with the
-  accumulated module; `modules/nixos.nix` instantiates it with
-  `import "${inputs.nixpkgs}/nixos/lib/eval-config.nix"` and
-  `modules/home.nix` with `homeManagerConfiguration`.
+  `configuration`) that calls an eval-config-style function with the
+  accumulated NixOS module; `modules/nixos.nix` instantiates it with
+  `import "${inputs.nixpkgs}/nixos/lib/eval-config.nix"`. The standalone
+  Mac Home Manager output is simple enough to define directly in `home.nix`.
 - `modules/system/flake-source.nix`: restores what
   `nixpkgs.lib.nixosSystem` injects but plain eval-config loses:
   `nixpkgs.flake.source = mkDefault inputs.nixpkgs.outPath` (keeps
