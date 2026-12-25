@@ -91,6 +91,7 @@
         ./framework/_secure-boot.nix
         config.nixos.modules.base
         config.users.batman.nixos.base
+        { home-manager.users.batman.imports = [ config.users.batman.home.framework ]; }
       ];
     };
   };
