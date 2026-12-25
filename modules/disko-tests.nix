@@ -68,7 +68,7 @@ in
     (host: scratchMiB:
       lib.nameValuePair "disko:${host}" (
       let
-        hostConfig = config.nixos.configurations.${host}.configuration.config;
+        hostConfig = config.flake.nixosConfigurations.${host}.config;
         # The contract under test: everything _hardware.nix mounts from
         # the disk — partlabel devices directly, plus the framework's
         # /dev/mapper/cryptroot mounts (the dm NAME is the stable disk
