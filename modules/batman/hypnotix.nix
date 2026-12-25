@@ -1,6 +1,4 @@
-# Hypnotix IPTV player for batman. Desktop-only (assigned to home.pc,
-# like kodi.nix/obsidian.nix) so it never reaches the standalone
-# home-manager exports. The embedded libmpv renders into an X11 window
+# Hypnotix IPTV player for Linux desktop sessions. The embedded libmpv renders into an X11 window
 # (no Wayland surface), so under Hyprland the app must run via XWayland:
 # the symlinkJoin wrapper forces GDK_BACKEND=x11 and dconf carries the
 # two mpv options the upstream README recommends for the same reason
