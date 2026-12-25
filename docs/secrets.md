@@ -64,7 +64,7 @@ committed. **Never** commit a private decryption key (for example
    ```
 
 4. Declare the secret in the home-manager feature that consumes it —
-   desktop secrets go in a `home.pc` module (e.g. `modules/batman/agenix.nix`):
+   NixOS-host secrets go in a `home.nixos` module (e.g. `modules/batman/agenix.nix`):
 
    ```nix
    age.identityPaths = [
