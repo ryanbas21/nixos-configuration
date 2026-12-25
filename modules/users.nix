@@ -22,13 +22,9 @@
         };
         home.base = mkModuleOption {key = "${name}-home-base";};
         home.darwin = mkModuleOption {key = "${name}-home-darwin";};
-        home.linuxDesktop = mkModuleOption {key = "${name}-home-linux-desktop";};
         home.nixos = mkModuleOption {
           key = "${name}-home-nixos";
-          static.imports = [
-            userArgs.config.home.base
-            userArgs.config.home.linuxDesktop
-          ];
+          static.imports = [ userArgs.config.home.base ];
         };
       };
     }));
