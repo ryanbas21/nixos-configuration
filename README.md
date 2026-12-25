@@ -189,7 +189,7 @@ program does, why it is there, and the war stories:
 │   ├── disko.nix                disk layouts exported to the disko CLI
 │   ├── disko-tests.nix          every _disko.nix executed + booted in a VM
 │   ├── vm-tests.nix             fresh-boot VM tests (CI boots every host)
-│   └── *.nix                    machinery (users, home, eval-modules, ...)
+│   └── *.nix                    machinery (users, home, nixos, ...)
 ├── secrets/ + secrets.nix       agenix-encrypted secrets (safe to commit)
 ├── scripts/                     host-adoption helper + harmonia warmth probe
 └── .github/workflows/ci.yml     eval-only flake check + standalone home builds
