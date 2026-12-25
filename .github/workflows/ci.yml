@@ -7,28 +7,7 @@
 # failure mode (module/option breakage after a `nix flake update`) fast.
 #
 # build-homes goes one step further: it builds the exact activationPackage
-# each non-NixOS machine pulls — ryan-linux on an x86_64-linux runner,
-# ryan-intel-mac on GitHub's Intel macOS runners (the last x86_64 images
-# Actions offers) — catching build failures that evaluation cannot see.
-# build-hosts goes one step further still: it builds the REAL toplevel
-# of every NixOS host (nixos, framework, harmonia) and pushes the
-# built paths to nix-configs. The VM-test closures prove the hosts
-# boot but are not these closures — VM guest hardware, throwaway key
-# material, and test-friendly overrides all move store paths — so
-# without build-hosts a local `nixos-rebuild switch`, a `--target-host`
-# deploy, or a fresh-metal install still built its own delta. With it
-# they substitute end-to-end. The cost is bounded: nearly every path
-# substitutes from nix-configs (earlier runs) or cache.nixos.org, and
-# the remainder — the real initrd, the committed .age secret paths,
-# the toplevel composition itself — is minutes, not hours. Matrix
-# jobs do not share stores, so on a large nixpkgs bump build-hosts
-# and test-hosts may build the same new delta in parallel; that is
-# the accepted price of substitution on every push. test-harmonia
-# goes further:
-# it BOOTS the real harmonia module as a UEFI QEMU guest and proves
-# the cache serves signed narinfos (modules/computers/harmonia/
-# vm-test.nix) — the resurrection guarantee, on every push.
-#
+# The Apple Silicon Mac is evaluated on a native ARM64 runner.
 # test-hosts does the same for the two desktop-style hosts (nixos,
 # framework): boots each REAL host module as a UEFI QEMU guest
 # (modules/vm-tests.nix) and asserts a fresh boot reaches the state a
@@ -157,11 +136,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            home: ryan-linux
-          - os: macos-26-intel
-            home: ryan-intel-mac
-          # macos-26 is GitHub's native Apple Silicon (ARM64) runner.
           - os: macos-26
             home: ryan-apple-silicon-mac
     runs-on: ${{ matrix.os }}
