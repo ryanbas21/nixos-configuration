@@ -19,7 +19,7 @@ architecture.
 3. **Feature files only assign to option namespaces** —
    `nixos.modules.base` (shared system tier), `users.batman.home.base`,
    platform tiers (`home.linux` / `home.darwin`), and machine tiers
-   (`home.desktop`, `home.framework`, `home.ryanLinux`, `home.intelMac`,
+   (`home.desktop`, `home.framework`, `home.linuxDesktop`, `home.ryanLinux`, `home.intelMac`,
    `home.appleSiliconMac`), `nixos.configurations.<host>`
    (host wiring). They never import each other. No
    `specialArgs`/`extraSpecialArgs`: close over `inputs` directly
