@@ -39,8 +39,8 @@ restored first) is covered in [bootstrap.md](bootstrap.md).
 ## Adding a NixOS host
 
 1. Create `modules/computers/<name>.nix` assigning
-   `nixos.configurations.<name>.module`: `system.stateVersion`,
-   `nixpkgs.hostPlatform`, the machine's `networking.hostName` and any
+   `nixos.hostModules.<name>`: `system.stateVersion`, the machine's
+   `networking.hostName` and any
    NFS mounts it needs (with `boot.supportedFilesystems = [ "nfs" ]` —
    host-specific data lives here, not in the shared base), and
    `imports = [ ./<name>/_hardware.nix config.nixos.modules.base config.users.<user>.nixos.base ]`.
@@ -53,7 +53,7 @@ restored first) is covered in [bootstrap.md](bootstrap.md).
    `modules/computers/<name>/_disko.nix` layout plus a
    `diskoConfigurations.<name>` entry (`modules/disko.nix`).
 3. Commit, then `sudo nixos-rebuild switch --flake .#<name>`.
-   `nixosConfigurations.<name>` and a flake check appear automatically.
+   `nixosConfigurations.<name>` and its build check appear automatically.
 
 A desktop-style host is the common case, but not the only shape: a
 headless box can skip `nixos.modules.base` and the user slot entirely
@@ -104,7 +104,7 @@ changed:
 | CPU/motherboard (same arch) | harvest fresh kernel facts into `_hardware.nix` (`kvm-amd` vs `kvm-intel`, microcode, initrd modules); the box still boots on the generic modules, so rebuild in place |
 | Disk swapped/replaced | the ISO flow — `_disko.nix` is size-agnostic (fixed ESP + 100% rest), a bigger/new disk needs no layout edit; then borg restores the data. (Or clone the disk — the partlabels ride along.) On the framework, a disko wipe re-formats LUKS and loses the TPM enrollment — re-run the enrollment runbook in `_disko.nix`'s header after restore |
 | Second disk added | a `fileSystems` entry in `_hardware.nix` — do NOT add data disks to the disko layout unless `-m destroy` should wipe them too |
-| Whole platform change (e.g. ARM) | also `nixpkgs.hostPlatform`, plus the `system` pins in `modules/nixos.nix` (per-host `args`) and `outputs.nix` (`systems`) |
+| Whole platform change (e.g. ARM) | also change the `system` in `modules/nixos.nix` and the `systems` list in `outputs.nix` |
 
 Gotcha: on the live desktop `/etc/nixos` is the repo checkout, so a
 bare `nixos-generate-config` would drop generated files into the
