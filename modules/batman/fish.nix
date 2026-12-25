@@ -20,7 +20,7 @@
         # OP_BIOMETRIC_UNLOCK is the legacy variable and is ignored).
         set -gx OP_BIOMETRIC_UNLOCK_ENABLED true
         set -gx DEFAULT_USER $(whoami)
-        # The zai secret only exists on NixOS hosts (home.pc agenix);
+        # The zai secret only exists on NixOS hosts (home.nixos agenix);
         # standalone home-manager exports must not error on every shell.
         if test -r "/run/user/"(id -u)"/agenix/zai-api-key"
             set -gx ZAI_API_KEY (cat "/run/user/"(id -u)"/agenix/zai-api-key")
