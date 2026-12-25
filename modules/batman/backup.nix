@@ -1,5 +1,5 @@
 # Backups for batman. Ported from ./home.nix (top level).
-# NixOS hosts only: assigned to home.pc, not home.base, so the
+# NixOS hosts only: assigned to home.nixos, not home.base, so the
 # standalone home-manager exports (modules/home.nix) never inherit the
 # backup timers or the NFS-mount-dependent borgmatic config.
 { ... }:
