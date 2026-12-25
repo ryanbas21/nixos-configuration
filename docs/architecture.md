@@ -77,6 +77,7 @@ Read the repo in this order:
    | `users.<name>.home.base` | shared user environment | `batman/*.nix` |
    | `users.<name>.home.linux` / `home.darwin` | OS-specific user features | `batman/*.nix` |
    | `users.<name>.home.pc` | shared base + Linux tier for NixOS hosts | `users.nix` |
+   | `users.<name>.home.linuxDesktop` | Linux GUI features shared by NixOS hosts | `batman/*.nix` |
    | `users.<name>.home.desktop` / `home.framework` | host-specific user features | `batman/*.nix` and `computers/*.nix` |
 
    A directory is a tier: `system/` holds system-tier features, `batman/`
@@ -95,8 +96,8 @@ Read the repo in this order:
    `users.batman.nixos.base` declares the batman account (normal user,
    `wheel` + `networkmanager`) and sets
    `home-manager.users.batman = users.batman.home.pc`, which composes the
-   shared base and Linux tier. `computers/nixos.nix` adds `home.desktop`;
-   `computers/framework.nix` adds `home.framework`.
+   shared base and Linux tier. `computers/nixos.nix` adds `home.desktop` and `home.linuxDesktop`;
+   `computers/framework.nix` adds `home.framework` and `home.linuxDesktop`.
 
 1. `modules/home-manager.nix` adds home-manager's NixOS module to
    `nixos.modules.base` (with `useGlobalPkgs` and `useUserPackages`) and sets
