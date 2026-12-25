@@ -1,5 +1,5 @@
 { config, lib, ... }: {
-  nixos.hostModules.nixos = { ... }: {
+  nixos.hostModules.nixos = {
     # The underscore in ./nixos/_hardware.nix keeps import-tree from
     # auto-importing it as a flake-parts module; it is a NixOS module
     # (imports modulesPath + "/installer/scan/not-detected.nix") and is
