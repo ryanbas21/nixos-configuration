@@ -1,9 +1,4 @@
-# Hyprland for batman, living next to Plasma as an SDDM session choice
-# (enabled system-side in modules/system/base.nix).
-#
-# home.pc (not home.base): a Wayland compositor config is desktop-only
-# and would drag the whole hyprland package into the standalone
-# home-manager exports otherwise (same reasoning as screen-capture.nix).
+# Hyprland session configuration alongside Plasma.
 #
 # Design notes, because this file makes two deliberate blends:
 #
