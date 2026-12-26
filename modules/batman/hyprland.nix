@@ -37,7 +37,13 @@
 { inputs, ... }:
 
 {
-  users.batman.home.nixos = { config, lib, pkgs, ... }:
+  users.batman.home.nixos =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       # Everforest (medium, dark) palette, single source for the hypr
       # conf, hyprlock, waybar and wofi styling below. Values are the
@@ -86,8 +92,19 @@
       # key/dispatcher/flags triple).
       raw = lib.generators.mkLuaInline;
       dsp = s: raw "hl.dsp.${s}";
-      bind = key: action: { _args = [ key action ]; };
-      bindOpts = key: action: opts: { _args = [ key action opts ]; };
+      bind = key: action: {
+        _args = [
+          key
+          action
+        ];
+      };
+      bindOpts = key: action: opts: {
+        _args = [
+          key
+          action
+          opts
+        ];
+      };
       # everforest hex + opaque alpha, as an rgba() color string.
       rgba = c: "rgba(${c}ff)";
 
@@ -126,17 +143,17 @@
       # (F12 region / Shift+F12 full). Both copy to the clipboard and
       # drop a file under ~/Pictures/Screenshots, reported through
       # dunst (notify-send).
-      screenshot = kind: pkgs.writeShellScript "hypr-shot-${kind}" ''
-        dir="$HOME/Pictures/Screenshots"
-        mkdir -p "$dir"
-        file="$dir/Screenshot_$(date +%Y-%m-%d_%H%M%S).png"
-        ${
-          if kind == "region"
-          then ''grim -g "$(slurp)" "$file"''
-          else ''grim "$file"''
-        } && wl-copy < "$file" \
-          && notify-send -t 2000 "Screenshot" "Saved to $file"
-      '';
+      screenshot =
+        kind:
+        pkgs.writeShellScript "hypr-shot-${kind}" ''
+          dir="$HOME/Pictures/Screenshots"
+          mkdir -p "$dir"
+          file="$dir/Screenshot_$(date +%Y-%m-%d_%H%M%S).png"
+          ${
+            if kind == "region" then ''grim -g "$(slurp)" "$file"'' else ''grim "$file"''
+          } && wl-copy < "$file" \
+            && notify-send -t 2000 "Screenshot" "Saved to $file"
+        '';
     in
     {
       home.packages = with pkgs; [
@@ -219,17 +236,48 @@
           ];
 
           env = [
-            { _args = [ "MOZ_ENABLE_WAYLAND" "1" ]; }
-            { _args = [ "_JAVA_AWT_WM_NONREPARENTING" "1" ]; }
+            {
+              _args = [
+                "MOZ_ENABLE_WAYLAND"
+                "1"
+              ];
+            }
+            {
+              _args = [
+                "_JAVA_AWT_WM_NONREPARENTING"
+                "1"
+              ];
+            }
             # Match the Plasma session's cursor/Qt theming so apps
             # feel at home; Breeze is installed system-wide via
             # plasma6.
-            { _args = [ "XCURSOR_THEME" "Breeze" ]; }
-            { _args = [ "XCURSOR_SIZE" "24" ]; }
-            { _args = [ "QT_QPA_PLATFORMTHEME" "kde" ]; }
+            {
+              _args = [
+                "XCURSOR_THEME"
+                "Breeze"
+              ];
+            }
+            {
+              _args = [
+                "XCURSOR_SIZE"
+                "24"
+              ];
+            }
+            {
+              _args = [
+                "QT_QPA_PLATFORMTHEME"
+                "kde"
+              ];
+            }
           ];
 
-          monitor = [{ output = ""; mode = "preferred"; position = "auto"; }];
+          monitor = [
+            {
+              output = "";
+              mode = "preferred";
+              position = "auto";
+            }
+          ];
 
           # Config sections, one hl.config({...}) call. Fields match
           # the generated Lua stubs in the hyprland package
@@ -266,7 +314,10 @@
                   # Vec2Like parses positional pairs only — {x=,y=}
                   # keyed tables trip "vec2 type requires exactly
                   # 2 elements" despite the stub alias allowing both.
-                  offset = [ 0 10 ];
+                  offset = [
+                    0
+                    10
+                  ];
                 };
               };
               master = {
@@ -309,38 +360,167 @@
           # then hl.animation({leaf=..., speed=..., bezier=...,
           # style=...}) per animation.
           curve = [
-            { _args = [ "slow" { type = "bezier"; points = [ [ 0 0.85 ] [ 0.3 1 ] ]; } ]; }
-            { _args = [ "overshot" { type = "bezier"; points = [ [ 0.7 0.6 ] [ 0.1 1.1 ] ]; } ]; }
-            { _args = [ "bounce" { type = "bezier"; points = [ [ 1 1.6 ] [ 0.1 0.85 ] ]; } ]; }
+            {
+              _args = [
+                "slow"
+                {
+                  type = "bezier";
+                  points = [
+                    [
+                      0
+                      0.85
+                    ]
+                    [
+                      0.3
+                      1
+                    ]
+                  ];
+                }
+              ];
+            }
+            {
+              _args = [
+                "overshot"
+                {
+                  type = "bezier";
+                  points = [
+                    [
+                      0.7
+                      0.6
+                    ]
+                    [
+                      0.1
+                      1.1
+                    ]
+                  ];
+                }
+              ];
+            }
+            {
+              _args = [
+                "bounce"
+                {
+                  type = "bezier";
+                  points = [
+                    [
+                      1
+                      1.6
+                    ]
+                    [
+                      0.1
+                      0.85
+                    ]
+                  ];
+                }
+              ];
+            }
           ];
           animation = [
-            { leaf = "windows"; enabled = true; speed = 5; bezier = "bounce"; style = "popin"; }
-            { leaf = "border"; enabled = true; speed = 20; bezier = "default"; }
-            { leaf = "fade"; enabled = true; speed = 5; bezier = "overshot"; }
-            { leaf = "workspaces"; enabled = true; speed = 6; bezier = "overshot"; style = "slidevert"; }
-            { leaf = "windowsIn"; enabled = true; speed = 5; bezier = "slow"; style = "popin"; }
+            {
+              leaf = "windows";
+              enabled = true;
+              speed = 5;
+              bezier = "bounce";
+              style = "popin";
+            }
+            {
+              leaf = "border";
+              enabled = true;
+              speed = 20;
+              bezier = "default";
+            }
+            {
+              leaf = "fade";
+              enabled = true;
+              speed = 5;
+              bezier = "overshot";
+            }
+            {
+              leaf = "workspaces";
+              enabled = true;
+              speed = 6;
+              bezier = "overshot";
+              style = "slidevert";
+            }
+            {
+              leaf = "windowsIn";
+              enabled = true;
+              speed = 5;
+              bezier = "slow";
+              style = "popin";
+            }
           ];
 
           # Window rules: the xmonad ManageHook (firefox → ws2, Gimp
           # float) plus the rice's utility floats and vicinae's
           # launcher popup.
           window_rule = [
-            { name = "firefox-to-ws2"; match.class = "^firefox$"; workspace = "2"; }
-            { name = "gimp-float"; match.class = "^gimp$"; float = true; }
-            { name = "pavucontrol-float"; match.class = "^pavucontrol$"; float = true; center = true; size = [ 600 800 ]; }
-            { name = "calculator-float"; match.class = "^org\\.gnome\\.Calculator$"; float = true; size = [ 490 600 ]; }
-            { name = "blueman-float"; match.class = "^blueman-manager$"; float = true; }
-            { name = "dialog-replace"; match.title = "^Confirm to replace files$"; float = true; }
-            { name = "dialog-progress"; match.title = "^File Operation Progress$"; float = true; }
-            { name = "steam-news"; match.title = "^Steam - News$"; float = true; }
-            { name = "vicinae-float"; match.class = "^vicinae$"; float = true; center = true; }
+            {
+              name = "firefox-to-ws2";
+              match.class = "^firefox$";
+              workspace = "2";
+            }
+            {
+              name = "gimp-float";
+              match.class = "^gimp$";
+              float = true;
+            }
+            {
+              name = "pavucontrol-float";
+              match.class = "^pavucontrol$";
+              float = true;
+              center = true;
+              size = [
+                600
+                800
+              ];
+            }
+            {
+              name = "calculator-float";
+              match.class = "^org\\.gnome\\.Calculator$";
+              float = true;
+              size = [
+                490
+                600
+              ];
+            }
+            {
+              name = "blueman-float";
+              match.class = "^blueman-manager$";
+              float = true;
+            }
+            {
+              name = "dialog-replace";
+              match.title = "^Confirm to replace files$";
+              float = true;
+            }
+            {
+              name = "dialog-progress";
+              match.title = "^File Operation Progress$";
+              float = true;
+            }
+            {
+              name = "steam-news";
+              match.title = "^Steam - News$";
+              float = true;
+            }
+            {
+              name = "vicinae-float";
+              match.class = "^vicinae$";
+              float = true;
+              center = true;
+            }
           ];
 
           # The rice's no-anim slurp overlay — now expressible again:
           # the Lua layerrule form is documented, unlike 0.56's
           # hyprlang field/value pairs.
           layer_rule = [
-            { name = "no-anim-selection"; match.namespace = "^selection$"; no_anim = true; }
+            {
+              name = "no-anim-selection";
+              match.namespace = "^selection$";
+              no_anim = true;
+            }
           ];
 
           # Three-finger horizontal swipe switches workspaces.
@@ -399,35 +579,35 @@
             # xmonad's Toggle NBFULL), SUPER+T float (xmonad sink),
             # SUPER+G hides the bar (xmonad ToggleStruts).
             (bind "SUPER + E" (dsp ''exec_cmd("${cycleLayout}")''))
-            (bind "SUPER + W" (dsp ''group.toggle()''))
+            (bind "SUPER + W" (dsp "group.toggle()"))
             (bind "SUPER + F" (dsp ''window.fullscreen({ mode = "fullscreen" })''))
             (bind "SUPER + T" (dsp ''window.float({ action = "toggle" })''))
-            (bind "SUPER + SHIFT + Q" (dsp ''window.close()''))
+            (bind "SUPER + SHIFT + Q" (dsp "window.close()"))
             (bind "SUPER + G" (dsp ''exec_cmd("pkill -SIGUSR1 waybar")''))
 
             # Workspaces: SUPER+1..0 → 1..10; SUPER+Shift+1..0 moves
             # without following (follow=false, xmonad W.shift);
             # SUPER+[/] cycles existing (xmonad nextWS/prevWS).
-            (bind "SUPER + 1" (dsp ''focus({ workspace = 1 })''))
-            (bind "SUPER + 2" (dsp ''focus({ workspace = 2 })''))
-            (bind "SUPER + 3" (dsp ''focus({ workspace = 3 })''))
-            (bind "SUPER + 4" (dsp ''focus({ workspace = 4 })''))
-            (bind "SUPER + 5" (dsp ''focus({ workspace = 5 })''))
-            (bind "SUPER + 6" (dsp ''focus({ workspace = 6 })''))
-            (bind "SUPER + 7" (dsp ''focus({ workspace = 7 })''))
-            (bind "SUPER + 8" (dsp ''focus({ workspace = 8 })''))
-            (bind "SUPER + 9" (dsp ''focus({ workspace = 9 })''))
-            (bind "SUPER + 0" (dsp ''focus({ workspace = 10 })''))
-            (bind "SUPER + SHIFT + 1" (dsp ''window.move({ workspace = 1, follow = false })''))
-            (bind "SUPER + SHIFT + 2" (dsp ''window.move({ workspace = 2, follow = false })''))
-            (bind "SUPER + SHIFT + 3" (dsp ''window.move({ workspace = 3, follow = false })''))
-            (bind "SUPER + SHIFT + 4" (dsp ''window.move({ workspace = 4, follow = false })''))
-            (bind "SUPER + SHIFT + 5" (dsp ''window.move({ workspace = 5, follow = false })''))
-            (bind "SUPER + SHIFT + 6" (dsp ''window.move({ workspace = 6, follow = false })''))
-            (bind "SUPER + SHIFT + 7" (dsp ''window.move({ workspace = 7, follow = false })''))
-            (bind "SUPER + SHIFT + 8" (dsp ''window.move({ workspace = 8, follow = false })''))
-            (bind "SUPER + SHIFT + 9" (dsp ''window.move({ workspace = 9, follow = false })''))
-            (bind "SUPER + SHIFT + 0" (dsp ''window.move({ workspace = 10, follow = false })''))
+            (bind "SUPER + 1" (dsp "focus({ workspace = 1 })"))
+            (bind "SUPER + 2" (dsp "focus({ workspace = 2 })"))
+            (bind "SUPER + 3" (dsp "focus({ workspace = 3 })"))
+            (bind "SUPER + 4" (dsp "focus({ workspace = 4 })"))
+            (bind "SUPER + 5" (dsp "focus({ workspace = 5 })"))
+            (bind "SUPER + 6" (dsp "focus({ workspace = 6 })"))
+            (bind "SUPER + 7" (dsp "focus({ workspace = 7 })"))
+            (bind "SUPER + 8" (dsp "focus({ workspace = 8 })"))
+            (bind "SUPER + 9" (dsp "focus({ workspace = 9 })"))
+            (bind "SUPER + 0" (dsp "focus({ workspace = 10 })"))
+            (bind "SUPER + SHIFT + 1" (dsp "window.move({ workspace = 1, follow = false })"))
+            (bind "SUPER + SHIFT + 2" (dsp "window.move({ workspace = 2, follow = false })"))
+            (bind "SUPER + SHIFT + 3" (dsp "window.move({ workspace = 3, follow = false })"))
+            (bind "SUPER + SHIFT + 4" (dsp "window.move({ workspace = 4, follow = false })"))
+            (bind "SUPER + SHIFT + 5" (dsp "window.move({ workspace = 5, follow = false })"))
+            (bind "SUPER + SHIFT + 6" (dsp "window.move({ workspace = 6, follow = false })"))
+            (bind "SUPER + SHIFT + 7" (dsp "window.move({ workspace = 7, follow = false })"))
+            (bind "SUPER + SHIFT + 8" (dsp "window.move({ workspace = 8, follow = false })"))
+            (bind "SUPER + SHIFT + 9" (dsp "window.move({ workspace = 9, follow = false })"))
+            (bind "SUPER + SHIFT + 0" (dsp "window.move({ workspace = 10, follow = false })"))
             (bind "SUPER + bracketleft" (dsp ''focus({ workspace = "e-1" })''))
             (bind "SUPER + bracketright" (dsp ''focus({ workspace = "e+1" })''))
             (bind "SUPER + SHIFT + bracketleft" (dsp ''window.move({ workspace = "e-1", follow = false })''))
@@ -438,7 +618,7 @@
             # locks (hyprlock — under Hyprland that job belongs to it
             # directly), SUPER+Shift+P power menu.
             (bind "SUPER + SHIFT + R" (dsp ''exec_cmd("hyprctl reload")''))
-            (bind "SUPER + SHIFT + E" (dsp ''exit()''))
+            (bind "SUPER + SHIFT + E" (dsp "exit()"))
             (bind "SUPER + SHIFT + X" (dsp ''exec_cmd("hyprlock")''))
             (bind "SUPER + SHIFT + P" (dsp ''exec_cmd("${powerMenu}")''))
 
@@ -459,17 +639,38 @@
             # the lock screen too. wpctl ships with the pipewire the
             # base module enables (pactl would need the pulseaudio
             # package pulled in just for the CLI).
-            (bindOpts "XF86AudioRaiseVolume" (dsp ''exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 10%+")'') { locked = true; repeating = true; })
-            (bindOpts "XF86AudioLowerVolume" (dsp ''exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 10%-")'') { locked = true; repeating = true; })
-            (bindOpts "XF86AudioMute" (dsp ''exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")'') { locked = true; repeating = true; })
-            (bindOpts "XF86AudioMicMute" (dsp ''exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")'') { locked = true; repeating = true; })
-            (bindOpts "XF86MonBrightnessUp" (dsp ''exec_cmd("brightnessctl set +10%")'') { locked = true; repeating = true; })
-            (bindOpts "XF86MonBrightnessDown" (dsp ''exec_cmd("brightnessctl set 10%-")'') { locked = true; repeating = true; })
+            (bindOpts "XF86AudioRaiseVolume"
+              (dsp ''exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 10%+")'')
+              {
+                locked = true;
+                repeating = true;
+              }
+            )
+            (bindOpts "XF86AudioLowerVolume" (dsp ''exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 10%-")'') {
+              locked = true;
+              repeating = true;
+            })
+            (bindOpts "XF86AudioMute" (dsp ''exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")'') {
+              locked = true;
+              repeating = true;
+            })
+            (bindOpts "XF86AudioMicMute" (dsp ''exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")'') {
+              locked = true;
+              repeating = true;
+            })
+            (bindOpts "XF86MonBrightnessUp" (dsp ''exec_cmd("brightnessctl set +10%")'') {
+              locked = true;
+              repeating = true;
+            })
+            (bindOpts "XF86MonBrightnessDown" (dsp ''exec_cmd("brightnessctl set 10%-")'') {
+              locked = true;
+              repeating = true;
+            })
 
             # Move/resize with SUPER + LMB/RMB dragging (xmonad's
             # mod-button1/3 mouseActions).
-            (bindOpts "SUPER + mouse:272" (dsp ''window.drag()'') { mouse = true; })
-            (bindOpts "SUPER + mouse:273" (dsp ''window.resize()'') { mouse = true; })
+            (bindOpts "SUPER + mouse:272" (dsp "window.drag()") { mouse = true; })
+            (bindOpts "SUPER + mouse:273" (dsp "window.resize()") { mouse = true; })
 
             # Resize submap entry (xmonad had none — bonus bind).
             (bind "SUPER + R" (dsp ''submap("resize")''))
@@ -483,11 +684,40 @@
         # until hl.dsp.submap("reset") returns to the default map.
         submaps.resize.settings = {
           bind = [
-            { _args = [ "escape" (dsp ''submap("reset")'') ]; }
-            { _args = [ "right" (dsp ''window.resize({ x = 15, y = 0, relative = true })'') { repeating = true; } ]; }
-            { _args = [ "left" (dsp ''window.resize({ x = -15, y = 0, relative = true })'') { repeating = true; } ]; }
-            { _args = [ "up" (dsp ''window.resize({ x = 0, y = -15, relative = true })'') { repeating = true; } ]; }
-            { _args = [ "down" (dsp ''window.resize({ x = 0, y = 15, relative = true })'') { repeating = true; } ]; }
+            {
+              _args = [
+                "escape"
+                (dsp ''submap("reset")'')
+              ];
+            }
+            {
+              _args = [
+                "right"
+                (dsp "window.resize({ x = 15, y = 0, relative = true })")
+                { repeating = true; }
+              ];
+            }
+            {
+              _args = [
+                "left"
+                (dsp "window.resize({ x = -15, y = 0, relative = true })")
+                { repeating = true; }
+              ];
+            }
+            {
+              _args = [
+                "up"
+                (dsp "window.resize({ x = 0, y = -15, relative = true })")
+                { repeating = true; }
+              ];
+            }
+            {
+              _args = [
+                "down"
+                (dsp "window.resize({ x = 0, y = 15, relative = true })")
+                { repeating = true; }
+              ];
+            }
           ];
         };
       };
@@ -635,6 +865,9 @@
       programs.hyprlock = {
         enable = true;
         settings = {
+          auth = {
+            fingerprint.enabled = true;
+          };
           general = {
             disable_loading_bar = true;
             grace = 5;
@@ -725,9 +958,19 @@
           margin-right = 100;
           spacing = 15;
 
-          modules-left = [ "custom/launcher" "clock" "clock#date" ];
+          modules-left = [
+            "custom/launcher"
+            "clock"
+            "clock#date"
+          ];
           modules-center = [ "wlr/workspaces" ];
-          modules-right = [ "tray" "pulseaudio" "battery" "network" "custom/powermenu" ];
+          modules-right = [
+            "tray"
+            "pulseaudio"
+            "battery"
+            "network"
+            "custom/powermenu"
+          ];
 
           "wlr/workspaces" = {
             disable-scroll = true;
@@ -750,7 +993,6 @@
 
           clock.format = "${glyph "f017"} {:%I:%M %p}";
           "clock#date".format = "${glyph "f073"} {:%A, %B %d}";
-
 
           "custom/launcher" = {
             format = "❯";

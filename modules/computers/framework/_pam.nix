@@ -1,11 +1,16 @@
 # PAM policy for the fingerprint-equipped laptop (framework only:
 # imported from framework.nix; hosts without services.fprintd keep
 # the stock stacks everywhere).
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   security.pam.services.sudo.fprintAuth = true;
   security.pam.services.polkit-1.fprintAuth = true;
-  security.pam.services.hyprlock.fprintAuth = true;
+  security.pam.services.hyprlock.fprintAuth = false;
 
   # EITHER-OR AUTH AT THE SDDM GREETER (password OR fingerprint).
   #

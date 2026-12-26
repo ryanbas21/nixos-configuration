@@ -18,6 +18,7 @@
         };
         alias = {
           co = "checkout";
+          cob = "checkout -b";
           st = "status";
           sync = "!git pull --rebase && git push";
           po = "push origin";
