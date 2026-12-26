@@ -123,6 +123,15 @@ in
             if wrapper_match and generation_match:
                 wrapper = wrapper_match.group(1)
                 generation = generation_match.group(1)
+                root = "/tmp/hm-debug-root"
+                for cmd in [
+                    f"nix-store --check-validity {generation}",
+                    f"nix-store -vv --realise {generation} --add-root {root}",
+                ]:
+                    status, out = machine.execute(f"su - batman -c '{cmd}' 2>&1")
+                    print(f"=== {cmd} (exit {status}) ===")
+                    print(out)
+                print(machine.succeed("journalctl -b -u nix-daemon --no-pager || true"))
                 print("=== Home Manager setup wrapper ===")
                 print(machine.succeed(f"sed -n '1,240p' {wrapper} || true"))
                 print("=== Home Manager generation files ===")
