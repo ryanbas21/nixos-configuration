@@ -57,6 +57,10 @@ let
 
     # Never try to decrypt production age files in CI.
     age.secrets = lib.mkForce { };
+    home-manager.users.batman.age.secrets = lib.mkForce { };
+    # The test's /nix/store is a shared 9p mount. Do not ask the daemon
+    # to chown that host-provided filesystem to the build-users group.
+    nix.settings.build-users-group = lib.mkForce "";
     services.clamav.daemon.enable = lib.mkForce false;
     services.clamav.updater.enable = lib.mkForce false;
 

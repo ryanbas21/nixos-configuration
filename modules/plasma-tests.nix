@@ -44,6 +44,11 @@ in
             useEFIBoot = true;
             memorySize = 4096;
             cores = 2;
+            # Wayland compositors need a DRM-capable virtual GPU. The
+            # NixOS test driver's default headless VGA device is enough
+            # for boot tests, but cannot host a real Plasma/Hyprland session.
+            graphics = true;
+            qemu.options = [ "-vga virtio" ];
           };
 
           # The test root is not btrfs and has no physical TPM or host key.
@@ -51,6 +56,10 @@ in
           services.clamav.daemon.enable = lib.mkForce false;
           services.clamav.updater.enable = lib.mkForce false;
           age.secrets = lib.mkForce { };
+          # A real login starts Home Manager's agenix user unit. Keep
+          # production user secrets out of this VM just as system secrets
+          # are excluded above; the activation hooks use the test fixtures.
+          home-manager.users.batman.age.secrets = lib.mkForce { };
           boot.initrd.luks.devices = lib.mkForce { };
 
           # Test-only autologin; production display-manager settings are
