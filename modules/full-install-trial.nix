@@ -23,7 +23,7 @@ let
 
   testGpgFingerprint = "BCB847C56E49C73AB5EA4EFDF2A3CD24F27B2319";
 
-  productionHostWithTestEnvironment = { lib, modulesPath, ... }: {
+  productionHostWithTestEnvironment = { config, lib, modulesPath, ... }: {
     imports = [
       "${inputs.disko}/module.nix"
       (modulesPath + "/testing/test-instrumentation.nix")
@@ -71,7 +71,14 @@ let
       after = [ "nss-lookup.target" ];
       wantedBy = [ "home-manager-batman.service" ];
       serviceConfig.Type = "oneshot";
+      # disko's test harness loads the closure registration into the
+      # installer's Nix database, not the target's. Register the Home
+      # Manager closure here so activation can realise it.
       script = ''
+        ${config.nix.package}/bin/nix-store --load-db < ${pkgs.closureInfo {
+          rootPaths = [ config.home-manager.users.batman.home.activationPackage ];
+        }}/registration
+
         install -d -m 700 -o batman /home/batman/.ssh
         install -m 600 -o batman ${./vm-tests/test-identity} /home/batman/.ssh/id_borg
       '';
