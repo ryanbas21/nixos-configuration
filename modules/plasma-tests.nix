@@ -1,25 +1,37 @@
-# Exercise real Plasma Wayland logins independently of the host boot tests.
-# The only added behavior is test-only SDDM autologin inside disposable QEMU
-# guests; production login and display-manager settings are not changed.
-# QEMU uses software rendering, so this covers the runner's virtual GPU path,
-# not physical GPU acceleration or host-specific graphics drivers.
+# Real graphical-session integration tests for both desktop hosts.
+#
+# Each test boots the exact host module in a disposable UEFI QEMU guest,
+# activates Home Manager with the same throwaway secret fixtures as the
+# boot tests, and logs batman into the selected SDDM Wayland session.
+# Plasma and Hyprland are tested independently so failures are attributable.
+#
+# QEMU uses software rendering; this covers the virtual GPU path available
+# on GitHub Linux runners, not physical GPU acceleration or host drivers.
 { config, lib, inputs, ... }:
 let
   hosts = [ "nixos" "framework" ];
+  sessions = [ "plasma" "hyprland" ];
+  cases = builtins.concatMap
+    (host: map (session: { inherit host session; }) sessions)
+    hosts;
+  checkNames = map
+    ({ host, session }: "desktop-session:${host}:${session}")
+    cases;
   pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
   fingerprint = "BCB847C56E49C73AB5EA4EFDF2A3CD24F27B2319";
 in
 {
-  flake.checks.x86_64-linux = lib.genAttrs
-    (map (host: "plasma:${host}") hosts)
+  flake.checks.x86_64-linux = lib.genAttrs checkNames
     (checkName:
       let
-        host = lib.head (lib.splitString ":" checkName);
+        parts = lib.splitString ":" checkName;
+        host = builtins.elemAt parts 1;
+        session = builtins.elemAt parts 2;
         hostEval = config.flake.nixosConfigurations.${host};
         hostModule = config.nixos.hostModules.${host}.module;
       in
       pkgs.testers.runNixOSTest {
-        name = "${host}-plasma-session-test";
+        name = "${host}-${session}-session-test";
         node.pkgsReadOnly = false;
         nodes.machine = { ... }: {
           imports = [ hostModule ] ++ lib.optionals (host == "framework") [
@@ -41,9 +53,10 @@ in
           age.secrets = lib.mkForce { };
           boot.initrd.luks.devices = lib.mkForce { };
 
-          # Test-only autologin exercises the host's real SDDM + Plasma setup.
+          # Test-only autologin; production display-manager settings are
+          # not modified. Both session desktop files come from host config.
           services.displayManager = {
-            defaultSession = "plasma";
+            defaultSession = session;
             autoLogin = {
               enable = true;
               user = "batman";
@@ -51,7 +64,7 @@ in
           };
 
           systemd.services.vm-test-identity = {
-            description = "Seed disposable identity for Plasma VM test";
+            description = "Seed disposable identity for desktop VM test";
             before = [ "home-manager-batman.service" ];
             after = [ "nss-lookup.target" ];
             wantedBy = [ "home-manager-batman.service" ];
@@ -72,31 +85,70 @@ in
         };
 
         testScript = ''
+          import json
+
           machine.start()
           machine.wait_for_unit("multi-user.target")
           machine.wait_for_unit("home-manager-batman.service")
           machine.wait_for_unit("graphical.target")
           machine.wait_for_unit("display-manager.service")
 
-          machine.wait_until_succeeds("pgrep -u batman -x plasmashell")
-          machine.wait_until_succeeds("pgrep -u batman -x kwin_wayland")
-          machine.wait_until_succeeds("pgrep -u batman -x kded6")
+          if "${session}" == "plasma":
+              machine.wait_until_succeeds("pgrep -u batman -x plasmashell")
+              machine.wait_until_succeeds("pgrep -u batman -x kwin_wayland")
+              machine.wait_until_succeeds("pgrep -u batman -x kded6")
+          else:
+              # The real Home Manager-generated Lua configuration is loaded
+              # by the compositor. Verify the compositor, output and a
+              # representative declarative setting through its live IPC.
+              machine.wait_until_succeeds("pgrep -u batman -x Hyprland")
+              hypr_pid = machine.succeed(
+                  "pgrep -u batman -x Hyprland | head -n1"
+              ).strip()
+              environ = machine.succeed(
+                  f"tr '\\0' '\\n' < /proc/{hypr_pid}/environ"
+              )
+              signature = next(
+                  line.split("=", 1)[1]
+                  for line in environ.splitlines()
+                  if line.startswith("HYPRLAND_INSTANCE_SIGNATURE=")
+              )
+              runtime_dir = machine.succeed(
+                  "printf /run/user/%s $(id -u batman)"
+              ).strip()
+              hyprctl = (
+                  "runuser -u batman -- env "
+                  f"XDG_RUNTIME_DIR={runtime_dir} "
+                  f"HYPRLAND_INSTANCE_SIGNATURE={signature} "
+                  "hyprctl"
+              )
+              monitors = json.loads(machine.succeed(f"{hyprctl} -j monitors"))
+              assert monitors, "Hyprland started without an active monitor"
+              layout = json.loads(
+                  machine.succeed(f"{hyprctl} -j getoption general:layout")
+              )
+              assert layout.get("str") == "master", layout
+              keyboard = json.loads(
+                  machine.succeed(f"{hyprctl} -j getoption input:kb_layout")
+              )
+              assert keyboard.get("str") == "us", keyboard
 
-          sessions = machine.succeed("loginctl list-sessions --no-legend")
-          batman = [
+          # Confirm SDDM created an active Wayland user session.
+          sessions_out = machine.succeed("loginctl list-sessions --no-legend")
+          batman_sessions = [
               row.split()
-              for row in sessions.splitlines()
+              for row in sessions_out.splitlines()
               if len(row.split()) >= 3 and row.split()[2] == "batman"
           ]
-          assert len(batman) == 1, sessions
-          session = machine.succeed(
-              f"loginctl show-session {batman[0][0]} -p Type -p Class -p State"
+          assert len(batman_sessions) == 1, sessions_out
+          login_session = machine.succeed(
+              f"loginctl show-session {batman_sessions[0][0]} -p Type -p Class -p State"
           )
-          assert "Type=wayland" in session, session
-          assert "Class=user" in session, session
-          assert "State=active" in session, session
+          assert "Type=wayland" in login_session, login_session
+          assert "Class=user" in login_session, login_session
+          assert "State=active" in login_session, login_session
 
-          # Confirm Home Manager's user config and apps work after login.
+          # Home Manager profile and applications work as the logged-in user.
           machine.succeed("su - batman -c 'test -f ~/.config/fish/config.fish'")
           machine.succeed("su - batman -c 'fish -lc true'")
           machine.succeed("su - batman -c 'nvim --headless +qa'")
@@ -109,7 +161,7 @@ in
             ).splitlines()
             if line.strip() and "smartd.service" not in line
           ]
-          assert not failed, "\n".join(failed)
+          assert not failed, "\\n".join(failed)
         '';
       });
 }
