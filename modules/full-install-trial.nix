@@ -110,47 +110,14 @@ in
       extraInstallerConfig.virtualisation.emptyDiskImages = lib.mkForce [ 4096 ];
       extraSystemConfig = productionHostWithTestEnvironment;
       extraTestScript = ''
-        import re
-
         machine.wait_for_unit("multi-user.target")
 
         # Preserve the real activation as a hard requirement, but print
         # its journal before failing so CI exposes the underlying hook error.
         if machine.execute("systemctl is-active --quiet home-manager-batman.service")[0] != 0:
             print(machine.succeed("systemctl status home-manager-batman.service --no-pager || true"))
-            print(machine.succeed("systemctl cat home-manager-batman.service || true"))
-            print(machine.succeed("systemctl show home-manager-batman.service -p ExecStart -p User -p Environment --no-pager || true"))
             print(machine.succeed("journalctl -b -u home-manager-batman.service --no-pager || true"))
-            print(machine.succeed("journalctl -b -u vm-test-identity.service --no-pager || true"))
-            print(machine.succeed("ls -la /home/batman/.ssh /home/batman || true"))
-            unit = machine.succeed("systemctl cat home-manager-batman.service || true")
-            print(unit)
-            wrapper_match = re.search(r"(/nix/store/[a-z0-9]{32}-hm-setup-env)", unit)
-            generation_match = re.search(r"(/nix/store/[a-z0-9]{32}-home-manager-generation)", unit)
-            if wrapper_match and generation_match:
-                wrapper = wrapper_match.group(1)
-                generation = generation_match.group(1)
-                root = "/tmp/hm-debug-root"
-                for cmd in [
-                    f"nix-store --check-validity {generation}",
-                    f"nix-store -vv --realise {generation} --add-root {root}",
-                ]:
-                    status, out = machine.execute(f"su - batman -c '{cmd}' 2>&1")
-                    print(f"=== {cmd} (exit {status}) ===")
-                    print(out)
-                print(machine.succeed("journalctl -b -u nix-daemon --no-pager || true"))
-                print("=== Home Manager setup wrapper ===")
-                print(machine.succeed(f"sed -n '1,240p' {wrapper} || true"))
-                print("=== Home Manager generation files ===")
-                print(machine.succeed(f"find {generation} -maxdepth 2 -type f -printf '%p\\n' || true"))
-                print("=== Trace setup wrapper ===")
-                print(machine.succeed(f"su - batman -c 'bash -x {wrapper} {generation}' 2>&1 || true"))
-                print("=== Trace generation activation script ===")
-                print(machine.succeed(f"su - batman -c 'bash -x {generation}/activate' 2>&1 || true"))
-            else:
-                print("Could not extract Home Manager wrapper/generation paths from unit:")
-                print(unit)
-            raise Exception("Home Manager activation failed; see the wrapper and generation activation traces above")
+            raise Exception("Home Manager activation failed; see the unit status and journal above")
         machine.wait_for_unit("home-manager-batman.service")
 
         assert machine.succeed("hostname").strip() == "nixos"
