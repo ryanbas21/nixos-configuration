@@ -45,9 +45,12 @@
 # skipped while either secret is absent, so the workflow is green both
 # before and without the cache.
 name: CI
+# Keep the active run (including a queued macOS job) alive. GitHub keeps
+# only the newest pending run in this concurrency group, so obsolete
+# pending commits are replaced without cancelling a run already in progress.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 on:
   push:
     branches: [main]
