@@ -56,9 +56,6 @@ in
           services.clamav.daemon.enable = lib.mkForce false;
           services.clamav.updater.enable = lib.mkForce false;
           age.secrets = lib.mkForce { };
-            # Vicinae's production override references its agenix secret.
-            # The test VM deliberately has no production user secrets.
-            programs.vicinae.settingOverrides = lib.mkForce [];
           # A real login starts Home Manager's agenix user unit. Keep
           # production user secrets out of this VM just as system secrets
           # are excluded above; the activation hooks use the test fixtures.
@@ -87,6 +84,11 @@ in
           };
 
           home-manager.users.batman = { lib, ... }: {
+
+            # Omit the production Vicinae secret override in this disposable VM.
+
+            programs.vicinae.settingOverrides = lib.mkForce [];
+
             # Keep production Home Manager agenix secrets out of this VM.
             age.secrets = lib.mkForce { };
             activationSecrets.gpg.file = lib.mkForce ./vm-tests/test-gpg.age;

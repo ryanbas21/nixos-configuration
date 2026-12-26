@@ -57,9 +57,6 @@ let
 
     # Never try to decrypt production age files in CI.
     age.secrets = lib.mkForce { };
-            # Vicinae's production override references its agenix secret.
-            # The test VM deliberately has no production user secrets.
-            programs.vicinae.settingOverrides = lib.mkForce [];
     # The test's /nix/store is a shared 9p mount. Do not ask the daemon
     # to chown that host-provided filesystem to the build-users group.
     nix.settings.build-users-group = lib.mkForce "";
@@ -81,6 +78,11 @@ let
     };
 
     home-manager.users.batman = { lib, ... }: {
+
+      # Omit the production Vicinae secret override in this disposable VM.
+
+      programs.vicinae.settingOverrides = lib.mkForce [];
+
       # Keep production Home Manager agenix secrets out of the disposable VM.
       age.secrets = lib.mkForce { };
       activationSecrets.gpg.file = lib.mkForce ./vm-tests/test-gpg.age;
