@@ -4,8 +4,7 @@ let
   # machine and the NAS together still leaves a recovery path (see
   # docs/secrets.md). (GitHub pushes use a separate dedicated key,
   # ~/.ssh/git — see modules/batman/ssh.nix.)
-  batman =
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIELiz8KiOJ2x7L1J2yx3X8RZkZ3bd/uHcsUH5rzVw8Cl batman@nixos";
+  batman = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIELiz8KiOJ2x7L1J2yx3X8RZkZ3bd/uHcsUH5rzVw8Cl 18267769+ryanbas21@users.noreply.github.com";
 
   # The harmonia cache server (192.168.1.82). Its agenix identity is
   # the ssh HOST key, so the server needs no user identity. Fetched via
@@ -13,13 +12,11 @@ let
   # post-build-hook's accept-new); verified 2026-09-04 against the
   # box's /etc/ssh/ssh_host_ed25519_key.pub — key material identical,
   # only the comment field differs (root@nix-cache vs root@192.168.1.82).
-  harmonia =
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINtxzFwIX6e97M/y8aeL0qdI1lM7IykhxS49fe99c0b0 root@192.168.1.82";
+  harmonia = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINtxzFwIX6e97M/y8aeL0qdI1lM7IykhxS49fe99c0b0 root@192.168.1.82";
 
   # The framework laptop's host key, read off the box itself
   # (/etc/ssh/ssh_host_ed25519_key.pub — comment says root@amd) 2026-09-06.
-  framework-laptop =
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBogygVOqZK4YBXOiHufygez1wsXQVbomtuowXlLtdFL root@amd";
+  framework-laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBogygVOqZK4YBXOiHufygez1wsXQVbomtuowXlLtdFL root@amd";
 
   # The nixos desktop decrypts ntfy-url.age via id_borg, not its host
   # key: its host key could never be fetched ("nixos" does not resolve
@@ -34,7 +31,6 @@ in
   "secrets/zai-api-key.age".publicKeys = [ batman ];
   "secrets/gpg.age".publicKeys = [ batman ];
   "secrets/mutt-account.age".publicKeys = [ batman ];
-
 
   # Hypnotix IPTV providers: the dconf GVariant text for
   # org.x.hypnotix/providers — xtream credentials are embedded in the
@@ -64,7 +60,10 @@ in
   # both recipients: batman (so the desktop can edit it) and the
   # server's host key (so the box decrypts it at boot). Verified at
   # extraction — the derived public half matches the base.nix pin.
-  "secrets/harmonia-signing-key.age".publicKeys = [ batman harmonia ];
+  "secrets/harmonia-signing-key.age".publicKeys = [
+    batman
+    harmonia
+  ];
 
   # The fleet's push-notification server URL: the pre-existing
   # self-hosted ntfy behind nginx. A personal domain name is not
@@ -77,5 +76,9 @@ in
   # and framework/_ups.nix read both at runtime from
   # /run/agenix/ntfy-url and no-op (journal note, never a failed unit)
   # when it is absent, which keeps the VM boot tests clean.
-  "secrets/ntfy-url.age".publicKeys = [ batman harmonia framework-laptop ];
+  "secrets/ntfy-url.age".publicKeys = [
+    batman
+    harmonia
+    framework-laptop
+  ];
 }
