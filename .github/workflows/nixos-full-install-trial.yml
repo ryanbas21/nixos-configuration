@@ -1,10 +1,6 @@
 name: NixOS full-install trial (advisory)
 
 on:
-  # Run on pushes to the active PR branch as well: a newly introduced
-  # pull_request workflow is not picked up until its file exists on base.
-  push:
-    branches: ["ci/apple-silicon-home-build"]
   pull_request:
     paths:
       - ".github/workflows/nixos-full-install-trial.yml"
