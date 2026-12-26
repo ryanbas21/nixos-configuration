@@ -109,9 +109,14 @@ in
         # its journal before failing so CI exposes the underlying hook error.
         if machine.execute("systemctl is-active --quiet home-manager-batman.service")[0] != 0:
             print(machine.succeed("systemctl status home-manager-batman.service --no-pager || true"))
+            print(machine.succeed("systemctl cat home-manager-batman.service || true"))
+            print(machine.succeed("systemctl show home-manager-batman.service -p ExecStart -p User -p Environment --no-pager || true"))
             print(machine.succeed("journalctl -b -u home-manager-batman.service --no-pager || true"))
             print(machine.succeed("journalctl -b -u vm-test-identity.service --no-pager || true"))
-            raise Exception("Home Manager activation failed; see unit journal above")
+            print(machine.succeed("ls -la /home/batman/.ssh /nix/var/nix/profiles/per-user/batman || true"))
+            print(machine.succeed("readlink -f /nix/var/nix/profiles/per-user/batman/home-manager || true"))
+            print(machine.succeed("su - batman -c 'bash -x /nix/var/nix/profiles/per-user/batman/home-manager/activate' 2>&1 || true"))
+            raise Exception("Home Manager activation failed; see the unit and traced activation output above")
         machine.wait_for_unit("home-manager-batman.service")
 
         assert machine.succeed("hostname").strip() == "nixos"
