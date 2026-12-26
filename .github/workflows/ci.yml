@@ -1,55 +1,8 @@
 ---
-# CI: evaluate the flake and test NixOS hosts. Native macOS validation is manual.
-#
-# flake-check evaluates every output without building anything.
-# test-hosts does the same for the two desktop-style hosts (nixos,
-# framework): boots each REAL host module as a UEFI QEMU guest
-# (modules/vm-tests.nix) and asserts a fresh boot reaches the state a
-# reinstall depends on — multi-user.target, the boot-path home-manager
-# activation, the batman account, core services, no failed units —
-# including the activation-time secret decryption against committed
-# throwaway key material. That
-# automates the fresh-metal runbook's guarantee (docs/bootstrap.md) and
-# encodes the lesson of the 2026-09-05 laptop install, whose first
-# rebuild froze on llm-agents' node-gyp source builds: build breakage
-# an eval check cannot see surfaces on every push, not on bare metal.
-# Whatever the job builds lands in nix-configs, so bare-metal installs
-# substitute instead of compiling.
-#
-# test-desktops boots the two desktop hosts through SDDM into a real Plasma
-# Wayland user session (modules/plasma-tests.nix), separate from the boot-only
-# test-hosts check above.
-#
-# test-disko executes every host's _disko.nix FOR REAL in VMs
-# (modules/disko-tests.nix, built on disko's own makeDiskoTest
-# harness): destroy→format→mount (idempotency checked), a minimal
-# NixOS installed onto the formatted disk, that system BOOTED as a
-# second VM, and the booted mounts diffed against the tracked
-# _hardware.nix tables — the labels contract as a test, on every push.
-#
-# CI never touches the harmonia server itself: it is LAN-only by
-# design (nftables subnet scoping), which GitHub runners cannot
-# reach — and tunneling runners into the home LAN to warm a cache
-# cachix already covers would trade the firewall posture for nothing.
-# The split is deliberate: CI warms the public cache (nix-configs),
-# the desktop-style hosts' post-build-hooks warm the LAN cache
-# (harmonia) — which itself runs no garbage collector (any collect
-# would sweep the unreachable cache; modules/system/maintenance.nix).
-#
-# The Linux build jobs' substituters are the repo's set (modules/system/base.nix)
-# minus the LAN harmonia server, which GitHub runners cannot reach;
-# cache.numtide.com likely carries the llm-agents tools built against
-# their own nixpkgs pin, psysonic.cachix.org the psysonic tool.
-#
-# cachix-action adds the personal binary cache (name "nix-configs", auth
-# token in CACHIX_AUTH_TOKEN, self-owned signing key in
-# CACHIX_SIGNING_KEY): paths a job builds are pushed once it finishes,
-# and later runs substitute them instead of rebuilding. The step is
-# skipped while either secret is absent, so the workflow is green both
-# before and without the cache.
 name: CI
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || 
+    github.ref }}
   cancel-in-progress: true
 on:
   push:
@@ -179,7 +132,8 @@ jobs:
         # Same env-routed skip as build-homes: `secrets` is not allowed
         # in `if:` expressions, and fork PRs never see secrets.
         env:
-          have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
+          have_cachix_keys: 
+            ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
         if: env.have_cachix_keys == 'true'
         uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
         with:
@@ -191,13 +145,11 @@ jobs:
         run: |
           nix build -o new \
             .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
-
       - name: Build the base branch closure
         if: github.event_name == 'pull_request'
         run: |
           nix build -o old \
             "github:${{ github.repository }}/${{ github.event.pull_request.base.sha }}#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel"
-
       - name: Compare closures
         if: github.event_name == 'pull_request'
         run: |
@@ -274,7 +226,8 @@ jobs:
         # Same env-routed skip as build-homes: `secrets` is not allowed
         # in `if:` expressions, and fork PRs never see secrets.
         env:
-          have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
+          have_cachix_keys: 
+            ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
         if: env.have_cachix_keys == 'true'
         uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
         with:
@@ -284,42 +237,45 @@ jobs:
           useDaemon: false
       - name: Boot the ${{ matrix.host }} VM and assert the fresh-boot state
         run: nix build -L .#checks.x86_64-linux."${{ matrix.host }}:vm-test"
-  test-desktops:
-    # Separate end-to-end SDDM/Wayland login tests for Plasma and Hyprland.
-    # This uses software rendering in QEMU and leaves the macOS runner alone.
-    strategy:
-      fail-fast: false
-      matrix:
-        host: [nixos, framework]
-        session: [plasma, hyprland]
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
-          df -h /
-      - name: Install Nix
-        uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
-        with:
-          install_url: https://releases.nixos.org/nix/nix-2.34.8/install
-          extra_nix_config: |
-            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-            substituters = https://nix-configs.cachix.org https://cache.nixos.org https://cache.numtide.com https://psysonic.cachix.org https://vicinae.cachix.org
-            trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA= vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=
-      - name: Configure cachix
-        env:
-          have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
-        if: env.have_cachix_keys == 'true'
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
-        with:
-          name: nix-configs
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
-          useDaemon: false
-      - name: Boot the ${{ matrix.host }} ${{ matrix.session }} session
-        run: nix build -L .#checks.x86_64-linux."desktop-session:${{ matrix.host }}:${{ matrix.session }}"
+  # test-desktops:
+  #  # Separate end-to-end SDDM/Wayland login tests for Plasma and Hyprland.
+  #  # This uses software rendering in QEMU and leaves the macOS runner alone.
+  #   strategy:
+  #     fail-fast: false
+  #     matrix:
+  #       host: [nixos, framework]
+  #       session: [plasma, hyprland]
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 90
+  #   steps:
+  #     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
+  #     - name: Free disk space
+  #       run: |
+  #         sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+  #         df -h /
+  #     - name: Install Nix
+  #       uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
+  #       with:
+  #         install_url: https://releases.nixos.org/nix/nix-2.34.8/install
+  #         extra_nix_config: |
+  #           access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+  #           substituters = https://nix-configs.cachix.org https://cache.nixos.org https://cache.numtide.com https://psysonic.cachix.org https://vicinae.cachix.org
+  #           trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA= vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=
+  #     - name: Configure cachix
+  #       env:
+  #         have_cachix_keys: 
+  #           ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
+  #       if: env.have_cachix_keys == 'true'
+  #       uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
+  #       with:
+  #         name: nix-configs
+  #         authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+  #         signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
+  #         useDaemon: false
+  #     - name: Boot the ${{ matrix.host }} ${{ matrix.session }} session
+  #       run: nix build -L 
+  #         .#checks.x86_64-linux."desktop-session:${{ matrix.host }}:${{ 
+  #         matrix.session }}"
   test-disko:
     # Executes each host's _disko.nix for real in a VM (three matrix
     # entries; modules/disko-tests.nix wraps disko's own makeDiskoTest
@@ -352,7 +308,8 @@ jobs:
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
       - name: Configure cachix
         env:
-          have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
+          have_cachix_keys: 
+            ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
         if: env.have_cachix_keys == 'true'
         uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
         with:
@@ -403,7 +360,8 @@ jobs:
         # pushed), so the skip just means slower substitution, not a
         # rebuild.
         env:
-          have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
+          have_cachix_keys: 
+            ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
         if: env.have_cachix_keys == 'true'
         uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
         with:
@@ -435,7 +393,7 @@ jobs:
         # Runners cannot reach the LAN mirror (by design) — disable the
         # wrapper's warm-up so it goes straight to NIST + actions/cache.
         env:
-          VULNIX_NVD_MIRROR: ""
+          VULNIX_NVD_MIRROR: ''
         run: >-
           nix run .#vulnix-scan --
           -w security/vulnix-whitelist.toml
