@@ -59,7 +59,6 @@ in
           # A real login starts Home Manager's agenix user unit. Keep
           # production user secrets out of this VM just as system secrets
           # are excluded above; the activation hooks use the test fixtures.
-          home-manager.users.batman.age.secrets = lib.mkForce { };
           boot.initrd.luks.devices = lib.mkForce { };
 
           # Test-only autologin; production display-manager settings are
@@ -85,6 +84,8 @@ in
           };
 
           home-manager.users.batman = { lib, ... }: {
+            # Keep production Home Manager agenix secrets out of this VM.
+            age.secrets = lib.mkForce { };
             activationSecrets.gpg.file = lib.mkForce ./vm-tests/test-gpg.age;
             activationSecrets.gpg.fingerprint = lib.mkForce fingerprint;
             activationSecrets.cachix.authToken = lib.mkForce ./vm-tests/test-cachix-auth-token.age;
