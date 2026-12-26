@@ -123,22 +123,24 @@ batch is small:
 `just vulnix [host]` runs the same scan locally before pushing (the
 wrapper warms `~/.cache/vulnix` from harmonia's LAN mirror first —
 see the "Self-hosted NVD warmth" note in
-[security](programs/security.md)). The push CI job stays blocking: a
-lock bump must surface its new package versions for fresh triage.
+[security](programs/security.md)). The CI scan is currently report-only; review new package versions and
+triage findings before accepting a lockfile update.
 The mirror lands on the server with the next `just deploy-harmonia`
 (from the desktop), after which the first `vulnix-nvd-warm` run pulls
 the full feed into `/var/lib/vulnix-nvd/nvd`.
 
 ## CI (.github/workflows/ci.yml)
 
-CI runs on every push to main and on every pull request, in six jobs:
+CI runs on pushes to main and pull requests. The workflow has these jobs:
 
 - **flake-check** — a fast eval-only job (`nix flake check --no-build`)
   covering every output: the NixOS hosts against their tracked hardware
   files, the Apple Silicon standalone home, and the rest. Catches module/option
   breakage after a `nix flake update` in ~1 minute.
-- **build-homes** — a matrix job that builds the exact `activationPackage`
-  Apple Silicon Home Manager profile on a native ARM64 macOS runner.
+- **build-homes** — builds the Apple Silicon Home Manager activation package
+  on a native macOS runner.
+- **test-macos** — activates the CI-only Home Manager profile, then checks
+  Fish, Neovim, and a Git commit under the runner identity.
 - **build-hosts** — a matrix job that builds the **real** toplevel of
   every NixOS host (`nixos`, `framework`, `harmonia`) and pushes the
   built paths to `nix-configs`. The VM-test closures are close but
@@ -165,6 +167,8 @@ CI runs on every push to main and on every pull request, in six jobs:
   off once: it reproduced the framework laptop's real first-boot
   failure, the bare `dconf write` without a D-Bus session, now fixed
   with the same `dbus-run-session` wrapper home-manager itself uses.)
+- **vulnix** — scans each host closure and reports advisory findings.
+  It is currently report-only and does not block the workflow.
 - **test-disko** — executes every `_disko.nix` for real in VMs
   ([modules/disko-tests.nix](../modules/disko-tests.nix), built on
   disko's own `makeDiskoTest` harness): scratch disk →

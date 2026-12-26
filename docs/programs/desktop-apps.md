@@ -4,7 +4,7 @@
 
 ## The system desktop stack (`system/base.nix`)
 
-Host-agnostic, every NixOS host gets it:
+Both desktop-style NixOS hosts get this stack; the slim Harmonia host does not import it:
 
 | Piece | Notes |
 |---|---|
