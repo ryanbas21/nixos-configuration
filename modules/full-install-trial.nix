@@ -103,6 +103,8 @@ in
       extraInstallerConfig.virtualisation.emptyDiskImages = lib.mkForce [ 4096 ];
       extraSystemConfig = productionHostWithTestEnvironment;
       extraTestScript = ''
+        import re
+
         machine.wait_for_unit("multi-user.target")
 
         # Preserve the real activation as a hard requirement, but print
