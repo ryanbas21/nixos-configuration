@@ -113,10 +113,12 @@ in
             print(machine.succeed("systemctl show home-manager-batman.service -p ExecStart -p User -p Environment --no-pager || true"))
             print(machine.succeed("journalctl -b -u home-manager-batman.service --no-pager || true"))
             print(machine.succeed("journalctl -b -u vm-test-identity.service --no-pager || true"))
-            print(machine.succeed("ls -la /home/batman/.ssh /nix/var/nix/profiles/per-user/batman || true"))
-            print(machine.succeed("readlink -f /nix/var/nix/profiles/per-user/batman/home-manager || true"))
-            print(machine.succeed("su - batman -c 'bash -x /nix/var/nix/profiles/per-user/batman/home-manager/activate' 2>&1 || true"))
-            raise Exception("Home Manager activation failed; see the unit and traced activation output above")
+            print(machine.succeed("ls -la /home/batman/.ssh /home/batman || true"))
+            print(machine.succeed("ls -la /nix/store/s9rhs8v6kdazwvqqxxa7yd1brhgyrkba-home-manager-generation || true"))
+            print(machine.succeed("sed -n '1,240p' /nix/store/502jdgq5ccs1ql2ha1kyrj6x30zck5pi-hm-setup-env || true"))
+            print(machine.succeed("find /nix/store/s9rhs8v6kdazwvqqxxa7yd1brhgyrkba-home-manager-generation -maxdepth 2 -type f -printf '%p\\n' || true"))
+            print(machine.succeed("su - batman -c 'bash -x /nix/store/s9rhs8v6kdazwvqqxxa7yd1brhgyrkba-home-manager-generation/activate' 2>&1 || true"))
+            raise Exception("Home Manager activation failed; see the unit and traced generation output above")
         machine.wait_for_unit("home-manager-batman.service")
 
         assert machine.succeed("hostname").strip() == "nixos"
