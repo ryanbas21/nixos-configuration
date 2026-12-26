@@ -104,6 +104,14 @@ in
       extraSystemConfig = productionHostWithTestEnvironment;
       extraTestScript = ''
         machine.wait_for_unit("multi-user.target")
+
+        # Preserve the real activation as a hard requirement, but print
+        # its journal before failing so CI exposes the underlying hook error.
+        if machine.execute("systemctl is-active --quiet home-manager-batman.service")[0] != 0:
+            print(machine.succeed("systemctl status home-manager-batman.service --no-pager || true"))
+            print(machine.succeed("journalctl -b -u home-manager-batman.service --no-pager || true"))
+            print(machine.succeed("journalctl -b -u vm-test-identity.service --no-pager || true"))
+            raise Exception("Home Manager activation failed; see unit journal above")
         machine.wait_for_unit("home-manager-batman.service")
 
         assert machine.succeed("hostname").strip() == "nixos"
