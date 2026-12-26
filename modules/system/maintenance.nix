@@ -51,5 +51,5 @@ in
   nixos.modules.base = gc // optimise // bootEntries;
 
   # The cache host: retention minus the collector — see the header.
-  nixos.configurations.harmonia.module = optimise // bootEntries;
+  nixos.hostModules.harmonia.module = optimise // bootEntries;
 }

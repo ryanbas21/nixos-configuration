@@ -46,7 +46,7 @@ filling disk.
 
 The module assigns twice: `nixos.modules.base` gets the full retention
 set, collector included (the desktop-style hosts eat the shared base).
-`nixos.configurations.harmonia.module` gets only the
+`nixos.hostModules.harmonia` gets only the
 optimise/boot-entry slice — **the cache host runs no `nix.gc`**.
 
 Why the exception: every path in a binary cache is unreachable (that is

@@ -1,12 +1,10 @@
-# Hypnotix IPTV player for batman. Desktop-only (assigned to home.pc,
-# like kodi.nix/obsidian.nix) so it never reaches the standalone
-# home-manager exports. The embedded libmpv renders into an X11 window
+# Hypnotix IPTV player for Linux desktop sessions. The embedded libmpv renders into an X11 window
 # (no Wayland surface), so under Hyprland the app must run via XWayland:
 # the symlinkJoin wrapper forces GDK_BACKEND=x11 and dconf carries the
 # two mpv options the upstream README recommends for the same reason
 # (hypnotix parses "mpv-options" as space-separated key=value pairs).
 {...}: {
-  users.batman.home.pc = {config, pkgs, ...}: let
+  users.batman.home.nixos = {config, pkgs, ...}: let
     hypnotix-x11 = pkgs.symlinkJoin {
       name = "hypnotix-x11";
       paths = [pkgs.hypnotix];
@@ -24,7 +22,7 @@
     };
 
     # The .age file the activation hook below decrypts. The OPTION is
-    # declared in home-manager.nix's sharedModules (home.pc is a
+    # declared in home-manager.nix's sharedModules (home.nixos is a
     # deferredModule, which cannot carry top-level `options`); this
     # file assigns the real value, and the fresh-boot VM tests
     # (modules/vm-tests.nix) override it with throwaway material — the

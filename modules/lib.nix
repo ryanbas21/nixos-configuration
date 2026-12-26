@@ -11,7 +11,7 @@
   # nixpkgs.config.allowUnfreePredicate set by modules/system/base.nix and
   # by the standalone home-manager exports in modules/home.nix. Verified
   # against meta.license at the locked revisions: everything else in the
-  # fleet (ghostty, kodi, psysonic, rigup) is free-licensed. Names are
+  # fleet (ghostty, psysonic, rigup) is free-licensed. Names are
   # per-derivation (lib.getName), so wrapped packages list their
   # unwrapped halves too.
   _module.args.unfreeNames = [

@@ -1,5 +1,5 @@
 # Backups for batman. Ported from ./home.nix (top level).
-# NixOS hosts only: assigned to home.pc, not home.base, so the
+# NixOS hosts only: assigned to home.nixos, not home.base, so the
 # standalone home-manager exports (modules/home.nix) never inherit the
 # backup timers or the NFS-mount-dependent borgmatic config.
 { ... }:
@@ -10,7 +10,7 @@
   # exactly one line. (The automated git-backup timer that also keyed
   # off this path is gone — commits are hand-made now, gated by the
   # pre-commit hook in modules/pre-commit.nix.)
-  users.batman.home.pc = { config, lib, osConfig, ... }:
+  users.batman.home.nixos = { config, lib, osConfig, ... }:
     let
       repoPath = "/etc/nixos";
       # The Synology backup share's automount point (the export itself
@@ -43,42 +43,36 @@
     programs.borgmatic = {
       enable = true;
 
-      backups.nix-home = {
-        location = {
-          sourceDirectories = [
-            "${config.home.homeDirectory}"
-            repoPath
-          ];
+      backups.nix-home.settings = {
+        source_directories = [
+          "${config.home.homeDirectory}"
+          repoPath
+        ];
 
-          repositories = [
-            repository
-          ];
+        repositories = [
+          { path = repository; }
+        ];
 
-          # Rootless dockerd's data root (2026-09-10, framework): its
-          # containerd overlayfs snapshot "work" dirs are deliberately
-          # mode 000 — unreadable even to their owner — so borg's stat
-          # walk dies on them, borg exits 105 ("backup permission
-          # issue"; borgmatic runs borg with modern exit codes, where
-          # that is a hard failure, not the warning it used to be) and
-          # the nightly backup restart-looped on it for days. The tree
-          # is all rebuildable docker state (image layers, buildkit
-          # cache, anonymous volumes — there are no named volumes), so
-          # exclude it whole. borgmatic lowers exclude_patterns into
-          # no-recurse (`!`) fnmatch patterns: borg never descends into
-          # the tree at all — no stat, no EACCES. (The rootless daemon
-          # itself is a hand-run user service, not repo state — see
-          # docs/programs/virtualization.md.)
-          extraConfig = {
-            exclude_patterns = [
-              "${config.home.homeDirectory}/.local/share/docker"
-            ];
-          };
-        };
+        # Rootless dockerd's data root (2026-09-10, framework): its
+        # containerd overlayfs snapshot "work" dirs are deliberately
+        # mode 000 — unreadable even to their owner — so borg's stat
+        # walk dies on them, borg exits 105 ("backup permission
+        # issue"; borgmatic runs borg with modern exit codes, where
+        # that is a hard failure, not the warning it used to be) and
+        # the nightly backup restart-looped on it for days. The tree
+        # is all rebuildable docker state (image layers, buildkit
+        # cache, anonymous volumes — there are no named volumes), so
+        # exclude it whole. borgmatic lowers exclude_patterns into
+        # no-recurse (`!`) fnmatch patterns: borg never descends into
+        # the tree at all — no stat, no EACCES. (The rootless daemon
+        # itself is a hand-run user service, not repo state — see
+        # docs/programs/virtualization.md.)
+        exclude_patterns = [
+          "${config.home.homeDirectory}/.local/share/docker"
+        ];
 
-        retention = {
-          keepDaily = 7;
-          keepWeekly = 4;
-        };
+        keep_daily = 7;
+        keep_weekly = 4;
       };
     };
 

@@ -1,15 +1,13 @@
-# Replicate what nixpkgs.lib.nixosSystem injects for flake-built systems:
-# the pinned system flake registry / NIX_PATH (nixpkgs.flake.source) and the
-# rev-aware system.nixos.version metadata (lib/flake-version-info.nix).
+# Supply the flake source and revision metadata to host-module consumers.
+# nixosSystem provides these for real host outputs; keeping mkDefault
+# definitions here gives direct VM-test imports the same Nix path and
+# version metadata without overriding nixosSystem's own values.
 {
   inputs,
   lib,
   ...
 }: {
   nixos.modules.base = {
-    # mkDefault so any external composition (e.g. a plain nixosSystem call)
-    # can win with its own injected plain-priority definitions instead
-    # of relying on value-equality merging.
     nixpkgs.flake.source = lib.mkDefault inputs.nixpkgs.outPath;
 
     system.nixos = {

@@ -8,16 +8,14 @@ The fleet and how to extend it.
 |---|---|---|---|
 | Desktop (host `nixos`, user batman) | NixOS | `nixosConfigurations.nixos` | `cd /etc/nixos && git pull && sudo nixos-rebuild switch --flake .#nixos` |
 | Framework laptop (host `framework`, user batman) | NixOS | `nixosConfigurations.framework` | `cd /etc/nixos && git pull && sudo nixos-rebuild switch --flake .#framework` |
-| CachyOS laptop (user ryan) | Arch-based Linux | `homeConfigurations.ryan-linux` | `nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-linux` |
-| Intel Mac (user ryan) | macOS + nix | `homeConfigurations.ryan-intel-mac` | `nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-intel-mac` |
+| Apple Silicon Mac (user ryan) | macOS + nix | `homeConfigurations.ryan-apple-silicon-mac` | `nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-apple-silicon-mac` |
 | Harmonia cache server (192.168.1.82) | NixOS, headless | `nixosConfigurations.harmonia` | from the desktop: `sudo nixos-rebuild switch --flake .#harmonia --target-host root@192.168.1.82` |
 
 On the desktop the repo lives at `/etc/nixos` — a symlink to
 `~/programming/nixos`, the actual checkout — so the steady state is
 `git pull` followed by the rebuild command above; the framework
 laptop's `/etc/nixos` **is** the checkout itself (a real directory,
-not a symlink), with the same pull-then-rebuild steady state; the
-CachyOS laptop and Mac need nothing but nix installed. That checkout
+not a symlink), with the same pull-then-rebuild steady state; the Mac needs nothing but nix installed. That checkout
 path is bound once, as `repoPath`, in `modules/batman/backup.nix`
 (it feeds borgmatic's source list), so moving a checkout means
 changing that binding.
@@ -41,8 +39,8 @@ restored first) is covered in [bootstrap.md](bootstrap.md).
 ## Adding a NixOS host
 
 1. Create `modules/computers/<name>.nix` assigning
-   `nixos.configurations.<name>.module`: `system.stateVersion`,
-   `nixpkgs.hostPlatform`, the machine's `networking.hostName` and any
+   `nixos.hostModules.<name>.module`: `system.stateVersion`, the machine's
+   `networking.hostName` and any
    NFS mounts it needs (with `boot.supportedFilesystems = [ "nfs" ]` —
    host-specific data lives here, not in the shared base), and
    `imports = [ ./<name>/_hardware.nix config.nixos.modules.base config.users.<user>.nixos.base ]`.
@@ -55,7 +53,7 @@ restored first) is covered in [bootstrap.md](bootstrap.md).
    `modules/computers/<name>/_disko.nix` layout plus a
    `diskoConfigurations.<name>` entry (`modules/disko.nix`).
 3. Commit, then `sudo nixos-rebuild switch --flake .#<name>`.
-   `nixosConfigurations.<name>` and a flake check appear automatically.
+   `nixosConfigurations.<name>` and its build check appear automatically.
 
 A desktop-style host is the common case, but not the only shape: a
 headless box can skip `nixos.modules.base` and the user slot entirely
@@ -64,23 +62,12 @@ and carry a minimal base inline — the harmonia host
 
 ## Adding a standalone machine (any non-NixOS box)
 
-Add an entry to `home.configurations` in `modules/home.nix` (username,
-system, homeDirectory) and commit. The Mac entry assumes username `ryan`;
-if the account is named differently, change `username` in that entry.
+Add a `flake.homeConfigurations.<name>` entry in `modules/home.nix` using
+`inputs.home-manager.lib.homeManagerConfiguration`, with the machine's
+`pkgs` and Home Manager modules. Keep the standalone imports independent of
+NixOS-only modules and `osConfig`.
 
-Notes on the existing entries:
-
-- `ryan-linux` builds against the root `nixpkgs` input (unstable).
-- `ryan-intel-mac` builds against `nixpkgs-intel-mac`
-  (`nixpkgs-26.05-darwin`), the last branch that ships `x86_64-darwin`,
-  and carries two workarounds for that older set: a `problems.handlers`
-  warn (fzf 0.72 vs fishPlugins.fzf-fish meta) and
-  `programs.fzf.enableNushellIntegration = false` (home-manager master's
-  fzf 0.73 floor). See the comments in `modules/home.nix`.
-- The Mac self-manages 1Password: the app + `op` are installed on macOS
-  itself, outside this repo. That's why `1password-cli` in
-  `batman/packages.nix` is Linux-only — nothing on the Mac needs it
-  from the profile, so this is intentional, not a regression.
+The Apple Silicon Mac uses the root `nixpkgs` input and the shared base plus Darwin tier.
 
 ## Hardware
 
@@ -117,7 +104,7 @@ changed:
 | CPU/motherboard (same arch) | harvest fresh kernel facts into `_hardware.nix` (`kvm-amd` vs `kvm-intel`, microcode, initrd modules); the box still boots on the generic modules, so rebuild in place |
 | Disk swapped/replaced | the ISO flow — `_disko.nix` is size-agnostic (fixed ESP + 100% rest), a bigger/new disk needs no layout edit; then borg restores the data. (Or clone the disk — the partlabels ride along.) On the framework, a disko wipe re-formats LUKS and loses the TPM enrollment — re-run the enrollment runbook in `_disko.nix`'s header after restore |
 | Second disk added | a `fileSystems` entry in `_hardware.nix` — do NOT add data disks to the disko layout unless `-m destroy` should wipe them too |
-| Whole platform change (e.g. ARM) | also `nixpkgs.hostPlatform`, plus the `system` pins in `modules/nixos.nix` (per-host `args`) and `outputs.nix` (`systems`) |
+| Whole platform change (e.g. ARM) | also change the `system` in `modules/nixos.nix` and the `systems` list in `outputs.nix` |
 
 Gotcha: on the live desktop `/etc/nixos` is the repo checkout, so a
 bare `nixos-generate-config` would drop generated files into the

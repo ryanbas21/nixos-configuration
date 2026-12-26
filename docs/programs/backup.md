@@ -2,8 +2,8 @@
 
 [← program notes](index.md) · modules: `batman/backup.nix`
 
-NixOS hosts only: assigned to `home.pc`, not `home.base`, so the
-standalone home-manager exports (CachyOS laptop, Mac) never inherit the
+NixOS hosts only: assigned to `home.nixos`, not `home.base`, so the
+standalone Apple Silicon Mac export never inherits the
 backup timer or the NFS-mount-dependent borgmatic config. Two halves:
 data (borgmatic) and config (git itself — the repo is its own backup,
 pushed by hand; the desktop's checkout also rides along in borg's
@@ -175,7 +175,7 @@ day slips.
 ## Operational notes
 
 - The timer exists on every NixOS host (desktop + framework). The
-  CachyOS laptop and Mac keep their config in this repo by definition —
+  The Mac keeps its config in this repo by definition —
   there is nothing to back up locally.
 - `repoPath` is bound once at the top of `backup.nix` — moving the
   checkout means changing that one line.

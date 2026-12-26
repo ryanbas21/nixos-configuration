@@ -1,6 +1,4 @@
 # Day/night screen color temperature via KWin's built-in Night Light.
-# home.pc (not home.base): GUI/Wayland-only, must stay off the standalone
-# Mac export.
 #
 # This module's previous incarnation was gammastep, but gammastep cannot
 # drive Plasma Wayland: KWin implements neither wlr-gamma-control (the
@@ -36,7 +34,7 @@
 { ... }:
 
 {
-  users.batman.home.pc = { config, lib, pkgs, ... }:
+  users.batman.home.nixos = { config, lib, pkgs, ... }:
     let
       # The values the gammastep config carried.
       latitude = "39.7392";

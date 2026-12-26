@@ -24,7 +24,7 @@
 
 {
   # Desktop: own the credentials, provision CLI + CI from them.
-  users.batman.home.pc = { config, pkgs, ... }: {
+  users.batman.home.nixos = { config, pkgs, ... }: {
     # No age.secrets registrations here: nothing reads these at runtime
     # post-login — both consumers are activation-time, and activation
     # cannot depend on the agenix runtime dir (agenix.service is a user
@@ -32,7 +32,7 @@
     # store copies are decrypted inline with rage + id_borg below.
 
     # The .age files the activation hook decrypts. The OPTIONS are
-    # declared in home-manager.nix's sharedModules (home.pc is a
+    # declared in home-manager.nix's sharedModules (home.nixos is a
     # deferredModule, which cannot carry top-level `options`); this
     # file assigns the real values, and the fresh-boot VM tests
     # (modules/vm-tests.nix) override them with throwaway material —
@@ -73,11 +73,8 @@
   # export substitutes from the cache. Single-user nix on macOS reads
   # the user config directly, so this is the whole story there.
   #
-  # The CachyOS laptop is the one machine this cannot reach: its nix
-  # daemon is root-owned and only /etc/nix/nix.conf counts — that entry
-  # stays manual (the exact lines live in README, Hardware & deployment).
-  users.batman.home.base = { lib, pkgs, ... }: {
-    xdg.configFile."nix/nix.conf" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  users.batman.home.darwin = { ... }: {
+    xdg.configFile."nix/nix.conf" = {
       text = ''
         substituters = ${cachixCache.url} https://cache.nixos.org
         trusted-public-keys = ${cachixCache.publicKey} cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=

@@ -1,34 +1,7 @@
 ---
-# CI: evaluate the whole flake and build both standalone homes.
+# CI: evaluate the flake and test NixOS hosts. Native macOS validation is manual.
 #
-# flake-check evaluates every output the flake exports — the NixOS host
-# against its tracked hardware file, both standalone homeConfigurations,
-# and the rest — without building anything (~1 min). It catches the common
-# failure mode (module/option breakage after a `nix flake update`) fast.
-#
-# build-homes goes one step further: it builds the exact activationPackage
-# each non-NixOS machine pulls — ryan-linux on an x86_64-linux runner,
-# ryan-intel-mac on GitHub's Intel macOS runners (the last x86_64 images
-# Actions offers) — catching build failures that evaluation cannot see.
-# build-hosts goes one step further still: it builds the REAL toplevel
-# of every NixOS host (nixos, framework, harmonia) and pushes the
-# built paths to nix-configs. The VM-test closures prove the hosts
-# boot but are not these closures — VM guest hardware, throwaway key
-# material, and test-friendly overrides all move store paths — so
-# without build-hosts a local `nixos-rebuild switch`, a `--target-host`
-# deploy, or a fresh-metal install still built its own delta. With it
-# they substitute end-to-end. The cost is bounded: nearly every path
-# substitutes from nix-configs (earlier runs) or cache.nixos.org, and
-# the remainder — the real initrd, the committed .age secret paths,
-# the toplevel composition itself — is minutes, not hours. Matrix
-# jobs do not share stores, so on a large nixpkgs bump build-hosts
-# and test-hosts may build the same new delta in parallel; that is
-# the accepted price of substitution on every push. test-harmonia
-# goes further:
-# it BOOTS the real harmonia module as a UEFI QEMU guest and proves
-# the cache serves signed narinfos (modules/computers/harmonia/
-# vm-test.nix) — the resurrection guarantee, on every push.
-#
+# flake-check evaluates every output without building anything.
 # test-hosts does the same for the two desktop-style hosts (nixos,
 # framework): boots each REAL host module as a UEFI QEMU guest
 # (modules/vm-tests.nix) and asserts a fresh boot reaches the state a
@@ -42,6 +15,10 @@
 # an eval check cannot see surfaces on every push, not on bare metal.
 # Whatever the job builds lands in nix-configs, so bare-metal installs
 # substitute instead of compiling.
+#
+# test-desktops boots the two desktop hosts through SDDM into a real Plasma
+# Wayland user session (modules/plasma-tests.nix), separate from the boot-only
+# test-hosts check above.
 #
 # test-disko executes every host's _disko.nix FOR REAL in VMs
 # (modules/disko-tests.nix, built on disko's own makeDiskoTest
@@ -59,7 +36,7 @@
 # (harmonia) — which itself runs no garbage collector (any collect
 # would sweep the unreachable cache; modules/system/maintenance.nix).
 #
-# The build job's substituters are the repo's set (modules/system/base.nix)
+# The Linux build jobs' substituters are the repo's set (modules/system/base.nix)
 # minus the LAN harmonia server, which GitHub runners cannot reach;
 # cache.numtide.com likely carries the llm-agents tools built against
 # their own nixpkgs pin, psysonic.cachix.org the psysonic tool.
@@ -71,6 +48,9 @@
 # skipped while either secret is absent, so the workflow is green both
 # before and without the cache.
 name: CI
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [main]
@@ -148,73 +128,6 @@ jobs:
               ] ++ builtins.filter (x: x != null) (builtins.attrValues rig.docAttrs)'
       - name: Evaluate all flake outputs
         run: nix flake check --no-build
-  build-homes:
-    strategy:
-      # A darwin failure should not cancel the linux build (or vice versa).
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            home: ryan-linux
-          - os: macos-26-intel
-            home: ryan-intel-mac
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
-
-      # The ryan-linux closure (nvf, ghostty, discord, obsidian, ...) plus
-      # toolchains can outgrow the ~14GB free on stock ubuntu runners.
-      - name: Free disk space
-        if: runner.os == 'Linux'
-        run: |
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
-          df -h /
-      - name: Install Nix
-        uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
-        with:
-          # Same pin as flake-check (see comment there): evaluator parity
-          # with the desktop and freedom from 2.35's eval-context change.
-          install_url: https://releases.nixos.org/nix/nix-2.34.8/install
-          extra_nix_config: |
-            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-            substituters = https://nix-configs.cachix.org https://cache.nixos.org https://cache.numtide.com https://psysonic.cachix.org
-            trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA=
-      - name: Configure cachix
-        # Skipped until both cachix secrets exist (auth token + the
-        # self-owned signing key), so CI was green before the cache
-        # existed. The secrets context is not allowed in `if:`
-        # expressions — the check is routed through env, which is
-        # allowed. Fork PRs never see secrets and skip the step. Intel macOS also skips this optional cache setup because the action's default Cachix installer resolves unstable nixpkgs, which no longer supports x86_64-darwin.
-        env:
-          have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
-        if: runner.os == 'Linux' && env.have_cachix_keys == 'true'
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
-        with:
-          name: nix-configs
-          # Self-signing mode: the keypair is ours, not cachix's — the
-          # secret half lives in CACHIX_SIGNING_KEY, the public half is
-          # registered at cachix and in modules/system/base.nix.
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
-          # useDaemon: false — the daemon's post-build-hook push path
-          # does not inherit the signing key; uploads go unsigned and
-          # every batch 400s server-side while the step still reports
-          # success. The post-step push applies the key correctly.
-          #
-          # CACHIX_SIGNING_KEY holds the BARE secret — exactly as
-          # `cachix generate-keypair` stores it in cachix.dhall, with NO
-          # `name:` prefix. A prefixed value fails server-side signature
-          # verification on every pushed path (verified twice, the
-          # painful way). Do not "fix" it back to name:secret format.
-          #
-          # installCommand is left at the action default on purpose:
-          # `nix profile install nixpkgs#cachix` evaluates unstable
-          # nixpkgs, which throws "dropped support for x86_64-darwin"
-          # on the Intel macOS runner.
-          useDaemon: false
-      - name: Build the ${{ matrix.home }} activation package
-        run: nix build .#homeConfigurations.${{ matrix.home }}.activationPackage
   build-hosts:
     # The REAL toplevel of every NixOS host, built and pushed to
     # nix-configs. The VM tests (test-hosts / test-harmonia) prove the
@@ -275,7 +188,26 @@ jobs:
           signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
           useDaemon: false
       - name: Build the ${{ matrix.host }} system closure
-        run: nix build --no-link .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
+        run: |
+          nix build -o new \
+            .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
+
+      - name: Build the base branch closure
+        if: github.event_name == 'pull_request'
+        run: |
+          nix build -o old \
+            "github:${{ github.repository }}/${{ github.event.pull_request.base.sha }}#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel"
+
+      - name: Compare closures
+        if: github.event_name == 'pull_request'
+        run: |
+          diff="$(nix store diff-closures ./old ./new)"
+          {
+            echo "### Closure diff: ${{ matrix.host }}"
+            echo '```'
+            echo "${diff:-No package version or notable size changes}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
   test-harmonia:
     # Boots the REAL harmonia host module as a UEFI QEMU guest and
     # verifies the cache serves signed narinfos
@@ -352,6 +284,42 @@ jobs:
           useDaemon: false
       - name: Boot the ${{ matrix.host }} VM and assert the fresh-boot state
         run: nix build -L .#checks.x86_64-linux."${{ matrix.host }}:vm-test"
+  test-desktops:
+    # Separate end-to-end SDDM/Wayland login tests for Plasma and Hyprland.
+    # This uses software rendering in QEMU and leaves the macOS runner alone.
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [nixos, framework]
+        session: [plasma, hyprland]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Install Nix
+        uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
+        with:
+          install_url: https://releases.nixos.org/nix/nix-2.34.8/install
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+            substituters = https://nix-configs.cachix.org https://cache.nixos.org https://cache.numtide.com https://psysonic.cachix.org https://vicinae.cachix.org
+            trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA= vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=
+      - name: Configure cachix
+        env:
+          have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
+        if: env.have_cachix_keys == 'true'
+        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
+        with:
+          name: nix-configs
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
+          useDaemon: false
+      - name: Boot the ${{ matrix.host }} ${{ matrix.session }} session
+        run: nix build -L .#checks.x86_64-linux."desktop-session:${{ matrix.host }}:${{ matrix.session }}"
   test-disko:
     # Executes each host's _disko.nix for real in a VM (three matrix
     # entries; modules/disko-tests.nix wraps disko's own makeDiskoTest

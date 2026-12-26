@@ -7,7 +7,7 @@ namespaces every feature file assigns to, and a complete file tour.
 
 ## The big picture
 
-Two repos, four machines:
+Two repos, four machine profiles:
 
 - **github:ryanbas21/dotfiles** — remaining GNU Stow configs and personal Pi
   agent skills consumed through Riglets; Neovim configuration is now owned
@@ -24,8 +24,7 @@ github:ryanbas21/nixos-configuration   (this repo; all four machines)
         v
 github:ryanbas21/riglets + github:ryanbas21/dotfiles
         ├── nixos desktop: system config + batman's home-manager
-        ├── ryan-linux:     standalone home-manager for the CachyOS laptop
-        ├── ryan-intel-mac: standalone home-manager for the Intel Mac
+        ├── ryan-apple-silicon-mac: standalone home-manager for Apple Silicon
         └── harmonia:       NixOS cache server (192.168.1.82), headless
 ```
 
@@ -34,10 +33,9 @@ The model in three sentences: NixOS machines are hosts under
 (`_hardware.nix`; the underscore keeps import-tree away so the host file
 imports it manually). Non-NixOS machines consume the standalone
 `homeConfigurations` built by `modules/home.nix` — no hardware anything,
-user-space only. Both kinds eat the same feature files through
-`users.<name>.home.*`, so fish and packages stay identical across the
-fleet (modulo the Linux-only bits: nvf, ghostty, sshfs, messaging, and the
-desktop's backup timers).
+user-space only. Both kinds share the base user environment; the Mac adds Darwin-specific
+features, while NixOS hosts add Linux desktop applications and NixOS-only
+integrations.
 
 ## Three terms, one sentence each
 
@@ -68,21 +66,21 @@ Read the repo in this order:
 
    | Namespace | Holds | Files |
    |---|---|---|
-   | `nixos.configurations.<name>` | per-host data, one submodule per host | `computers/<name>.nix` |
+   | `nixos.hostModules.<name>.module` | per-host NixOS module | `computers/<name>.nix` |
    | `nixos.modules.base` | the shared system-level module, merged into every host that imports it (the two desktop-style hosts; harmonia runs its own minimal base) | `system/*.nix` |
    | `homeManager.modules.base` | the shared home-manager module | `home-manager.nix` |
-   | `home.configurations.<name>` | per-machine data for the standalone home-manager exports | `home.nix` |
    | `users.<name>.nixos.base` | the NixOS-side module for a user | `users.nix` (slots), `batman/*.nix` |
-   | `users.<name>.home.base` | the home-manager-side module for a user, all machines | `batman/*.nix` |
-   | `users.<name>.home.pc` | home.base plus desktop-only extras (backups); NixOS hosts only | `batman/*.nix` |
+   | `users.<name>.home.base` | shared user environment | `batman/*.nix` |
+   | `users.<name>.home.darwin` | macOS-specific user features | `batman/*.nix` |
+   | `users.<name>.home.nixos` | shared base plus Linux desktop and NixOS-only integrations | `users.nix`, `batman/*.nix` |
 
    A directory is a tier: `system/` holds system-tier features, `batman/`
    user-tier features, `computers/` hosts. The top level holds only
    machinery, wiring, and checks — the files that make the tiers exist,
    not the features that fill them.
 
-1. `modules/nixos.nix` is machinery: each `nixos.configurations.<name>`
-   wraps nixpkgs' `eval-config.nix` and exports, per host:
+1. `modules/nixos.nix` passes each `nixos.hostModules.<name>.module` module to
+   `nixpkgs.lib.nixosSystem` (`x86_64-linux`) and exports, per host:
 
    - `flake.nixosConfigurations.<name>` — the full evaluation result;
    - `flake.checks."x86_64-linux"."configurations:nixos:<name>"` — the host
@@ -91,26 +89,24 @@ Read the repo in this order:
 1. `modules/users.nix` wires a user together: the static part of
    `users.batman.nixos.base` declares the batman account (normal user,
    `wheel` + `networkmanager`) and sets
-   `home-manager.users.batman = users.batman.home.pc`, so everything the
-   batman feature files assign to `users.batman.home.base` (plus the
-   desktop-only `home.pc` extras) lands inside home-manager.
+   `home-manager.users.batman = users.batman.home.nixos`, which composes
+   the shared base with Linux desktop applications and NixOS-only integrations
+   for both NixOS hosts.
 
 1. `modules/home-manager.nix` adds home-manager's NixOS module to
    `nixos.modules.base` (with `useGlobalPkgs` and `useUserPackages`) and sets
    `sharedModules` to `homeManager.modules.base` plus a small module syncing
    `home.stateVersion` from `osConfig.system.stateVersion`.
 
-1. `modules/home.nix` is the standalone counterpart: each
-   `home.configurations.<name>` wraps home-manager's
-   `homeManagerConfiguration` over `homeManager.modules.base` +
-   `users.batman.home.base` (never `home.pc`, and never the osConfig
-   stateVersion sync — `osConfig` is null standalone) and exports
-   `flake.homeConfigurations.<name>`. The Intel Mac entry builds against
-   the `nixpkgs-intel-mac` input because unstable dropped `x86_64-darwin`.
+1. `modules/home.nix` defines the standalone Apple Silicon Mac output
+   directly as `flake.homeConfigurations.ryan-apple-silicon-mac`, using
+   `homeManagerConfiguration` over `homeManager.modules.base`,
+   `users.batman.home.base` and `users.batman.home.darwin` (never
+   `home.nixos`, and never the osConfig stateVersion sync — `osConfig` is
+   null standalone).
 
 1. `modules/computers/nixos.nix` is the host itself, as data:
-   `system.stateVersion = "26.05"`, plain
-   `nixpkgs.hostPlatform = "x86_64-linux"`, the hostname, the NFS
+   `system.stateVersion = "26.05"`, the hostname, the NFS
    automounts (media, notes, nix-backups) with
    `boot.supportedFilesystems = [ "nfs" ]`, and
    `imports = [ ./nixos/_hardware.nix config.nixos.modules.base config.users.batman.nixos.base ]`.
@@ -152,8 +148,7 @@ Read the repo in this order:
 - **`unfreeNames`** — the single allowlist behind every
   `allowUnfreePredicate` in the repo (`modules/system/base.nix` and the
   standalone exports in `modules/home.nix`). Verified against `meta.license`
-  at the locked revisions: everything else in the fleet (ghostty, kodi,
-  psysonic, rigup) is free-licensed. Names are per-derivation
+  at the locked revisions: everything else in the fleet (ghostty, psysonic, rigup) is free-licensed. Names are per-derivation
   (`lib.getName`), so wrapped packages list their unwrapped halves too.
 - **`cachixCache`** — the single source of the personal binary cache's URL
   and public key; see [nix caches](programs/nix-caches.md).
@@ -162,8 +157,7 @@ Read the repo in this order:
 
 | Input | Provides |
 |---|---|
-| `nixpkgs` | `github:NixOS/nixpkgs/nixos-unstable`; the package set for the system, the desktop's home, and `ryan-linux` |
-| `nixpkgs-intel-mac` | `github:NixOS/nixpkgs/nixpkgs-26.05-darwin`; feeds only the `ryan-intel-mac` export, since unstable dropped `x86_64-darwin` |
+| `nixpkgs` | `github:NixOS/nixpkgs/nixos-unstable`; the package set for NixOS and the Apple Silicon Mac |
 | `agenix` | secrets: the home-manager module + `agenix` CLI; follows `nixpkgs` |
 | `home-manager` | user environments; follows `nixpkgs` |
 | `disko` | declarative partitioning, consumed by the disko CLI via `flake.diskoConfigurations`; follows `nixpkgs` |
@@ -189,9 +183,8 @@ Read the repo in this order:
 ├── .github/workflows/ci.yml     CI: eval check + home/host builds + VM boot tests
 ├── modules/
 │   ├── lib.nix                  mkModuleOption helper; unfree allowlist; cachixCache
-│   ├── eval-modules.nix         generic "wrap any eval-config" machinery
-│   ├── nixos.nix                host option tree; nixosConfigurations / checks exports
-│   ├── home.nix                 standalone home option tree; homeConfigurations exports
+│   ├── nixos.nix                nixosSystem host outputs and build checks
+│   ├── home.nix                 direct standalone Apple Silicon Home Manager output
 │   ├── home-manager.nix         homeManager.modules.base; wires HM into NixOS
 │   ├── users.nix                users.<name>.* slots; declares batman
 │   ├── disko.nix                flake.diskoConfigurations — disk layouts
@@ -206,7 +199,7 @@ Read the repo in this order:
 │   │                            nixos.modules.base, the shared layer the
 │   │                            desktop-style hosts import (harmonia does not)
 │   │   ├── base.nix             host-agnostic system base (ex-configuration.nix)
-│   │   ├── flake-source.nix     nixpkgs.flake.source + version metadata
+│   │   ├── flake-source.nix     flake metadata for direct VM-test host imports
 │   │   ├── time.nix             ntpd-rs time sync (timeZone static in base.nix)
 │   │   ├── dns.nix              systemd-resolved: pihole first, then mullvad/
 │   │   │                        quad9/cloudflare; opportunistic DoT
@@ -257,22 +250,23 @@ Read the repo in this order:
 │       ├── fzf.nix              fzf with fd as the file finder
 │       ├── git.nix              git identity, signing, aliases
 │       ├── gh_cli.nix           gh CLI over ssh protocol
-│       ├── ghostty.nix          ghostty terminal (Catppuccin Frappe)
+│       ├── ghostty.nix          Ghostty terminal (Catppuccin Frappe; Linux + macOS)
 │       ├── ssh.nix              ssh client config; dedicated GitHub push key
 │       ├── agenix.nix           user-level secrets + GPG auto-import
 │       ├── agents.nix           pi + llm-agents tools, model router
-│       ├── nvf.nix              NVF wiring; Linux-only
+│       ├── nvf.nix              shared NVF wiring for Linux and macOS
 │       ├── packages.nix         home.packages (messaging, 1Password CLI, build tools)
-│       ├── backup.nix           borgmatic to the NAS (home.pc; desktop)
+│       ├── backup.nix           borgmatic to the NAS (home.nixos)
 │       ├── cachix.nix           nix-configs cache: agenix creds + CI secret
 │       │                        sync + Mac's declarative nix.conf
-│       ├── obsidian.nix         obsidian vault (home.pc; desktop)
-│       ├── kodi.nix             kodi media center + IPTV PVR (home.pc; desktop)
-│       ├── hypnotix.nix         IPTV player, XWayland-forced (home.pc; desktop)
-│       ├── screen-capture.nix   kooha screen recorder (home.pc; desktop)
-│       ├── hyprland.nix        Hyprland session stack (home.pc; desktop)
+│       ├── obsidian.nix         Obsidian notes (home.base)
+│       ├── hypnotix.nix         IPTV player, XWayland-forced (home.nixos)
+│       ├── iptvnator.nix        IPTV player (home.nixos)
+│       ├── stremio.nix          Stremio client (home.nixos)
+│       ├── screen-capture.nix   kooha screen recorder (home.nixos)
+│       ├── hyprland.nix        Hyprland session stack (home.nixos)
 │       ├── time-of-day-gamma.nix KWin Night Light, fixed Denver coordinates
-│       │                        (home.pc; desktop)
+│       │                        (home.nixos)
 │       ├── vicinae.nix          vicinae launcher (HM module + NixOS setcap)
 │       └── _nvf/
 │           └── default.nix      nvf settings module (manual import)
@@ -286,16 +280,9 @@ Read the repo in this order:
 
 Notes on the machinery files that are not self-explanatory:
 
-- `modules/eval-modules.nix`: a reusable option set (`fn`, `module`, `args`,
-  `configuration`) that calls any eval-config-style function with the
-  accumulated module; `modules/nixos.nix` instantiates it with
-  `import "${inputs.nixpkgs}/nixos/lib/eval-config.nix"` and
-  `modules/home.nix` with `homeManagerConfiguration`.
-- `modules/system/flake-source.nix`: restores what
-  `nixpkgs.lib.nixosSystem` injects but plain eval-config loses:
-  `nixpkgs.flake.source = mkDefault inputs.nixpkgs.outPath` (keeps
-  `<nixpkgs>`/registry resolution working — the fish abbreviation
-  `ns = "nix shell nixpkgs#"` depends on it) plus revision-aware
-  `system.nixos` version metadata.
+- `modules/nixos.nix` is intentionally small: it passes host modules to
+  `nixpkgs.lib.nixosSystem`. `system/flake-source.nix` repeats its flake
+  metadata at `mkDefault` priority so VM tests that import host modules
+  directly retain the same `<nixpkgs>` and version metadata.
 
 Per-feature notes live in [docs/programs/](programs/index.md).

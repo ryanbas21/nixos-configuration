@@ -5,8 +5,7 @@
 ## Fish
 
 The interactive shell everywhere (also `users.defaultUserShell` on the
-NixOS side). `fish.nix` assigns to `home.base`, so the desktop, laptop,
-and Mac all get the identical shell bundle:
+NixOS side). `fish.nix` assigns to `home.base`, so the NixOS hosts and the Mac get the same shell bundle:
 
 - **Plugins:** fzf-fish, autopair, sponge, done, colored-man-pages.
 - **Abbreviations:** `gco` = `git checkout`; `ns` = `nix shell nixpkgs#`
@@ -22,7 +21,7 @@ and Mac all get the identical shell bundle:
     `test -r`** so standalone machines (which carry no secrets) don't
     error on every shell.
 - **fd is a hard dependency:** the fzf-fish plugin requires `fd` at
-    runtime, so `fish.nix` installs it itself to stay self-contained.
+  runtime, so `fish.nix` installs it itself to stay self-contained.
 
 **fzf-git.sh** (junegunn) keybindings (`Ctrl-G` prefixes) are closed over
 from the `fzf-git-sh` flake input and dropped into
@@ -34,18 +33,13 @@ raw scripts.
 The repo's operations surface — every workflow is a Justfile recipe
 (`just check`, `just rebuild`, `just usbguard-add`, …); docs/operations.md
 is the ritual behind them. Installed for batman on every host, so the
-Mac and CachyOS can at least run the eval-only recipes against the
-same flake.
+Mac can run the eval-only recipes against the same flake.
 
 ## fzf
 
 `fzf.nix` sets the default/file-widget command to
 `fd --type f --strip-cwd-prefix --hidden --follow --exclude .git` —
-hidden files included, `.git` excluded. One global workaround lives in
-`modules/home.nix` (not here): `enableNushellIntegration = false`, forced
-because the Intel Mac's nixpkgs-26.05-darwin ships fzf 0.72, one minor
-below home-manager's 0.73 floor for the (default-on, unused-here)
-nushell integration.
+hidden files included, `.git` excluded. There is no platform-specific fzf workaround in the remaining Apple Silicon profile.
 
 ## The rest of the shell UX
 
@@ -59,37 +53,12 @@ nushell integration.
 
 ## Package inventory (`batman/packages.nix`)
 
-Assigned to `home.base`, in two chunks: one everywhere-block plus a
-single consolidated Linux-only block (one
-`mkIf pkgs.stdenv.hostPlatform.isLinux`, per the gating convention
-below):
+Assigned to `home.base` for portable tools and `home.nixos` for Linux applications and the NixOS-only Cachix CLI:
 
-- **Everywhere:** `fd`, `bat`, `xclip`, `cachix`, `ripgrep`.
-- **Linux-only, with reasons:**
-  - `agenix` CLI — built by the agenix flake input following unstable
-    nixpkgs; unstable 26.11 dropped `x86_64-darwin`. Secrets are edited
-    on the desktop, which also holds the agenix identity.
-  - `ghostty`, `sshfs` — no `x86_64-darwin` package in nixpkgs.
-  - `psysonic`, `rigup` — the former publishes no darwin packages; the
-    latter's darwin output fails against unstable.
-  - `lm_sensors`, `btop` — hardware monitoring.
-  - `signal-desktop`, `discord` — messaging; `discord` is on the
-    `unfreeNames` allowlist in `modules/lib.nix` (the Mac keeps no
-    messaging apps from this repo). `kate` was dropped from the fleet
-    entirely — the desktop no longer installs a GUI editor from here.
-  - `1password-cli` — on the `unfreeNames` allowlist; on NixOS the
-    setgid `op` wrapper from `modules/system/onepassword.nix` shadows any
-    profile copy (`/run/wrappers/bin` precedes profiles in PATH), so
-    this entry serves the standalone Linux laptop. The 1Password GUI
-    itself is system-level, NixOS-only, and the Mac installs 1Password
-    natively outside this repo ([machines](../machines.md)).
-  - `gnumake`, `gcc`, `git` — build tools and git (the Mac relies on
-    Xcode Command Line Tools for these).
-- **From flake inputs:** `psysonic`, `rigup` (own nixpkgs pins).
-
-The gating convention used here (and in nvf/vicinae/ghostty/agents):
-check `pkgs.stdenv.hostPlatform` *inside* the home-manager module, never
-in the `imports` list.
+- **Shared:** `fd`, `bat`, `bind`, `ripgrep`, `tree`, `just`, `git`.
+- **Linux / NixOS:** `cachix`, `xclip`, `agenix`, `psysonic`, `rigup`, `tor-browser`, `lm_sensors`, `btop`, `signal-desktop`, `telegram-desktop`, `discord`, `1password-cli`, `gnumake`, `gcc`, `sshfs`.
+- `ghostty` is installed by `programs.ghostty`, using `ghostty-bin` on macOS.
+- `discord`, `obsidian`, and `stremio-linux-shell` are on the `unfreeNames` allowlist in `modules/lib.nix`.
 
 Where GUI apps live: ghostty's theme config is
 [desktop apps](desktop-apps.md); the AI tooling (`pi`, `bun`, ...) is

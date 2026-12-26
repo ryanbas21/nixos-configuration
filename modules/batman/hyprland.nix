@@ -1,9 +1,4 @@
-# Hyprland for batman, living next to Plasma as an SDDM session choice
-# (enabled system-side in modules/system/base.nix).
-#
-# home.pc (not home.base): a Wayland compositor config is desktop-only
-# and would drag the whole hyprland package into the standalone
-# home-manager exports otherwise (same reasoning as screen-capture.nix).
+# Hyprland session configuration alongside Plasma.
 #
 # Design notes, because this file makes two deliberate blends:
 #
@@ -42,7 +37,7 @@
 { inputs, ... }:
 
 {
-  users.batman.home.pc = { config, lib, pkgs, ... }:
+  users.batman.home.nixos = { config, lib, pkgs, ... }:
     let
       # Everforest (medium, dark) palette, single source for the hypr
       # conf, hyprlock, waybar and wofi styling below. Values are the
@@ -346,6 +341,15 @@
           # hyprlang field/value pairs.
           layer_rule = [
             { name = "no-anim-selection"; match.namespace = "^selection$"; no_anim = true; }
+          ];
+
+          # Three-finger horizontal swipe switches workspaces.
+          gesture = [
+            {
+              fingers = 3;
+              direction = "horizontal";
+              action = "workspace";
+            }
           ];
 
           # --- keybinds: the xmonad translation (see module header) ---
@@ -762,7 +766,7 @@
           battery = {
             # No `bat` device pinned — waybar auto-detects via upower/sysfs,
             # so this stays silent on batman-the-desktop and shows on the
-            # AMD laptop (same home.pc config, different hardware).
+            # AMD laptop (same home.nixos config, different hardware).
             states = {
               warning = 30;
               critical = 15;

@@ -1,6 +1,6 @@
 # Desktop apps
 
-[← program notes](index.md) · modules: `system/base.nix` (the desktop stack), `batman/{ghostty,obsidian,kodi,screen-capture,time-of-day-gamma}.nix`
+[← program notes](index.md) · modules: `system/base.nix` (the desktop stack), `batman/{ghostty,obsidian,screen-capture,time-of-day-gamma}.nix`
 
 ## The system desktop stack (`system/base.nix`)
 
@@ -25,14 +25,12 @@ Host-agnostic, every NixOS host gets it:
 
 ### ghostty (`batman/ghostty.nix`)
 
-Terminal, home.base but `mkIf isLinux` (no x86_64-darwin package).
-Theme Catppuccin Frappe, font-size 12. Also installed as a package (see
-[shell & CLI](shell-and-cli.md)).
+Terminal, shared through `home.base`. Home Manager uses `pkgs.ghostty` on Linux and `pkgs.ghostty-bin` on macOS. Theme Catppuccin Frappe, font-size 12; `programs.ghostty` installs the package.
 
 ### Night Light (`batman/time-of-day-gamma.nix`)
 
 Day/night screen temperature via **KWin's built-in Night Light**,
-desktop-only (`home.pc`): GUI/Wayland-only. A previous incarnation ran
+Linux desktop tier (`home.nixos`): GUI/Wayland-only. A previous incarnation ran
 gammastep, which cannot drive Plasma Wayland at all — KWin implements
 neither wlr-gamma-control nor a usable randr gamma path over XWayland
 ("SetCrtcGamma returned error 148"), so the indicator crash-looped
@@ -54,16 +52,9 @@ session](hyprland.md), gammastep runs instead (Hyprland implements
 wlr-gamma-control, so the original tool works there) with the same
 coordinates and temperatures, started per-session via exec-once.
 
-### kodi (`batman/kodi.nix`)
-
-Media center, desktop-only (`home.pc`) — kodiPackages are Linux-only and
-the IPTV PVR setup belongs to the living-room box. Built with exactly
-one addon: `pvr-iptvsimple`. Kodi's own settings/library are machine
-state (data, not config).
-
 ### hypnotix (`batman/hypnotix.nix`)
 
-IPTV player, desktop-only (`home.pc`) like kodi. The embedded mpv
+IPTV player, in the shared Linux desktop tier (`home.nixos`). The embedded mpv
 renders into an X11 window (no Wayland surface), so under Hyprland it
 runs via XWayland: the module's symlinkJoin wrapper forces
 `GDK_BACKEND=x11`, and the declared dconf key
@@ -75,16 +66,14 @@ mpv-options write fails at activation time.
 
 ### obsidian (`batman/obsidian.nix`)
 
-Notes, desktop-only (`home.pc`) because the vault lives on the desktop.
-One managed vault: target `Documents/Obsidian` (the vault *content* is
+Notes, shared across systems (`home.base`). One managed vault: target `Documents/Obsidian` (the vault *content* is
 data — borgmatic covers it via `$HOME`). Declarative default settings:
 `alwaysUpdateLinks`, `spellcheck`. Obsidian is on the `unfreeNames`
 allowlist in `modules/lib.nix`.
 
 ### kooha (`batman/screen-capture.nix`)
 
-Screen recorder, one line: `home.packages = [ pkgs.kooha ]`. Desktop-only
-(`home.pc`): Wayland-native screen capture, no darwin package.
+Screen recorder, one line: `home.packages = [ pkgs.kooha ]`. Linux desktop tier (`home.nixos`): Wayland-native screen capture.
 
 ### 1Password
 
@@ -104,10 +93,9 @@ derived the hard way on 2026-09-02:
 Two field notes: `op whoami` *reports* sessions rather than initiating
 them (a real command triggers the first authorization), and a stale
 `~/.config/op/config` from any pre-integration `op account add` shadows
-the app — `op account forget --all` clears it. The CLI package stays in
-home.packages for the standalone exports; on the desktop the wrapper
+the app — `op account forget --all` clears it. The CLI package is in the Linux desktop tier; on NixOS the wrapper
 wins via PATH order. Account sign-in is interactive state.
 
 ### xclip
 
-Clipboard glue for X11 clients, installed everywhere.
+Clipboard glue for X11 clients, installed in `home.nixos`.

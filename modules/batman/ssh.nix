@@ -1,13 +1,13 @@
 # SSH config for batman's machines — client half (the Host blocks in
-# home.pc below) and server half (id_borg in authorized_keys, via the
+# home.nixos below) and server half (id_borg in authorized_keys, via the
 # nixos.base block at the bottom). Declares what previously lived
 # in a hand-written ~/.ssh/config: GitHub auth is bound to ~/.ssh/git,
 # the dedicated push key (id_borg is the agenix identity only), so this
-# is desktop-only (home.pc) — the standalone exports don't carry the
+# is NixOS-host-only (home.nixos) — the standalone Mac export doesn't carry the
 # key. Home-manager backs the existing manual ~/.ssh/config up to *.bak
 # on first activation (backupFileExtension).
 { ... }: {
-  users.batman.home.pc = { lib, pkgs, ... }:
+  users.batman.home.nixos = { lib, pkgs, ... }:
     let
       # "ssh desktop" self-wakes the box: probe :22 on the wired NIC,
       # fire the magic packet if dark, connect when sshd answers

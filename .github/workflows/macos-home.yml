@@ -1,0 +1,71 @@
+# Native Apple Silicon Home Manager build and activation smoke test.
+# Run manually from Actions when a change needs macOS validation.
+name: macOS Home
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: macos-home-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build-homes:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            home: ryan-apple-silicon-mac
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
+        with:
+          # Same pin as flake-check (see comment there): evaluator parity
+          # with the flake-check job and freedom from 2.35's eval-context change.
+          install_url: https://releases.nixos.org/nix/nix-2.34.8/install
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+            substituters = https://nix-configs.cachix.org https://cache.nixos.org https://cache.numtide.com https://psysonic.cachix.org
+            trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA=
+      - name: Configure cachix
+        # Secrets are unavailable to fork PRs; skip the push cleanly there.
+        env:
+          have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
+        if: env.have_cachix_keys == 'true'
+        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
+        with:
+          name: nix-configs
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
+          useDaemon: false
+      - name: Build the ${{ matrix.home }} activation package
+        run: nix build .#homeConfigurations.${{ matrix.home }}.activationPackage
+      # Reuse this native macOS runner and Nix store for the activation
+      # smoke test; a second macOS job costs another scarce runner slot.
+      - name: Activate the CI Home Manager profile
+        run: |
+          test "$(id -un)" = runner
+          test "$HOME" = /Users/runner
+          nix build -o activation .#homeConfigurations.ci-macos.activationPackage
+          ./activation/activate
+          echo "HOME_PATH=$(nix eval --raw .#homeConfigurations.ci-macos.config.home.path)" >> "$GITHUB_ENV"
+      - name: Verify Fish and Neovim start
+        run: |
+          "$HOME_PATH/bin/fish" --version
+          "$HOME_PATH/bin/fish" -c 'functions -q fish_prompt'
+          out="$("$HOME_PATH/bin/nvim" --headless '+qa!' 2>&1)"
+          printf '%s\n' "$out"
+          ! printf '%s\n' "$out" | grep -Eq 'Error|E[0-9]+:'
+      - name: Verify a Git commit succeeds
+        run: |
+          repo="$(mktemp -d)"
+          trap 'rm -rf "$repo"' EXIT
+          "$HOME_PATH/bin/git" -C "$repo" init --quiet
+          printf 'CI smoke test\n' > "$repo/test.txt"
+          "$HOME_PATH/bin/git" -C "$repo" add test.txt
+          "$HOME_PATH/bin/git" -C "$repo" commit --quiet -m "CI smoke test"
+          "$HOME_PATH/bin/git" -C "$repo" log -1 --format='%H'

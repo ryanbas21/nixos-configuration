@@ -2,8 +2,7 @@
 
 NixOS flake for the fleet: desktop (`nixos`), Framework laptop
 (`framework`), LAN cache server (`harmonia`); standalone
-home-manager for the CachyOS laptop (`ryan-linux`) and the Intel Mac
-(`ryan-intel-mac`). One feature per file, auto-imported. The full
+home-manager for the Apple Silicon Mac (`ryan-apple-silicon-mac`). One feature per file, auto-imported. The full
 pattern is [docs/architecture.md](docs/architecture.md); this file is
 the minimum that keeps an agent's changes from fighting the
 architecture.
@@ -17,15 +16,15 @@ architecture.
    `_disko.nix`; nvf settings data). Don't "fix" these into
    auto-import.
 3. **Feature files only assign to option namespaces** —
-   `nixos.modules.base` (shared system tier), `users.batman.home.base`
-   / host-scoped user tiers (user features), `nixos.configurations.<host>`
+   `nixos.modules.base` (shared system tier), `users.batman.home.base`,
+   home tiers (`home.base`, `home.darwin`, `home.nixos`), `nixos.hostModules.<host>.module`
    (host wiring). They never import each other. No
    `specialArgs`/`extraSpecialArgs`: close over `inputs` directly
    (`{ inputs, ... }: { ... inputs.agenix ... }`).
 4. **Lower-level modules are data**: they live inside option values
-   typed `deferredModule` (via `mkModuleOption`, modules/lib.nix) and
-   the machinery files (modules/nixos.nix, modules/home.nix,
-   eval-modules.nix) feed them to the real evaluations. Don't eval
+   typed `deferredModule` (via `mkModuleOption`, modules/lib.nix); the
+   host modules are passed to `nixpkgs.lib.nixosSystem` in modules/nixos.nix.
+   Don't eval
    anything yourself — assign.
 5. **harmonia is deployed, never edited on the box.** From the
    desktop: `just deploy-harmonia` (a `--target-host` rebuild). Its
@@ -55,7 +54,7 @@ architecture.
   `pkgs` does not exist ("attribute 'pkgs' missing"). Bind it house-style:
   `let pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;` (see
   `system/observability.nix`, `system/kernel-hardening.nix`). Host
-  modules (`nixos.configurations.<host>.module`, like `computers/harmonia.nix`)
+  modules (`nixos.hostModules.<host>.module`, like `computers/harmonia.nix`)
   are different: those DO get `{ config, lib, pkgs, ... }`.
 - **`nixpkgs` and `home-manager` move together** — a lock where they
   diverge is the classic "option does not exist" eval failure

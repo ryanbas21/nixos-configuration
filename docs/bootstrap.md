@@ -584,42 +584,16 @@ The signing secret never left the repo (repo state since adoption);
 a resurrection's only fresh decisions are the host identity
 (steps 3–4) — after that, the cache refills on its own.
 
-## Fresh laptop runbook (CachyOS, user ryan)
+## Fresh Mac runbook (Apple Silicon, user ryan)
 
-1. Install nix (the multi-user daemon) if not already present.
-2. **One-time sudo step** — the root nix daemon only reads
-   `/etc/nix/nix.conf`, which home-manager cannot touch:
-
-   ```
-   substituters = https://nix-configs.cachix.org https://cache.nixos.org
-   trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
-   ```
-
-3. Deploy:
-
-   ```sh
-   nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-linux
-   ```
-
-   If the fresh nix has flakes disabled, prefix with
-   `--option experimental-features "nix-command flakes"` (after the
-   switch, `~/.config/nix/nix.conf` is *not* managed here — that file is
-   the root daemon's, hence step 2).
-
-## Fresh Mac runbook (Intel, user ryan)
-
-1. Install nix — the Determinate installer is the easy path (and enables
-   flakes by default; with the official installer prefix the first
-   command with the `--option` flag as above).
+1. Install Nix with the Determinate installer, or enable flakes with the official installer.
 2. Deploy:
 
    ```sh
-   nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-intel-mac
+   nix run home-manager -- switch --flake github:ryanbas21/nixos-configuration#ryan-apple-silicon-mac
    ```
 
-The Mac's `~/.config/nix/nix.conf` (substituters + keys + flakes) is
-written **declaratively** by the home config
-(`modules/batman/cachix.nix`) — no manual step.
+The Mac's `~/.config/nix/nix.conf` is written declaratively by `modules/batman/cachix.nix`.
 
 ## What is intentionally NOT reproducible
 
@@ -628,7 +602,7 @@ Data and account state — restore or re-authenticate, don't expect Nix:
 - home directory data (borgmatic's job — `Documents`, the Obsidian
   vault's content, `~/.config` leftovers of non-managed apps);
 - 1Password account, browser profiles/sessions, Wi-Fi credentials;
-- `gh` authentication; docker images/volumes; kodi's library/settings;
+- `gh` authentication; docker images/volumes;
 - pi agent runtime state (settings.json is managed, but pi's own
   installed packages/telemetry land outside it).
 
@@ -661,7 +635,7 @@ Data and account state — restore or re-authenticate, don't expect Nix:
 
 Opt-in state ("erase your darlings" — wipe `/` every boot, persist-list
 everything that must survive) was considered and **rejected** for this
-fleet. A Plasma desktop with 1Password, docker volumes, kodi, obsidian,
+fleet. A Plasma desktop with 1Password, docker volumes, Obsidian,
 NetworkManager, and fish history is the pattern's worst case: weeks of
 discovering the persist list by breakage, and every new app a potential
 silent reset. The risk it would structurally eliminate — configuration

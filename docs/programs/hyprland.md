@@ -16,7 +16,7 @@ not consumed raw).
 
 - **`system/base.nix`**: `programs.hyprland.enable` (session file,
   portal, security wrapper) plus the uwsm-session strip below.
-- **`batman/hyprland.nix`** (`home.pc`, desktop-only): the compositor
+- **`batman/hyprland.nix`** (`home.nixos`, both NixOS hosts): the compositor
   settings, keybinds, window rules, and the whole session stack —
   waybar, wofi, dunst, hyprpaper, hyprlock, hypridle, gammastep,
   grim/slurp screenshots, clipboard history.

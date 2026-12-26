@@ -142,48 +142,6 @@ cve = [
 ]
 comment = "Real through 10.3.2 (heap UAF, one-byte OOB write, memleak; fixes are upstream commits, no release yet). Runs on every host. Re-review on the next nixpkgs bump."
 
-["ffmpeg-6.1.6"]
-cve = [
-  "CVE-2023-49502",
-  "CVE-2023-50007",
-  "CVE-2023-50008",
-  "CVE-2023-50009",
-  "CVE-2023-50010",
-  "CVE-2024-31578",
-  "CVE-2024-31582",
-  "CVE-2024-31585",
-  "CVE-2025-10256",
-  "CVE-2025-12343",
-  "CVE-2025-1373",
-  "CVE-2025-1594",
-  "CVE-2025-25468",
-  "CVE-2025-25469",
-  "CVE-2026-30997",
-  "CVE-2026-30998",
-  "CVE-2026-30999",
-  "CVE-2026-40962",
-  "CVE-2026-64830",
-  "CVE-2026-64832",
-  "CVE-2026-64833",
-  "CVE-2026-64834",
-  "CVE-2026-64835",
-  "CVE-2026-65703",
-  "CVE-2026-65704",
-  "CVE-2026-65705",
-  "CVE-2026-65706",
-  "CVE-2026-66036",
-  "CVE-2026-66037",
-  "CVE-2026-66038",
-  "CVE-2026-66039",
-  "CVE-2026-66040",
-  "CVE-2026-70628",
-  "CVE-2026-70629",
-  "CVE-2026-70630",
-  "CVE-2026-70631",
-  "CVE-2026-70632",
-]
-comment = "kodi's pinned ffmpeg_6. CVE-2025-25468/25469 are the date-bound `<2025-01-13` entries (fix predates 6.1.6 — comparison artifact); the rest are real heap overflows/UAF in demuxers and filters. The 6.x branch is unmaintained upstream; this retires when kodi moves to a maintained ffmpeg. Re-review on the next nixpkgs bump."
-
 ["ffmpeg-7.1.5"]
 cve = [
   "CVE-2025-10256",
