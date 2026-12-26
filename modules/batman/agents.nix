@@ -48,6 +48,7 @@
 
         home.packages = lib.mkIf (isLinux && agentRig ? entrypoint) [
           agentRig.entrypoint
+          inputs.llm-agents.packages.${system}.herdr
         ];
 
         home.file = lib.mkIf isLinux {
