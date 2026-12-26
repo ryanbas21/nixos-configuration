@@ -1,0 +1,62 @@
+name: NixOS full-install trial (advisory)
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/nixos-full-install-trial.yml"
+      - "flake.nix"
+      - "flake.lock"
+      - "outputs.nix"
+      - "modules/computers/nixos/**"
+      - "modules/computers/common/**"
+      - "modules/system/**"
+      - "modules/home/**"
+      - "modules/users/**"
+      - "modules/vm-tests.nix"
+      - "modules/vm-tests/**"
+      - "modules/disko-tests.nix"
+      - "modules/full-install-trial.nix"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-install-trial:
+    # This is exploratory coverage, not a merge gate. Even if the trial
+    # fails, this workflow concludes successfully and required CI is
+    # unaffected.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24 # v31
+        with:
+          install_url: https://releases.nixos.org/nix/nix-2.34.8/install
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+            substituters = https://nix-configs.cachix.org https://cache.nixos.org https://cache.numtide.com https://psysonic.cachix.org https://vicinae.cachix.org
+            trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA= vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=
+
+      - name: Install and boot the real NixOS host on a disposable disk
+        id: full-install
+        run: nix build -L .#checks.x86_64-linux."nixos:full-install-trial"
+
+      - name: Report advisory result
+        if: always()
+        run: |
+          if [ "${{ steps.full-install.outcome }}" = "success" ]; then
+            echo "### NixOS full-install trial: passed" >> "$GITHUB_STEP_SUMMARY"
+            echo "The real nixos host toplevel installed to and booted from a disposable QEMU disk." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### NixOS full-install trial: did not pass" >> "$GITHUB_STEP_SUMMARY"
+            echo "This is advisory only; required CI and PR mergeability are unaffected. See the job log for the failing stage." >> "$GITHUB_STEP_SUMMARY"
+          fi
