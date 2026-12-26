@@ -23,7 +23,7 @@ let
 
   testGpgFingerprint = "BCB847C56E49C73AB5EA4EFDF2A3CD24F27B2319";
 
-  productionHostWithTestEnvironment = { lib, modulesPath, ... }: {
+  productionHostWithTestEnvironment = { config, lib, modulesPath, ... }: {
     imports = [
       "${inputs.disko}/module.nix"
       (modulesPath + "/testing/test-instrumentation.nix")
@@ -71,7 +71,14 @@ let
       after = [ "nss-lookup.target" ];
       wantedBy = [ "home-manager-batman.service" ];
       serviceConfig.Type = "oneshot";
+      # disko's test harness loads the closure registration into the
+      # installer's Nix database, not the target's. Register the Home
+      # Manager closure here so activation can realise it.
       script = ''
+        ${config.nix.package}/bin/nix-store --load-db < ${pkgs.closureInfo {
+          rootPaths = [ config.home-manager.users.batman.home.activationPackage ];
+        }}/registration
+
         install -d -m 700 -o batman /home/batman/.ssh
         install -m 600 -o batman ${./vm-tests/test-identity} /home/batman/.ssh/id_borg
       '';
@@ -109,16 +116,8 @@ in
         # its journal before failing so CI exposes the underlying hook error.
         if machine.execute("systemctl is-active --quiet home-manager-batman.service")[0] != 0:
             print(machine.succeed("systemctl status home-manager-batman.service --no-pager || true"))
-            print(machine.succeed("systemctl cat home-manager-batman.service || true"))
-            print(machine.succeed("systemctl show home-manager-batman.service -p ExecStart -p User -p Environment --no-pager || true"))
             print(machine.succeed("journalctl -b -u home-manager-batman.service --no-pager || true"))
-            print(machine.succeed("journalctl -b -u vm-test-identity.service --no-pager || true"))
-            print(machine.succeed("ls -la /home/batman/.ssh /home/batman || true"))
-            print(machine.succeed("ls -la /nix/store/s9rhs8v6kdazwvqqxxa7yd1brhgyrkba-home-manager-generation || true"))
-            print(machine.succeed("sed -n '1,240p' /nix/store/502jdgq5ccs1ql2ha1kyrj6x30zck5pi-hm-setup-env || true"))
-            print(machine.succeed("find /nix/store/s9rhs8v6kdazwvqqxxa7yd1brhgyrkba-home-manager-generation -maxdepth 2 -type f -printf '%p\\n' || true"))
-            print(machine.succeed("su - batman -c 'bash -x /nix/store/502jdgq5ccs1ql2ha1kyrj6x30zck5pi-hm-setup-env /nix/store/s9rhs8v6kdazwvqqxxa7yd1brhgyrkba-home-manager-generation' 2>&1 || true"))
-            raise Exception("Home Manager activation failed; see the unit and traced generation output above")
+            raise Exception("Home Manager activation failed; see the unit status and journal above")
         machine.wait_for_unit("home-manager-batman.service")
 
         assert machine.succeed("hostname").strip() == "nixos"
