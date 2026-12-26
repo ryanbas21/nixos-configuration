@@ -16,6 +16,10 @@
 # Whatever the job builds lands in nix-configs, so bare-metal installs
 # substitute instead of compiling.
 #
+# test-desktops boots the two desktop hosts through SDDM into a real Plasma
+# Wayland user session (modules/plasma-tests.nix), separate from the boot-only
+# test-hosts check above.
+#
 # test-disko executes every host's _disko.nix FOR REAL in VMs
 # (modules/disko-tests.nix, built on disko's own makeDiskoTest
 # harness): destroy→format→mount (idempotency checked), a minimal
