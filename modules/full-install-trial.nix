@@ -39,6 +39,7 @@ let
     # that TPM slot in QEMU; it is never derived from or related to the
     # machine's real credentials.
     boot.initrd.luks.devices."cryptroot".keyFile = "/tmp/secret.key";
+    boot.initrd.luks.devices."cryptroot".crypttabExtraOpts = lib.mkForce [ ];
     boot.initrd.secrets."/tmp/secret.key" = pkgs.writeText "nixos-trial-luks-key" "secretsecret";
 
     # A portable UEFI boot path for the QEMU guest.
