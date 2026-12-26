@@ -5,7 +5,13 @@
 { inputs, ... }:
 
 {
-  users.batman.home.base = { config, lib, pkgs, ... }:
+  users.batman.home.base =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       system = pkgs.stdenv.hostPlatform.system;
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
@@ -39,32 +45,23 @@
       };
 
       config = {
-        # Pi and its personal configuration are a Linux deployment choice.
-        # Do not evaluate the riglets output on Intel macOS, where this
-        # repository intentionally does not export the personal agent rig.
-        home.sessionPath = lib.mkIf isLinux [
-          "${agentRig.toolRoot}/bin"
-        ];
 
         home.packages = lib.mkIf (isLinux && agentRig ? entrypoint) [
           agentRig.entrypoint
+          inputs.llm-agents.packages.${system}.herdr
         ];
 
         home.file = lib.mkIf isLinux {
-          ".pi/agent/settings.json".source =
-            "${agentRig.configRoot}/.pi/agent/settings.json";
-          ".pi/agent/model-router.json".source =
-            "${agentRig.configRoot}/.pi/agent/model-router.json";
-          ".pi/agent/fzf.json".source =
-            "${agentRig.configRoot}/.pi/agent/fzf.json";
+          ".pi/agent/settings.json".source = "${agentRig.configRoot}/.pi/agent/settings.json";
+          ".pi/agent/model-router.json".source = "${agentRig.configRoot}/.pi/agent/model-router.json";
+          ".pi/agent/fzf.json".source = "${agentRig.configRoot}/.pi/agent/fzf.json";
           ".pi/agent/skills" = {
             source = piSkills;
             recursive = true;
           };
           ".npmrc".source = "${agentRig.configRoot}/.npmrc";
           ".bunfig.toml".source = "${agentRig.configRoot}/.bunfig.toml";
-          ".config/herdr/config.toml".source =
-            "${agentRig.configRoot}/herdr/config.toml";
+          ".config/herdr/config.toml".source = "${agentRig.configRoot}/herdr/config.toml";
 
           # Pi's MCP adapter expects a top-level mcpServers object.
           # Empty by default; credentials remain outside the Nix store.
