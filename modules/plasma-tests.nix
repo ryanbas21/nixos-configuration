@@ -90,7 +90,7 @@ in
             programs.vicinae.settingOverrides = lib.mkForce [];
 
             # Keep production Home Manager agenix secrets out of this VM.
-            age.secrets = lib.mkForce { };
+            age.enable = lib.mkForce false;
             activationSecrets.gpg.file = lib.mkForce ./vm-tests/test-gpg.age;
             activationSecrets.gpg.fingerprint = lib.mkForce fingerprint;
             activationSecrets.cachix.authToken = lib.mkForce ./vm-tests/test-cachix-auth-token.age;

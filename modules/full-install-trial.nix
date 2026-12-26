@@ -83,8 +83,8 @@ let
 
       programs.vicinae.settingOverrides = lib.mkForce [];
 
-      # Keep production Home Manager agenix secrets out of the disposable VM.
-      age.secrets = lib.mkForce { };
+      # Keep Home Manager secret paths defined, but disable decryption in the disposable VM.
+      age.enable = lib.mkForce false;
       activationSecrets.gpg.file = lib.mkForce ./vm-tests/test-gpg.age;
       activationSecrets.gpg.fingerprint = lib.mkForce testGpgFingerprint;
       activationSecrets.cachix.authToken = lib.mkForce ./vm-tests/test-cachix-auth-token.age;
