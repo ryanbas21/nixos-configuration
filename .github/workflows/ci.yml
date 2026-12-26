@@ -285,12 +285,13 @@ jobs:
       - name: Boot the ${{ matrix.host }} VM and assert the fresh-boot state
         run: nix build -L .#checks.x86_64-linux."${{ matrix.host }}:vm-test"
   test-desktops:
-    # Separate end-to-end SDDM/Plasma Wayland login test on Linux.
+    # Separate end-to-end SDDM/Wayland login tests for Plasma and Hyprland.
     # This uses software rendering in QEMU and leaves the macOS runner alone.
     strategy:
       fail-fast: false
       matrix:
         host: [nixos, framework]
+        session: [plasma, hyprland]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -317,8 +318,8 @@ jobs:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
           useDaemon: false
-      - name: Boot the ${{ matrix.host }} Plasma session
-        run: nix build -L .#checks.x86_64-linux."plasma:${{ matrix.host }}"
+      - name: Boot the ${{ matrix.host }} ${{ matrix.session }} session
+        run: nix build -L .#checks.x86_64-linux."desktop-session:${{ matrix.host }}:${{ matrix.session }}"
   test-disko:
     # Executes each host's _disko.nix for real in a VM (three matrix
     # entries; modules/disko-tests.nix wraps disko's own makeDiskoTest
