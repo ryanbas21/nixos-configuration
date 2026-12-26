@@ -117,7 +117,7 @@ in
             print(machine.succeed("ls -la /nix/store/s9rhs8v6kdazwvqqxxa7yd1brhgyrkba-home-manager-generation || true"))
             print(machine.succeed("sed -n '1,240p' /nix/store/502jdgq5ccs1ql2ha1kyrj6x30zck5pi-hm-setup-env || true"))
             print(machine.succeed("find /nix/store/s9rhs8v6kdazwvqqxxa7yd1brhgyrkba-home-manager-generation -maxdepth 2 -type f -printf '%p\\n' || true"))
-            print(machine.succeed("su - batman -c 'bash -x /nix/store/s9rhs8v6kdazwvqqxxa7yd1brhgyrkba-home-manager-generation/activate' 2>&1 || true"))
+            print(machine.succeed("su - batman -c 'bash -x /nix/store/502jdgq5ccs1ql2ha1kyrj6x30zck5pi-hm-setup-env /nix/store/s9rhs8v6kdazwvqqxxa7yd1brhgyrkba-home-manager-generation' 2>&1 || true"))
             raise Exception("Home Manager activation failed; see the unit and traced generation output above")
         machine.wait_for_unit("home-manager-batman.service")
 
