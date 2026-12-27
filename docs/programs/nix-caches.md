@@ -95,8 +95,8 @@ along: `[::]:5000`, priority 50), the signing key as an agenix secret
 lab box), root's `authorized_keys` (the admin and deployment keys) and the
 restricted `remotebuild` key (store protocol only), the
 firewall (22 + 5000), and sshd. It is deliberately a **slim host**: no
-`nixos.modules.base` (no Plasma/home-manager), no user slot — root is
-the only account. Deployed from the desktop, never rebuilt on the box:
+`nixos.modules.base` (no Plasma/home-manager) or human user slot; root
+is the admin account and `remotebuild` is a restricted system account. Deployed from the desktop, never rebuilt on the box:
 
 ```sh
 sudo nixos-rebuild switch --flake .#harmonia --target-host root@192.168.1.82
