@@ -27,8 +27,8 @@ not need to match in order. Notable entries:
   nixpkgs) is not on cache.nixos.org. Without this entry every vicinae
   bump compiles from source. The same logic explains psysonic's and
   numtide's entries: inputs with their own pins have their own caches.
-- The LAN harmonia URL is `trusted-substituters` too, so root-level
-  builds can use it.
+- The LAN harmonia URL and its signing key are installed system-wide,
+  so daemon-driven builds on each desktop-style host can substitute from it.
 
 ## Installing with the caches (fresh metal / first rebuild)
 
@@ -71,43 +71,20 @@ substitute in minutes.
 
 ## The harmonia post-build hook (warm the LAN cache)
 
-Every path a host **builds** (as opposed to substitutes) is pushed
-to the cache server's nix store after the build. The hook lives in
-the shared base tier, so **both** `nixos` and `framework` fire it — in
-practice the desktop contributes nearly everything, because the
-framework substitutes most of what CI and the desktop have already
-built and its local build delta is small. Harmonia 3.x serves
-that store over HTTP (signing on the fly) but its HTTP upload route is
-gone, so pushes go over ssh — and specifically the **legacy `ssh://`
-store, deliberately**: locally-built paths are unsigned, and `ssh-ng://`
-rejects them at the remote daemon ("lacks a signature by a trusted
-key"), while `ssh://` imports via `nix-store --import` as root.
+The shared base tier pushes every locally built output to Harmonia with
+`nix copy --to ssh://remotebuild@192.168.1.82 "$@"`. The hook
+runs as the Nix daemon and uses `/home/batman/.ssh/harmonia`. Its SSH
+key is restricted to the `remotebuild` account, scoped to the LAN,
+and forced through the Nix store protocol wrapper in
+`modules/computers/harmonia.nix`. Push failures are best-effort and
+do not fail local builds.
 
-The hook runs as root (nix-daemon) but authenticates with batman's
-`/home/batman/.ssh/harmonia` (`IdentityFile` in its `NIX_SSHOPTS`) —
-the shared 1Password key that `modules/system/distributed-builds.nix`
-also uses to offload builds to .82, authorized on the server as
-`framework-remote-build` — but **gated** (2026-09-06): LAN-scoped
-(`from="192.168.1.0/24"`), no forwarding, and forced through a command
-wrapper (harmonia.nix's `nixStoreServeOnly`) that passes only the nix
-store protocol. The fleet-wide key can push store paths; it can never
-open a root shell on the box that signs the fleet's binaries.
-(This paragraph long claimed
-`/root/.ssh/id_ed25519` / `desktop-nix-cache-push`; that key stays
-authorized — LAN-scoped now too — and still carries
-`sudo nixos-rebuild --target-host` deploys; nothing pushes with it
-anymore.) It is wrapped in
-a `writeShellScript` because nix spawns the hook as a single command
-line — inline quoting and shell operators like `||` don't survive that —
-and is best-effort (`|| true` inside the script) so a down cache server
-can never fail a build. **Which also means a missing key or down server
-fails silently** — the hook's output rides the invoking command's
-stderr (watch the rebuild itself), not the daemon journal. To see
-pushes after the fact, read the server side: `ssh root@192.168.1.82
-'journalctl -u sshd'` shows the accepted `framework-remote-build`
-connections, and `just warmth` probes how much of a closure .82 can
-serve.
-
+Distributed builds use the same account and key. The account is a
+dedicated system user; it is the only non-root trusted Nix daemon user
+on Harmonia. `root` remains the separate administrative/deployment
+account. The shared base config installs the Harmonia substituter and
+public signing key system-wide, so both desktop and laptop clients can
+pull cached paths over HTTP.
 ## The server (.82) — tracked in this repo
 
 `modules/computers/harmonia.nix` manages the cache server itself:
@@ -115,9 +92,8 @@ serve.
 along: `[::]:5000`, priority 50), the signing key as an agenix secret
 (`secrets/harmonia-signing-key.age` — the secret half of the
 `nix-cache-1:...` pair, no longer single-point-of-failure state on a
-lab box), root's `authorized_keys` (id_borg as the one admin path,
-plus two LAN-scoped restricted machine keys — see the gating note in
-the post-build-hook section above), the
+lab box), root's `authorized_keys` (the admin and deployment keys) and the
+restricted `remotebuild` key (store protocol only), the
 firewall (22 + 5000), and sshd. It is deliberately a **slim host**: no
 `nixos.modules.base` (no Plasma/home-manager), no user slot — root is
 the only account. Deployed from the desktop, never rebuilt on the box:
@@ -141,8 +117,10 @@ enforcing it): every cached path is unreachable by definition, so any
 collect sweeps the cache. The first weekly run after adoption deleted
 7,304 paths / 38.4 GiB (2026-09-07); the desktop's next build then
 re-pushed the lot — exactly the "full push took an hour" failure mode
-that rule now prevents. Disk pressure stays guarded by `min-free` in
-`harmonia/_remote-builder.nix`.
+that rule now prevents. The cache host has no automatic garbage collection or low-space
+store-collection thresholds. Client machines use 20 GiB / 40 GiB
+`min-free` / `max-free` thresholds; those settings are not inherited
+by the cache host.
 
 ### Bringing .82 under management (one-time)
 
@@ -227,7 +205,7 @@ inline):
 
 ```sh
 curl -s http://192.168.1.82:5000/nix-cache-info   # StoreDir/Priority back
-sudo nix copy --to ssh://root@192.168.1.82 /nix/store/<any locally-built path>
+sudo nix copy --to ssh://remotebuild@192.168.1.82 /nix/store/<any locally-built path>
 curl -sf http://192.168.1.82:5000/<that path's basename>.narinfo && echo PUSH WORKS
 ```
 
