@@ -864,3 +864,21 @@ cve = [
   "CVE-2026-6238",
 ]
 comment = "FP: both flaws affect deprecated resolver-printing/debugging functions and are fixed upstream in glibc 2.43; this 2.44-94 build postdates those fixes. Debian tracks both as fixed in its 2.43-3 / 2.44-6 releases. https://bugs.debian.org/1135230 and https://bugs.debian.org/1135231."
+
+
+# Additional closure versions surfaced by the 2026-12-27 CI scan.
+["ada-4.1.1"]
+cve = ["CVE-2024-9410"]
+comment = "FP: NVD ada:ada is Ada.cx's SaaS platform; this is the ada URL parser library. Same product-name collision as ada-3.4.4/4.0.0."
+
+["cups-2.4.21"]
+cve = ["CVE-2022-26691"]
+comment = "FP: CVE-2022-26691 was fixed upstream in CUPS 2.4.2; this is OpenPrinting CUPS 2.4.21. https://openprinting.github.io/cups-2.4.2/."
+
+["glibc-2.44-57"]
+cve = ["CVE-2026-5435", "CVE-2026-6238"]
+comment = "FP: both CVEs affect deprecated resolver-printing/debugging functions and are fixed upstream in glibc 2.43; this 2.44 build postdates the fixes. Debian tracks both as fixed in 2.43-3 / 2.44-6. https://bugs.debian.org/1135230 and https://bugs.debian.org/1135231."
+
+["glibc-2.44-79"]
+cve = ["CVE-2026-5435", "CVE-2026-6238"]
+comment = "FP: same fixed-upstream glibc 2.44 version-range mismatch as glibc-2.44-57 and glibc-2.44-94. https://bugs.debian.org/1135230 and https://bugs.debian.org/1135231."
