@@ -767,3 +767,31 @@ cve = [
   "CVE-2026-27820",
 ]
 comment = "FP: CVE-2023-6992 is specific to Cloudflare's zlib fork; its CNA explicitly says upstream zlib is unaffected. CVE-2026-27820 is in Ruby's zlib interface (Zlib::GzipReader), not the upstream C zlib library. https://www.cve.org/CVERecord?id=2023-6992 and https://github.com/ruby/zlib/security/advisories/GHSA-g857-hhfv-j68w."
+
+
+# Incremental triage 2026-12-26: additional report-specific product/version matches.
+["brotli-1.2.1"]
+cve = ["CVE-2026-111497"]
+comment = "FP: Google's affected range is 1.0.3 through 1.2.0; 1.2.1 is the fixed release. Do not apply this entry to brotli-1.2.0. https://nvd.nist.gov/vuln/detail/CVE-2026-111497."
+
+["network-3.2.9.0"]
+cve = [
+  "CVE-2021-35047",
+  "CVE-2021-35048",
+  "CVE-2021-35049",
+  "CVE-2021-35050",
+  "CVE-2022-0486",
+  "CVE-2022-0997",
+  "CVE-2022-24388",
+  "CVE-2022-24389",
+  "CVE-2022-24390",
+  "CVE-2022-24391",
+  "CVE-2022-24392",
+  "CVE-2022-24393",
+  "CVE-2022-24394",
+]
+comment = "FP: NVD fidelissecurity:network is Fidelis Network (a security appliance), not the Haskell network library. Same product-name collision already documented for network-3.2.8.0."
+
+["orc-0.4.44"]
+cve = ["CVE-2025-47436"]
+comment = "FP: NVD apache:orc is Apache ORC, the columnar data format/library; this derivation is the Oil Runtime Compiler used by GStreamer. Same product-name collision already documented for orc-0.4.42. https://orc.apache.org/security/CVE-2025-47436."
