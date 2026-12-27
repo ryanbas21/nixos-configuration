@@ -851,3 +851,16 @@ cve = [
 comment = "FP: these CVEs affect Labstack's Go Echo web framework (github.com/labstack/echo), not the Haskell echo-0.1.4 console-input-echo library. https://www.stackage.org/package/echo-0.1.4 and https://github.com/labstack/echo."
 
 
+
+
+# glibc 2.44 includes the upstream fixes released in 2.43.
+# NVD's version ranges still match these CVEs to 2.44-94, but the
+# vulnerable deprecated resolver-printing functions were fixed upstream
+# before the 2.44 release line. These APIs are debugging-only and are
+# not used by the normal resolver path.
+["glibc-2.44-94"]
+cve = [
+  "CVE-2026-5435",
+  "CVE-2026-6238",
+]
+comment = "FP: both flaws affect deprecated resolver-printing/debugging functions and are fixed upstream in glibc 2.43; this 2.44-94 build postdates those fixes. Debian tracks both as fixed in its 2.43-3 / 2.44-6 releases. https://bugs.debian.org/1135230 and https://bugs.debian.org/1135231."
