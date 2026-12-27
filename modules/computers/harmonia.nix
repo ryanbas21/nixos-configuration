@@ -4,8 +4,9 @@
       let
         nixStoreServeOnly = pkgs.writeShellScript "nix-store-serve-only" ''
           case "$SSH_ORIGINAL_COMMAND" in
-            "nix-store --serve"*) exec $SSH_ORIGINAL_COMMAND ;;
-            "nix daemon"*) exec $SSH_ORIGINAL_COMMAND ;;
+            "nix-store --serve"|"nix-store --serve --write")
+              exec nix-store --serve --write
+              ;;
             *) echo "authorized for the nix store protocol only" >&2; exit 1 ;;
           esac
         '';
