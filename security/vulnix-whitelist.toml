@@ -100,8 +100,18 @@ cve = [
 comment = "Real, affects uniq -w on multibyte input and unexpand heap overflow through 9.11. Re-review on the next nixpkgs bump."
 
 ["cups-2.4.19"]
-cve = ["CVE-2022-26691"]
-comment = "FP: fixed in 2.4.2; the only matching NVD node is apple:cups `<499.4` (Apple's internal cups numbering, matches everything)."
+cve = [
+  "CVE-2022-26691",
+  "CVE-2026-55480",
+  "CVE-2026-61702",
+  "CVE-2026-107888",
+  "CVE-2026-55453",
+  "CVE-2026-107885",
+  "CVE-2026-107890",
+  "CVE-2026-55467",
+  "CVE-2026-107886",
+]
+comment = "FP: the matching NVD node for the 2026 findings is apple:cups with Apple's internal version numbering (the broad <499.4 bound is not OpenPrinting CUPS); CVE-2022-26691 was fixed upstream in CUPS 2.4.2."
 
 ["cups-filters-2.0.1"]
 cve = ["CVE-2025-64524"]
@@ -709,3 +719,166 @@ cve = [
   "CVE-2026-27820",
 ]
 comment = "FP: CVE-2023-6992 is Cloudflare's zlib fork and CVE-2026-27820 the Ruby zlib gem (`cloudflare:zlib`, `ruby-lang:zlib`); canonical zlib 1.3.2 is affected by neither."
+
+# Incremental triage 2026-12-26: NVD product-name collisions / fixed versions.
+# CVE-2026-111497: Google's affected range ends before 1.2.1; this exact
+# derivation is the fixed upstream release.
+["cups-2.4.20"]
+cve = ["CVE-2022-26691", "CVE-2026-107885"]
+comment = "FP: CVE-2022-26691 was fixed upstream in CUPS 2.4.2. CVE-2026-107885 is the Apple CUPS CPE/versioning collision described in the cups-2.4.19 entry, not OpenPrinting CUPS 2.4.20. https://openprinting.github.io/cups-2.4.2/."
+
+["git-2.56.1"]
+cve = [
+  "CVE-2021-21684",
+  "CVE-2022-30947",
+  "CVE-2022-36882",
+  "CVE-2022-36883",
+  "CVE-2022-36884",
+  "CVE-2022-38663",
+]
+comment = "FP: these NVD matches are jenkins:git (the Jenkins Git Plugin), not the upstream Git SCM package. Confirmed by Jenkins advisories: https://www.jenkins.io/security/advisory/2021-10-06/ and https://www.jenkins.io/security/advisory/2022-07-27/."
+
+["git-2.56.1-fish-completions"]
+cve = [
+  "CVE-2021-21684",
+  "CVE-2022-30947",
+  "CVE-2022-36882",
+  "CVE-2022-36883",
+  "CVE-2022-36884",
+  "CVE-2022-38663",
+]
+comment = "FP: same jenkins:git CPE collision as git-2.56.1; this is the fish-completions output of upstream Git, not the Jenkins plugin."
+
+["obsidian-1.15.1"]
+cve = ["CVE-2023-24044"]
+comment = "FP: NVD maps this CVE to Plesk Obsidian (the hosting control panel), not the Obsidian note-taking application. https://nvd.nist.gov/vuln/detail/CVE-2023-24044."
+
+["obsidian-1.15.1-fish-completions"]
+cve = ["CVE-2023-24044"]
+comment = "FP: same Plesk Obsidian CPE collision as obsidian-1.15.1; this is the note-taking application, not the Plesk control panel."
+
+["websockets-0.13.0.0"]
+cve = ["CVE-2021-33880"]
+comment = "FP: NVD's affected product is the aaugustin Python websockets library (target_sw=python, fixed before 9.1); this derivation is the Haskell websockets package. https://nvd.nist.gov/vuln/detail/CVE-2021-33880."
+
+["zlib-1.4"]
+cve = [
+  "CVE-2023-6992",
+  "CVE-2026-27820",
+]
+comment = "FP: CVE-2023-6992 is specific to Cloudflare's zlib fork; its CNA explicitly says upstream zlib is unaffected. CVE-2026-27820 is in Ruby's zlib interface (Zlib::GzipReader), not the upstream C zlib library. https://www.cve.org/CVERecord?id=2023-6992 and https://github.com/ruby/zlib/security/advisories/GHSA-g857-hhfv-j68w."
+
+
+# Incremental triage 2026-12-26: additional report-specific product/version matches.
+["brotli-1.2.1"]
+cve = ["CVE-2026-111497"]
+comment = "FP: Google's affected range is 1.0.3 through 1.2.0; 1.2.1 is the fixed release. Do not apply this entry to brotli-1.2.0. https://nvd.nist.gov/vuln/detail/CVE-2026-111497."
+
+["network-3.2.9.0"]
+cve = [
+  "CVE-2021-35047",
+  "CVE-2021-35048",
+  "CVE-2021-35049",
+  "CVE-2021-35050",
+  "CVE-2022-0486",
+  "CVE-2022-0997",
+  "CVE-2022-24388",
+  "CVE-2022-24389",
+  "CVE-2022-24390",
+  "CVE-2022-24391",
+  "CVE-2022-24392",
+  "CVE-2022-24393",
+  "CVE-2022-24394",
+]
+comment = "FP: NVD fidelissecurity:network is Fidelis Network (a security appliance), not the Haskell network library. Same product-name collision already documented for network-3.2.8.0."
+
+["orc-0.4.44"]
+cve = ["CVE-2025-47436"]
+comment = "FP: NVD apache:orc is Apache ORC, the columnar data format/library; this derivation is the Oil Runtime Compiler used by GStreamer. Same product-name collision already documented for orc-0.4.42. https://orc.apache.org/security/CVE-2025-47436."
+
+
+# Haskell package names colliding with unrelated Python/Node/GNU products.
+["dash-0.5.13.6"]
+cve = ["CVE-2024-21485"]
+comment = "FP: CVE-2024-21485 affects Plotly's Python Dash and its component packages, not the POSIX dash shell. Same product-name collision already documented for dash-0.5.13.5. https://github.com/advisories/GHSA-547x-748v-vp6p."
+
+["filelock-0.1.1.9"]
+cve = [
+  "CVE-2025-68146",
+  "CVE-2026-112909",
+  "CVE-2026-22701",
+]
+comment = "FP: these CVEs affect the Python filelock package (3.x/4.x), not the Haskell filelock library (0.1.1.9). https://www.ibm.com/support/pages/security-bulletin-vulnerability-filelock-bundled-ibm-fusion-ibm-fusion-hci-and-ibm-fusion-content-aware-storage."
+
+["tar-0.7.2.0"]
+cve = [
+  "CVE-2026-23950",
+  "CVE-2021-32803",
+  "CVE-2021-32804",
+  "CVE-2021-37701",
+  "CVE-2021-37712",
+  "CVE-2021-37713",
+  "CVE-2026-24842",
+  "CVE-2026-59873",
+  "CVE-2026-59874",
+  "CVE-2026-26960",
+  "CVE-2024-28863",
+  "CVE-2026-29786",
+  "CVE-2023-39804",
+  "CVE-2026-23745",
+  "CVE-2022-48303",
+  "CVE-2026-31802",
+  "CVE-2026-53655",
+  "CVE-2026-59871",
+  "CVE-2025-45582",
+  "CVE-2021-20193",
+]
+comment = "FP: the matched advisories are for GNU tar, npm's node-tar, or other tar implementations; this derivation is the Haskell tar library (0.7.2.0). In particular, the 2021/2024/2026 extraction findings cited here are explicitly node-tar advisories, not this Haskell package. https://github.com/npm/node-tar/security/advisories."
+
+
+# Report-specific follow-up: product-name collisions confirmed against Hackage.
+["echo-0.1.4"]
+cve = [
+  "CVE-2026-118650",
+  "CVE-2026-118652",
+  "CVE-2026-118656",
+  "CVE-2026-118654",
+  "CVE-2026-118655",
+  "CVE-2026-118657",
+  "CVE-2026-118266",
+  "CVE-2026-118658",
+]
+comment = "FP: these CVEs affect Labstack's Go Echo web framework (github.com/labstack/echo), not the Haskell echo-0.1.4 console-input-echo library. https://www.stackage.org/package/echo-0.1.4 and https://github.com/labstack/echo."
+
+
+
+
+# glibc 2.44 includes the upstream fixes released in 2.43.
+# NVD's version ranges still match these CVEs to 2.44-94, but the
+# vulnerable deprecated resolver-printing functions were fixed upstream
+# before the 2.44 release line. These APIs are debugging-only and are
+# not used by the normal resolver path.
+["glibc-2.44-94"]
+cve = [
+  "CVE-2026-5435",
+  "CVE-2026-6238",
+]
+comment = "FP: both flaws affect deprecated resolver-printing/debugging functions and are fixed upstream in glibc 2.43; this 2.44-94 build postdates those fixes. Debian tracks both as fixed in its 2.43-3 / 2.44-6 releases. https://bugs.debian.org/1135230 and https://bugs.debian.org/1135231."
+
+
+# Additional closure versions surfaced by the 2026-12-27 CI scan.
+["ada-4.1.1"]
+cve = ["CVE-2024-9410"]
+comment = "FP: NVD ada:ada is Ada.cx's SaaS platform; this is the ada URL parser library. Same product-name collision as ada-3.4.4/4.0.0."
+
+["cups-2.4.21"]
+cve = ["CVE-2022-26691"]
+comment = "FP: CVE-2022-26691 was fixed upstream in CUPS 2.4.2; this is OpenPrinting CUPS 2.4.21. https://openprinting.github.io/cups-2.4.2/."
+
+["glibc-2.44-57"]
+cve = ["CVE-2026-5435", "CVE-2026-6238"]
+comment = "FP: both CVEs affect deprecated resolver-printing/debugging functions and are fixed upstream in glibc 2.43; this 2.44 build postdates the fixes. Debian tracks both as fixed in 2.43-3 / 2.44-6. https://bugs.debian.org/1135230 and https://bugs.debian.org/1135231."
+
+["glibc-2.44-79"]
+cve = ["CVE-2026-5435", "CVE-2026-6238"]
+comment = "FP: same fixed-upstream glibc 2.44 version-range mismatch as glibc-2.44-57 and glibc-2.44-94. https://bugs.debian.org/1135230 and https://bugs.debian.org/1135231."

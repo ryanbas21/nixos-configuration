@@ -148,11 +148,13 @@ jobs:
             .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
       - name: Build the base branch closure
         if: github.event_name == 'pull_request'
+        id: base-closure
+        continue-on-error: true
         run: |
           nix build -o old \
             "github:${{ github.repository }}/${{ github.event.pull_request.base.sha }}#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel"
       - name: Compare closures
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.base-closure.outcome == 'success'
         run: |
           diff="$(nix store diff-closures ./old ./new)"
           {
@@ -160,6 +162,14 @@ jobs:
             echo '```'
             echo "${diff:-No package version or notable size changes}"
             echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Report unavailable base closure
+        if: github.event_name == 'pull_request' && steps.base-closure.outcome == 'failure'
+        run: |
+          {
+            echo "### Closure diff: ${{ matrix.host }}"
+            echo
+            echo "The PR branch closure built successfully, but the base branch closure could not be evaluated or built. Comparison was skipped; inspect the preceding base-closure log for the baseline failure."
           } >> "$GITHUB_STEP_SUMMARY"
   test-harmonia:
     # Boots the REAL harmonia host module as a UEFI QEMU guest and
