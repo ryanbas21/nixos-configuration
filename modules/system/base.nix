@@ -122,16 +122,12 @@
         "https://cache.nixos.org/"
       ];
 
-      trusted-substituters = [
-      ];
-
       trusted-public-keys = [
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
         "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
         "psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA="
         "nix-cache-1:SpVt1hjpAaEgQqnY1cIm5tjTETZbG5dQmGZ3rDbTyJc="
         "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
-        "nix-cache-1:SpVt1hjpAaEgQqnY1cIm5tjTETZbG5dQmGZ3rDbTyJc="
         cachixCache.publicKey
 
       ];
@@ -145,6 +141,7 @@
 
       post-build-hook = "${pkgs.writeShellScript "push-to-harmonia" ''
     export NIX_SSHOPTS="-o StrictHostKeyChecking=yes -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityFile=/home/batman/.ssh/harmonia"
+    nix copy --to ssh://remotebuild@192.168.1.82 "$@" || true
   ''}";
 
     };
