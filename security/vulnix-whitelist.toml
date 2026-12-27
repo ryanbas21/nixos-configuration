@@ -724,8 +724,8 @@ comment = "FP: CVE-2023-6992 is Cloudflare's zlib fork and CVE-2026-27820 the Ru
 # CVE-2026-111497: Google's affected range ends before 1.2.1; this exact
 # derivation is the fixed upstream release.
 ["cups-2.4.20"]
-cve = ["CVE-2022-26691"]
-comment = "FP: this issue was fixed upstream in CUPS 2.4.2; 2.4.20 is newer than the fixed release. https://openprinting.github.io/cups-2.4.2/."
+cve = ["CVE-2022-26691", "CVE-2026-107885"]
+comment = "FP: CVE-2022-26691 was fixed upstream in CUPS 2.4.2. CVE-2026-107885 is the Apple CUPS CPE/versioning collision described in the cups-2.4.19 entry, not OpenPrinting CUPS 2.4.20. https://openprinting.github.io/cups-2.4.2/."
 
 ["git-2.56.1"]
 cve = [
@@ -850,6 +850,4 @@ cve = [
 ]
 comment = "FP: these CVEs affect Labstack's Go Echo web framework (github.com/labstack/echo), not the Haskell echo-0.1.4 console-input-echo library. https://www.stackage.org/package/echo-0.1.4 and https://github.com/labstack/echo."
 
-["cups-2.4.20"]
-cve = ["CVE-2022-26691", "CVE-2026-107885"]
-comment = "FP: CVE-2022-26691 was fixed upstream in CUPS 2.4.2. CVE-2026-107885 is the Apple CUPS CPE/versioning collision described in the cups-2.4.19 entry, not OpenPrinting CUPS 2.4.20. https://openprinting.github.io/cups-2.4.2/."
+
