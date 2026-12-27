@@ -56,7 +56,7 @@
         ];
 
         users.users.remotebuild.openssh.authorizedKeys.keys = [
-          "from=\\"192.168.1.0/24\\",no-pty,no-X11-forwarding,no-agent-forwarding,no-port-forwarding,command=\\"${nixStoreServeOnly}\\" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHfLjVoQb6UFKvs5mo4PdTBWILJksyQytl6/vjJWG01y framework-remote-build"
+          "from=\"192.168.1.0/24\",no-pty,no-X11-forwarding,no-agent-forwarding,no-port-forwarding,command=\"${nixStoreServeOnly}\" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHfLjVoQb6UFKvs5mo4PdTBWILJksyQytl6/vjJWG01y framework-remote-build"
         ];
 
         system.activationScripts.harmoniaRootLegacyAuthorizedKeys =
