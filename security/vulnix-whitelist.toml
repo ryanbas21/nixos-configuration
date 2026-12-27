@@ -795,3 +795,42 @@ comment = "FP: NVD fidelissecurity:network is Fidelis Network (a security applia
 ["orc-0.4.44"]
 cve = ["CVE-2025-47436"]
 comment = "FP: NVD apache:orc is Apache ORC, the columnar data format/library; this derivation is the Oil Runtime Compiler used by GStreamer. Same product-name collision already documented for orc-0.4.42. https://orc.apache.org/security/CVE-2025-47436."
+
+
+# Haskell package names colliding with unrelated Python/Node/GNU products.
+["dash-0.5.13.6"]
+cve = ["CVE-2024-21485"]
+comment = "FP: CVE-2024-21485 affects Plotly's Python Dash and its component packages, not the POSIX dash shell. Same product-name collision already documented for dash-0.5.13.5. https://github.com/advisories/GHSA-547x-748v-vp6p."
+
+["filelock-0.1.1.9"]
+cve = [
+  "CVE-2025-68146",
+  "CVE-2026-112909",
+  "CVE-2026-22701",
+]
+comment = "FP: these CVEs affect the Python filelock package (3.x/4.x), not the Haskell filelock library (0.1.1.9). https://www.ibm.com/support/pages/security-bulletin-vulnerability-filelock-bundled-ibm-fusion-ibm-fusion-hci-and-ibm-fusion-content-aware-storage."
+
+["tar-0.7.2.0"]
+cve = [
+  "CVE-2026-23950",
+  "CVE-2021-32803",
+  "CVE-2021-32804",
+  "CVE-2021-37701",
+  "CVE-2021-37712",
+  "CVE-2021-37713",
+  "CVE-2026-24842",
+  "CVE-2026-59873",
+  "CVE-2026-59874",
+  "CVE-2026-26960",
+  "CVE-2024-28863",
+  "CVE-2026-29786",
+  "CVE-2023-39804",
+  "CVE-2026-23745",
+  "CVE-2022-48303",
+  "CVE-2026-31802",
+  "CVE-2026-53655",
+  "CVE-2026-59871",
+  "CVE-2025-45582",
+  "CVE-2021-20193",
+]
+comment = "FP: the matched advisories are for GNU tar, npm's node-tar, or other tar implementations; this derivation is the Haskell tar library (0.7.2.0). In particular, the 2021/2024/2026 extraction findings cited here are explicitly node-tar advisories, not this Haskell package. https://github.com/npm/node-tar/security/advisories."
