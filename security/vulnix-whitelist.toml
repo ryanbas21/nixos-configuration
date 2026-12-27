@@ -723,10 +723,6 @@ comment = "FP: CVE-2023-6992 is Cloudflare's zlib fork and CVE-2026-27820 the Ru
 # Incremental triage 2026-12-26: NVD product-name collisions / fixed versions.
 # CVE-2026-111497: Google's affected range ends before 1.2.1; this exact
 # derivation is the fixed upstream release.
-["brotli-1.2.1"]
-cve = ["CVE-2026-111497"]
-comment = "FP: Google's CVE record affects Brotli 1.0.3–1.2.0; 1.2.1 is the upstream fixed release. NVD/CVE record: https://www.cve.org/CVERecord?id=CVE-2026-111497."
-
 ["cups-2.4.20"]
 cve = ["CVE-2022-26691"]
 comment = "FP: this issue was fixed upstream in CUPS 2.4.2; 2.4.20 is newer than the fixed release. https://openprinting.github.io/cups-2.4.2/."
