@@ -13,9 +13,9 @@ lives in `modules/batman/nvf.nix` and `modules/batman/_nvf/`.
 |---|---|
 | `core.nix`, `options.nix`, `mappings.nix`, `autocmds.nix` | Editor defaults and global behavior |
 | `editor/` | Completion, snippets, folds, terminal, Snacks, and editing |
-| `ui/` | Theme, statusline, icons, notifications |
+| `ui/` | Theme, statusline, icons, notifications, and context cues (sticky scope, TODO comments, color previews, rainbow brackets) |
 | `git.nix` | Gitsigns, conflict handling, Neogit, Diffview |
-| `modules/` | Diagnostics, formatting, Neotest, Overseer, Trouble, and plugin integrations |
+| `modules/` | Diagnostics, formatting, fff file search, Neotest, Overseer, Trouble, and plugin integrations |
 | `lang/` | Language servers, toolchains, formatters, linters, and language-specific setup |
 | `lsp.nix` | Native LSP runtime path, shared handlers, and server activation |
 | `packages.nix` | Shared plugin libraries and CLI tools |

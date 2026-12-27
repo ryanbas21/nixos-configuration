@@ -2,6 +2,7 @@
 { ... }:
 {
   imports = [
+    ./context.nix
     ./icons.nix
     ./notifications.nix
     ./statusline.nix

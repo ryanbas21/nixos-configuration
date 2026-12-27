@@ -11,6 +11,7 @@
     ./git.nix
     ./modules/canola.nix
     ./modules/diagnostics.nix
+    ./modules/fff.nix
     ./modules/formatting.nix
     ./modules/hover.nix
     ./modules/inc-rename.nix
