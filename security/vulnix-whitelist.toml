@@ -100,8 +100,18 @@ cve = [
 comment = "Real, affects uniq -w on multibyte input and unexpand heap overflow through 9.11. Re-review on the next nixpkgs bump."
 
 ["cups-2.4.19"]
-cve = ["CVE-2022-26691"]
-comment = "FP: fixed in 2.4.2; the only matching NVD node is apple:cups `<499.4` (Apple's internal cups numbering, matches everything)."
+cve = [
+  "CVE-2022-26691",
+  "CVE-2026-55480",
+  "CVE-2026-61702",
+  "CVE-2026-107888",
+  "CVE-2026-55453",
+  "CVE-2026-107885",
+  "CVE-2026-107890",
+  "CVE-2026-55467",
+  "CVE-2026-107886",
+]
+comment = "FP: the matching NVD node for the 2026 findings is apple:cups with Apple's internal version numbering (the broad <499.4 bound is not OpenPrinting CUPS); CVE-2022-26691 was fixed upstream in CUPS 2.4.2."
 
 ["cups-filters-2.0.1"]
 cve = ["CVE-2025-64524"]
@@ -709,3 +719,55 @@ cve = [
   "CVE-2026-27820",
 ]
 comment = "FP: CVE-2023-6992 is Cloudflare's zlib fork and CVE-2026-27820 the Ruby zlib gem (`cloudflare:zlib`, `ruby-lang:zlib`); canonical zlib 1.3.2 is affected by neither."
+
+# Incremental triage 2026-12-26: NVD product-name collisions / fixed versions.
+# CVE-2026-111497: Google's affected range ends before 1.2.1; this exact
+# derivation is the fixed upstream release.
+["brotli-1.2.1"]
+cve = ["CVE-2026-111497"]
+comment = "FP: Google's CVE record affects Brotli 1.0.3–1.2.0; 1.2.1 is the upstream fixed release. NVD/CVE record: https://www.cve.org/CVERecord?id=CVE-2026-111497."
+
+["cups-2.4.20"]
+cve = ["CVE-2022-26691"]
+comment = "FP: this issue was fixed upstream in CUPS 2.4.2; 2.4.20 is newer than the fixed release. https://openprinting.github.io/cups-2.4.2/."
+
+["git-2.56.1"]
+cve = [
+  "CVE-2021-21684",
+  "CVE-2022-30947",
+  "CVE-2022-36882",
+  "CVE-2022-36883",
+  "CVE-2022-36884",
+  "CVE-2022-38663",
+]
+comment = "FP: these NVD matches are jenkins:git (the Jenkins Git Plugin), not the upstream Git SCM package. Confirmed by Jenkins advisories: https://www.jenkins.io/security/advisory/2021-10-06/ and https://www.jenkins.io/security/advisory/2022-07-27/."
+
+["git-2.56.1-fish-completions"]
+cve = [
+  "CVE-2021-21684",
+  "CVE-2022-30947",
+  "CVE-2022-36882",
+  "CVE-2022-36883",
+  "CVE-2022-36884",
+  "CVE-2022-38663",
+]
+comment = "FP: same jenkins:git CPE collision as git-2.56.1; this is the fish-completions output of upstream Git, not the Jenkins plugin."
+
+["obsidian-1.15.1"]
+cve = ["CVE-2023-24044"]
+comment = "FP: NVD maps this CVE to Plesk Obsidian (the hosting control panel), not the Obsidian note-taking application. https://nvd.nist.gov/vuln/detail/CVE-2023-24044."
+
+["obsidian-1.15.1-fish-completions"]
+cve = ["CVE-2023-24044"]
+comment = "FP: same Plesk Obsidian CPE collision as obsidian-1.15.1; this is the note-taking application, not the Plesk control panel."
+
+["websockets-0.13.0.0"]
+cve = ["CVE-2021-33880"]
+comment = "FP: NVD's affected product is the aaugustin Python websockets library (target_sw=python, fixed before 9.1); this derivation is the Haskell websockets package. https://nvd.nist.gov/vuln/detail/CVE-2021-33880."
+
+["zlib-1.4"]
+cve = [
+  "CVE-2023-6992",
+  "CVE-2026-27820",
+]
+comment = "FP: CVE-2023-6992 is specific to Cloudflare's zlib fork; its CNA explicitly says upstream zlib is unaffected. CVE-2026-27820 is in Ruby's zlib interface (Zlib::GzipReader), not the upstream C zlib library. https://www.cve.org/CVERecord?id=2023-6992 and https://github.com/ruby/zlib/security/advisories/GHSA-g857-hhfv-j68w."
