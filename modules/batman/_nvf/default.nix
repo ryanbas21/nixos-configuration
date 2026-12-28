@@ -26,6 +26,8 @@
     ./modules/ts-error-translator.nix
     ./modules/which-key.nix
     ./lsp.nix
+    ./better-diagnostic-virtual-text.nix
+    ./sidekick.nix
     ./lang/default.nix
     ./packages.nix
   ];

@@ -29,7 +29,7 @@ in
         after = ''
           vim.g.ryan_nvim_lsp_registry = true
           dofile("${./lua/configs/lsp/handlers.lua}")
-          vim.lsp.enable({${lib.concatStringsSep ", " (map (s: "\""+s+"\"") config.ryan.nvim.lspServers)}})
+          vim.lsp.enable({${lib.concatStringsSep ", " (map (s: "\"" + s + "\"") (config.ryan.nvim.lspServers ++ lib.optional config.ryan.nvim.copilotLsp.enable "copilot"))}})
         '';
       };
     };
