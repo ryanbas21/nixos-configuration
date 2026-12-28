@@ -16,7 +16,11 @@ Two docker setups run side by side, on purpose:
   `setSocketVariable` exports `DOCKER_HOST` toward the rootless socket
   in the user's environment.
 
-`users.users.batman.extraGroups = [ "docker" "vboxusers" ]` — added here
+batman is deliberately not in the `docker` group: that group is
+root-equivalent without a password. Use the rootless daemon, or
+`sudo docker -H unix:///var/run/docker.sock` for the system one.
+
+`users.users.batman.extraGroups = [ "vboxusers" ]` — added here
 rather than in `users.nix`'s static declaration because membership is a
 consequence of *this* feature, not of the account.
 
