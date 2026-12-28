@@ -30,20 +30,11 @@ in
             package = meowYarn;
             setup = ''require("meow.yarn").setup({})'';
           };
-          better-diagnostic-virtual-text = {
-            package = pkgs.vimPlugins.better-diagnostic-virtual-text;
-            setup = ''require("better-diagnostic-virtual-text").setup({})'';
-          };
           ghost-nvim = {
             package = ghost;
             setup = ''require("ghost").setup({})'';
           };
         };
-
-        vim.luaConfigRC.better-diagnostic-virtual-text = ''
-          -- Let better-diagnostic-virtual-text own inline diagnostic rendering.
-          vim.diagnostic.config({ virtual_text = false })
-        '';
 
         vim.keymaps = [
           {
