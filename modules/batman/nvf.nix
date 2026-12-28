@@ -14,6 +14,11 @@ let
     version = "unstable-2026-10-18";
     src = inputs.ghost-nvim;
   };
+  # Nixpkgs adds copilot-language-server as a runtime dependency, which is
+  # unfree. Sidekick's CLI integration does not need the Copilot LSP.
+  sidekick = pkgs.vimPlugins.sidekick-nvim.overrideAttrs (_: {
+    runtimeDeps = [ ];
+  });
 in
 {
   users.batman.home.base = {
@@ -39,7 +44,7 @@ in
             setup = ''require("ghost").setup({})'';
           };
           sidekick-nvim = {
-            package = pkgs.vimPlugins.sidekick-nvim;
+            package = sidekick;
             setup = ''require("sidekick").setup({})'';
           };
         };
