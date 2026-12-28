@@ -23,6 +23,14 @@
       url = "github:NotAShelf/nvf/v26.07";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    meow-yarn = {
+      url = "github:meowshed/meow.yarn.nvim/fa4ae754ef74cfef42f8cb01fbe0859341810113";
+      flake = false;
+    };
+    ghost-nvim = {
+      url = "github:mrwatts88/ghost.nvim/e077f2db1144da85f896c6562415913e89534aa4";
+      flake = false;
+    };
     fzf-git-sh = {
       url = "github:junegunn/fzf-git.sh";
       flake = false;
