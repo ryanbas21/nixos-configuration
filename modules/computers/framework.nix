@@ -89,6 +89,7 @@
     inputs.lanzaboote.nixosModules.lanzaboote
     ./framework/_secure-boot.nix
     config.nixos.modules.base
+    config.nixos.modules.desktop
     config.users.batman.nixos.base
   ];
   };

@@ -12,7 +12,7 @@
 # integration handshake accepts, for standalone exports and scripting
 # that never involves the app (service-account tokens, CI, etc.).
 { ... }: {
-  nixos.modules.base = {
+  nixos.modules.desktop = {
     # The CLI module: system op + a setgid onepassword-cli wrapper
     # (/run/wrappers/bin/op). The app verifies the CLIENT BINARY carries
     # the onepassword-cli group — official installs ship op exactly this

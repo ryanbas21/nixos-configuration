@@ -22,7 +22,8 @@ Home Manager features are assigned to user tiers:
 | users.batman.home.darwin | macOS-specific settings | Apple Silicon Mac |
 | users.batman.home.nixos | Base plus Linux desktop and NixOS integrations | Both desktop-style NixOS hosts |
 
-The NixOS hosts compose their system modules from nixos.modules.base
+The NixOS hosts compose their system modules from nixos.modules.base,
+nixos.modules.desktop (graphical machines only)
 and host-specific modules. Harmonia intentionally keeps a smaller,
 self-contained system configuration.
 

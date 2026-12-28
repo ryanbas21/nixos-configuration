@@ -27,11 +27,8 @@ consequence of *this* feature, not of the account.
 ever fight over a kernel upgrade, remember the kernel modules list also
 comes from the tracked `_hardware.nix`.)
 
-## Why this is in `nixos.modules.base` and not a "pc" tier
+## Why this is in `nixos.modules.desktop`
 
-The repo's only NixOS host is this desktop, so the shared base has
-nothing to distinguish from. The escape hatch, written down for the day
-a second class of hosts appears: promote this to `nixos.modules.pc` —
-declare the option with `mkModuleOption` and import it from each host
-file that wants it (`modules/computers/<name>.nix`), same shape as
-`nixos.modules.base`.
+Docker and VirtualBox belong to the interactive machines (the desktop and
+the framework laptop). Headless hosts import `nixos.modules.base` without
+`nixos.modules.desktop` and get neither.
