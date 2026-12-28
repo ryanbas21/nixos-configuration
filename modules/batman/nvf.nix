@@ -52,6 +52,34 @@ in
         vim.keymaps = [
           {
             mode = "n";
+            key = "<leader>yt";
+            action = ''function() require("meow.yarn").open_tree("type_hierarchy", "supertypes") end'';
+            lua = true;
+            desc = "Yarn: Supertype hierarchy";
+          }
+          {
+            mode = "n";
+            key = "<leader>yT";
+            action = ''function() require("meow.yarn").open_tree("type_hierarchy", "subtypes") end'';
+            lua = true;
+            desc = "Yarn: Subtype hierarchy";
+          }
+          {
+            mode = "n";
+            key = "<leader>yc";
+            action = ''function() require("meow.yarn").open_tree("call_hierarchy", "callers") end'';
+            lua = true;
+            desc = "Yarn: Callers";
+          }
+          {
+            mode = "n";
+            key = "<leader>yC";
+            action = ''function() require("meow.yarn").open_tree("call_hierarchy", "callees") end'';
+            lua = true;
+            desc = "Yarn: Callees";
+          }
+          {
+            mode = "n";
             key = "<leader>aa";
             action = ''function() require("sidekick.cli").toggle() end'';
             lua = true;
@@ -63,13 +91,6 @@ in
             action = ''function() require("sidekick.cli").select() end'';
             lua = true;
             desc = "Select Sidekick CLI";
-          }
-          {
-            mode = "n";
-            key = "<leader>ii";
-            action = ''function() require("ghost").ask() end'';
-            lua = true;
-            desc = "Ask Ghost about current code";
           }
         ];
       };
