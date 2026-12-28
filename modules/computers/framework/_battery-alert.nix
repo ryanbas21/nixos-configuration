@@ -15,11 +15,11 @@
 # Why a home-manager user unit and not a system service like
 # _ups.nix: notifications must reach THIS session's daemon — dunst
 # under Hyprland (started by the hyprland.start hook, see
-# batman/hyprland.nix) or Plasma's own notifier — and only the user
+# batman/hyprland/) or Plasma's own notifier — and only the user
 # manager sits on that session bus (systemd user services inherit
 # DBUS_SESSION_BUS_ADDRESS from pam_systemd). The timer binds to
 # graphical-session.target, which activates under BOTH sessions
-# (the very binding hyprland.nix avoids for its daemons; here it's
+# (the very binding the Hyprland modules avoid for its daemons; here it's
 # the point — notify-send reaches whoever owns the notification
 # name) and stops when the session does. Off-session drains (SDDM
 # greeter, logged out) are silent by construction: that's ntfy's

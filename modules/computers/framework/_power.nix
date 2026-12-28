@@ -43,7 +43,7 @@ in
   # inhibitor and implements the lid itself (its LidAction default is
   # Sleep, with kscreenlocker locking on resume); under Hyprland no
   # daemon inhibits logind, so *this* line is the lid handler and
-  # hypridle (batman/hyprland.nix) supplies the lock-before-sleep
+  # hypridle (batman/hyprland/) supplies the lock-before-sleep
   # half via logind's PrepareForSleep signal. Docked-with-external-
   # monitor keeps the stock "ignore" (lidSwitchDocked) — closing the
   # lid on a dock leaves the external display alive; flip
