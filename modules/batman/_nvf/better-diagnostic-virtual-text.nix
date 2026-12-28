@@ -1,4 +1,4 @@
-# better-diagnostic-virtual-text setup and diagnostic keybindings.
+# better-diagnostic-virtual-text setup and diagnostic rendering configuration.
 { pkgs, ... }:
 {
   vim.extraPlugins.better-diagnostic-virtual-text = {
