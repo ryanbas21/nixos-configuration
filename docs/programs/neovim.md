@@ -24,6 +24,26 @@ lives in `modules/batman/nvf.nix` and `modules/batman/_nvf/`.
 Subdirectories use explicit import files. The `_nvf` directory is skipped by
 the repository's automatic module import and is imported by `nvf.nix`.
 
+## Additional plugins
+
+The shared NVF setup also enables:
+
+- **meow.yarn.nvim** for LSP type and call hierarchy views. It uses the
+  existing `nui.nvim` dependency and is pinned as a flake source input.
+- **better-diagnostic-virtual-text** for inline diagnostic text. Native
+  diagnostic virtual text is disabled to avoid duplicate rendering.
+- **ghost.nvim** for read-only AI-assisted code questions. It is pinned as
+  a flake source input; its configured `<leader>ii` mapping asks about the
+  current code. Ghost forwards the question and nearby project/code context
+  to its configured AI CLI backend.
+- **sidekick.nvim** for AI CLI integration, with `<leader>aa` to toggle
+  the CLI and `<leader>as` to select one. Next Edit Suggestions additionally
+  require Neovim 0.11.2+ and Copilot LSP.
+
+The custom plugin sources are pinned to specific upstream commits in
+`flake.nix`. After changing flake inputs, regenerate `flake.lock` with
+`nix flake lock`.
+
 ## Language tooling
 
 Language modules own their server and toolchain configuration. The server
