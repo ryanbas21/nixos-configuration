@@ -206,6 +206,23 @@
         "type": "github"
       }
     },
+    "ghost-nvim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792365381,
+        "narHash": "sha256-1lHCeZ0CFJ1Y7jTh1Ib4sWUOUPMCLNV6zIE0rFFzoxo=",
+        "owner": "mrwatts88",
+        "repo": "ghost.nvim",
+        "rev": "e077f2db1144da85f896c6562415913e89534aa4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mrwatts88",
+        "repo": "ghost.nvim",
+        "rev": "e077f2db1144da85f896c6562415913e89534aa4",
+        "type": "github"
+      }
+    },
     "git-hooks": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -327,6 +344,23 @@
       "original": {
         "owner": "numtide",
         "repo": "llm-agents.nix",
+        "type": "github"
+      }
+    },
+    "meow-yarn": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1789243268,
+        "narHash": "sha256-zZpQT4ue7ADKtLQtAqIO2fWszhzgoPBByZk+bteUkU0=",
+        "owner": "meowshed",
+        "repo": "meow.yarn.nvim",
+        "rev": "fa4ae754ef74cfef42f8cb01fbe0859341810113",
+        "type": "github"
+      },
+      "original": {
+        "owner": "meowshed",
+        "repo": "meow.yarn.nvim",
+        "rev": "fa4ae754ef74cfef42f8cb01fbe0859341810113",
         "type": "github"
       }
     },
@@ -631,11 +665,13 @@
         "disko": "disko",
         "flake-parts": "flake-parts",
         "fzf-git-sh": "fzf-git-sh",
+        "ghost-nvim": "ghost-nvim",
         "git-hooks": "git-hooks",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
         "lanzaboote": "lanzaboote",
         "llm-agents": "llm-agents",
+        "meow-yarn": "meow-yarn",
         "nixpkgs": "nixpkgs_2",
         "nvf": "nvf",
         "psysonic": "psysonic",

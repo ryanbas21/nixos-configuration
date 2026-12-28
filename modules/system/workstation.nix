@@ -2,9 +2,9 @@
 # of nixos.modules.base so a headless host can take base without them.
 # Imported by the desktop and the framework laptop.
 { mkModuleOption, ... }: {
-  options.nixos.modules.desktop = mkModuleOption { key = "desktop"; };
+  options.nixos.modules.workstation = mkModuleOption { key = "workstation"; };
 
-  config.nixos.modules.desktop = { pkgs, ... }: {
+  config.nixos.modules.workstation = { pkgs, ... }: {
     services.xserver.enable = true;
 
     services.displayManager.sddm.enable = true;

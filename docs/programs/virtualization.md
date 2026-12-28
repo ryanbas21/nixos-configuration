@@ -27,8 +27,8 @@ consequence of *this* feature, not of the account.
 ever fight over a kernel upgrade, remember the kernel modules list also
 comes from the tracked `_hardware.nix`.)
 
-## Why this is in `nixos.modules.desktop`
+## Why this is in `nixos.modules.workstation`
 
 Docker and VirtualBox belong to the interactive machines (the desktop and
 the framework laptop). Headless hosts import `nixos.modules.base` without
-`nixos.modules.desktop` and get neither.
+`nixos.modules.workstation` and get neither.

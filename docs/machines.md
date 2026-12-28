@@ -43,7 +43,7 @@ restored first) is covered in [bootstrap.md](bootstrap.md).
    `networking.hostName` and any
    NFS mounts it needs (with `boot.supportedFilesystems = [ "nfs" ]` —
    host-specific data lives here, not in the shared base), and
-   `imports = [ ./<name>/_hardware.nix config.nixos.modules.base config.nixos.modules.desktop config.users.<user>.nixos.base ]`.
+   `imports = [ ./<name>/_hardware.nix config.nixos.modules.base config.nixos.modules.workstation config.users.<user>.nixos.base ]`.
    Use the stateVersion of the NixOS release installed on the box, and
    never change it afterwards.
 2. On the box, run `nixos-generate-config`; copy the generated

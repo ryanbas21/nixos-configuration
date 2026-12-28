@@ -94,7 +94,7 @@
   imports = [
     ./nixos/_hardware.nix
     config.nixos.modules.base
-    config.nixos.modules.desktop
+    config.nixos.modules.workstation
     config.users.batman.nixos.base
   ];
   };
