@@ -1,6 +1,6 @@
 # Hyprland
 
-[← program notes](index.md) · modules: `system/base.nix` (session enable), `batman/hyprland.nix` (everything else)
+[← program notes](index.md) · modules: `system/base.nix` (session enable), `batman/hyprland/` (everything else)
 
 **Hyprland as a second Wayland session next to Plasma.** SDDM gets a
 session picker entry; nothing is forced, Plasma stays the default. The
@@ -12,11 +12,19 @@ rice (flake input `summer-day-and-night` — everforest dark, used for
 the wallpaper and the palette; its config files are ported into Nix,
 not consumed raw).
 
+## Layout
+
+Everything lives in `modules/batman/hyprland/`: `session.nix` (enable,
+startup, packages; start with its header), `appearance.nix`,
+`keybinds.nix`, `waybar.nix`, `wofi.nix`, `lock.nix` and `daemons.nix`.
+Files starting with `_` (palette, Lua helpers, scripts) are imported by
+hand.
+
 ## The two files
 
 - **`system/base.nix`**: `programs.hyprland.enable` (session file,
   portal, security wrapper) plus the uwsm-session strip below.
-- **`batman/hyprland.nix`** (`home.nixos`, both NixOS hosts): the compositor
+- **`batman/hyprland/`** (`home.nixos`, both NixOS hosts): the compositor
   settings, keybinds, window rules, and the whole session stack —
   waybar, wofi, dunst, hyprpaper, hyprlock, hypridle, gammastep,
   grim/slurp screenshots, clipboard history.

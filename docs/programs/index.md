@@ -19,7 +19,7 @@ from their module.
 | [Virtualization](virtualization.md) | system/virtualization.nix | Docker and VirtualBox |
 | [Vicinae](vicinae.md) | batman/vicinae.nix | Desktop launcher |
 | [Desktop apps](desktop-apps.md) | batman desktop modules, system/base.nix | Plasma, Ghostty, Obsidian, and desktop applications |
-| [Hyprland](hyprland.md) | batman/hyprland.nix | Hyprland session |
+| [Hyprland](hyprland.md) | batman/hyprland/ | Hyprland session |
 | [AI agents](agents.md) | batman/agents.nix | Riglets deployment and Pi integration |
 | [Observability](observability.md) | system/observability.nix | Alerts, health checks, and host metrics |
 | [Snapshots](snapshots.md) | system/snapper.nix | Btrfs snapshots |
