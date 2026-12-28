@@ -72,7 +72,7 @@ substitute in minutes.
 ## The harmonia post-build hook (warm the LAN cache)
 
 The shared base tier pushes every locally built output to Harmonia with
-`nix copy --to ssh://remotebuild@192.168.1.82 "$@"`. The hook
+`nix copy --to ssh://remotebuild@192.168.1.82 $OUT_PATHS`. The hook
 runs as the Nix daemon and uses `/home/batman/.ssh/harmonia`. Its SSH
 key is restricted to the `remotebuild` account, scoped to the LAN,
 and forced through the Nix store protocol wrapper in
