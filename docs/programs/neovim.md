@@ -18,6 +18,7 @@ lives in `modules/batman/nvf.nix` and `modules/batman/_nvf/`.
 | `modules/` | Diagnostics, formatting, fff file search, Neotest, Overseer, Trouble, and plugin integrations |
 | `lang/` | Language servers, toolchains, formatters, linters, and language-specific setup |
 | `lsp.nix` | Native LSP runtime path, shared handlers, and server activation |
+| `sidekick.nix` | Sidekick AI CLI integration and optional Copilot LSP/NES support |
 | `packages.nix` | Shared plugin libraries and CLI tools |
 | `lua/` | Native per-server configs and shared LSP Lua modules |
 
@@ -37,13 +38,15 @@ The shared NVF setup also enables:
   current code. Ghost forwards the question and nearby project/code context
   to its configured AI CLI backend.
 - **sidekick.nvim** for AI CLI integration, with `<leader>aa` to toggle
-  the CLI and `<leader>as` to select one. Next Edit Suggestions additionally
-  require Neovim 0.11.2+ and the official Copilot language server. Enable it
-  with `ryan.nvim.copilotLsp.enable = true` in the NVF module configuration.
-  This installs the proprietary `copilot-language-server` package from a
-  narrowly scoped unfree-enabled package set and registers the `copilot` LSP
-  config supplied by nvim-lspconfig. It is disabled by default. After
-  enabling it, sign in with `:LspCopilotSignIn` and run `:checkhealth sidekick`.
+  the CLI and `<leader>as` to select one. Its setup, keymaps, and optional
+  Copilot integration are owned by `sidekick.nix`. Next Edit Suggestions
+  additionally require Neovim 0.11.2+ and the official Copilot language
+  server. Enable it with `ryan.nvim.copilotLsp.enable = true` in the NVF
+  module configuration. This installs the proprietary
+  `copilot-language-server` package from a narrowly scoped unfree-enabled
+  package set and registers the `copilot` LSP config supplied by
+  nvim-lspconfig. It is disabled by default. After enabling it, sign in with
+  `:LspCopilotSignIn` and run `:checkhealth sidekick`.
 
 The custom plugin sources are pinned to specific upstream commits in
 `flake.nix`. After changing flake inputs, regenerate `flake.lock` with
