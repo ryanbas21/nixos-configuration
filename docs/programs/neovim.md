@@ -18,6 +18,7 @@ lives in `modules/batman/nvf.nix` and `modules/batman/_nvf/`.
 | `modules/` | Diagnostics, formatting, fff file search, Neotest, Overseer, Trouble, and plugin integrations |
 | `lang/` | Language servers, toolchains, formatters, linters, and language-specific setup |
 | `lsp.nix` | Native LSP runtime path, shared handlers, and server activation |
+| `better-diagnostic-virtual-text.nix` | Inline diagnostic rendering and native virtual-text configuration |
 | `sidekick.nix` | Sidekick AI CLI integration and optional Copilot LSP/NES support |
 | `packages.nix` | Shared plugin libraries and CLI tools |
 | `lua/` | Native per-server configs and shared LSP Lua modules |
