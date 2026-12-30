@@ -29,6 +29,7 @@
       gnumake
       gcc
       sshfs
+      inputs.mermaid-rs-renderer.packages.${pkgs.system}.default
     ];
   };
 }
