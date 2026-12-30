@@ -27,5 +27,7 @@ in
     gitlintPackage
     actionlint
     git
+    mermaid-rs-renderer
   ];
+
 }

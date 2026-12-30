@@ -41,6 +41,7 @@ in
             "firefox",
           },
           open_browser = true,
+          mermaid_renderer = "rust",
         })
       '';
     };
