@@ -125,7 +125,7 @@ usbguard-add host="framework":
 # Deploy the cache server from the desktop (never rebuild on the box)
 [group('deploy')]
 deploy-harmonia:
-    sudo nixos-rebuild switch --flake .#harmonia --target-host root@192.168.1.82
+    sudo NIX_SSHOPTS="-i /home/batman/.ssh/id_borg -o IdentitiesOnly=yes -o UserKnownHostsFile=/home/batman/.ssh/known_hosts" nixos-rebuild switch --flake .#harmonia --target-host root@192.168.1.82
 
 # Probe the LAN cache: which paths of a closure can .82 serve right now
 [group('cache')]

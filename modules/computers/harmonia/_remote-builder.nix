@@ -16,6 +16,7 @@
   users.groups.remotebuild = { };
 
   nix = {
+    distributedBuilds = true;
     nrBuildUsers = 64;
     settings = {
       builders = "@/etc/nix/machines";
