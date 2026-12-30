@@ -17,8 +17,8 @@
     ./modules/inc-rename.nix
     ./modules/leetcode.nix
     ./modules/lsp-actions.nix
-    ./modules/markview.nix
     ./modules/mcphub.nix
+    ./modules/mdkite.nix
     ./modules/neotest.nix
     ./modules/overseer.nix
     ./modules/package-info.nix
