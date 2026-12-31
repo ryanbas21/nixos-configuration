@@ -19,6 +19,9 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Pin the evaluator — nix itself is otherwise an unpinned input.
           # 2.35 changed flake check's eval-context realization: on a fresh
           # store it no longer builds fixed-output fetches that evaluation
@@ -122,6 +125,9 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Same pin as flake-check: evaluator parity with the desktop.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
@@ -193,6 +199,9 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Same pin as flake-check: evaluator parity with the desktop.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
@@ -233,6 +242,9 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Same pin as flake-check: evaluator parity with the desktop.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
@@ -326,6 +338,9 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Same pin as flake-check: evaluator parity with the desktop.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
@@ -377,6 +392,9 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Same pin as flake-check: evaluator parity with the desktop.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
