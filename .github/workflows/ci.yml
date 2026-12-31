@@ -161,67 +161,18 @@ jobs:
             echo "The PR branch closure built successfully, but the base branch closure could not be evaluated or built. Comparison was skipped; inspect the preceding base-closure log for the baseline failure."
           } >> "$GITHUB_STEP_SUMMARY"
 
-  vulnix:
-    # Scan all deployment closures in one environment: one Nix store, one
-    # restored NVD database, and one runner rather than three independent jobs.
-    needs: validate-host
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
-      - name: Install Nix
-        uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
-        with:
-          install_options: --no-daemon
-          install_url: https://releases.nixos.org/nix/nix-2.34.8/install
-          extra_nix_config: |
-            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-            substituters = https://nix-configs.cachix.org https://cache.nixos.org
-            trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
-      - uses: nixbuild/nixbuild-action@v27
-        with:
-          nixbuild_token: ${{ secrets.NIX_BUILD_ACCESS_TOKEN }}
-      - name: Configure Cachix
-        env:
-          have_cachix_keys: ${{ secrets.CACHIX_AUTH_TOKEN != '' && secrets.CACHIX_SIGNING_KEY != '' }}
-        if: env.have_cachix_keys == 'true'
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
-        with:
-          name: nix-configs
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
-          useDaemon: false
       - name: Set shared NVD cache key
         id: date
         run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - name: Restore the shared Vulnix NVD cache
+        uses: actions/cache@v4
         with:
           path: ~/.cache/vulnix
           key: vulnix-nvd-${{ steps.date.outputs.week }}
-      - name: Resolve and scan all host closures
+      - name: Scan the ${{ matrix.host }} closure with Vulnix
+        continue-on-error: true
         env:
           VULNIX_NVD_MIRROR: ''
         run: |
-          set +e
-          status=0
-          for host in nixos framework harmonia; do
-            echo "::group::Resolve $host toplevel"
-            path="$(nix build --no-link --print-out-paths ".#nixosConfigurations.$host.config.system.build.toplevel")"
-            resolve_status=$?
-            echo "::endgroup::"
-            if [ "$resolve_status" -ne 0 ] || [ -z "$path" ]; then
-              echo "::error::Could not resolve $host toplevel"
-              status=1
-              continue
-            fi
-            echo "::group::Vulnix scan: $host ($path)"
-            nix run .#vulnix-scan -- -w security/vulnix-whitelist.toml "$path"
-            scan_status=$?
-            echo "::endgroup::"
-            if [ "$scan_status" -ne 0 ]; then
-              echo "::warning::Vulnix reported a failure for $host"
-              status=1
-            fi
-          done
-          exit "$status"
+          path="$(nix build --no-link --print-out-paths ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel")"
+          nix run .#vulnix-scan -- -w security/vulnix-whitelist.toml "$path"
