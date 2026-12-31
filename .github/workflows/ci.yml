@@ -19,6 +19,9 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Pin the evaluator — nix itself is otherwise an unpinned input.
           # 2.35 changed flake check's eval-context realization: on a fresh
           # store it no longer builds fixed-output fetches that evaluation
@@ -39,6 +42,9 @@ jobs:
             # fails outright (2.35).
             substituters = https://nix-configs.cachix.org https://cache.nixos.org
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+      - uses: nixbuild/nixbuild-action@v27
+        with:
+          nixbuild_token: ${{ secrets.NIX_BUILD_ACCESS_TOKEN }}
       - name: Resolve flake inputs and report the lock graph
         run: |
           # Resolve and report the lock graph using the checked-in lockfile.
@@ -119,6 +125,9 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Same pin as flake-check: evaluator parity with the desktop.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
@@ -129,6 +138,10 @@ jobs:
             # otherwise compile from source.
             substituters = https://nix-configs.cachix.org https://cache.nixos.org https://cache.numtide.com https://psysonic.cachix.org https://vicinae.cachix.org
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA= vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=
+      - uses: nixbuild/nixbuild-action@v27
+        with:
+          nixbuild_token: ${{ secrets.NIX_BUILD_ACCESS_TOKEN }}
+
       - name: Configure cachix
         # Same env-routed skip as build-homes: `secrets` is not allowed
         # in `if:` expressions, and fork PRs never see secrets.
@@ -186,12 +199,19 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Same pin as flake-check: evaluator parity with the desktop.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
             substituters = https://nix-configs.cachix.org https://cache.nixos.org
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+      - uses: nixbuild/nixbuild-action@v27
+        with:
+          nixbuild_token: ${{ secrets.NIX_BUILD_ACCESS_TOKEN }}
+
       - name: Boot the harmonia VM and verify the cache
         run: nix build -L .#checks.x86_64-linux."harmonia:vm-test"
   test-hosts:
@@ -222,6 +242,9 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Same pin as flake-check: evaluator parity with the desktop.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
@@ -233,6 +256,10 @@ jobs:
             # vicinae) that otherwise compile from source.
             substituters = https://nix-configs.cachix.org https://cache.nixos.org https://cache.numtide.com https://psysonic.cachix.org https://vicinae.cachix.org
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA= vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=
+      - uses: nixbuild/nixbuild-action@v27
+        with:
+          nixbuild_token: ${{ secrets.NIX_BUILD_ACCESS_TOKEN }}
+
       - name: Configure cachix
         # Same env-routed skip as build-homes: `secrets` is not allowed
         # in `if:` expressions, and fork PRs never see secrets.
@@ -311,12 +338,19 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Same pin as flake-check: evaluator parity with the desktop.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
             substituters = https://nix-configs.cachix.org https://cache.nixos.org
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+      - uses: nixbuild/nixbuild-action@v27
+        with:
+          nixbuild_token: ${{ secrets.NIX_BUILD_ACCESS_TOKEN }}
+
       - name: Configure cachix
         env:
           have_cachix_keys: 
@@ -358,12 +392,19 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Nixbuild's SSH builder credentials/config must be available to the
+          # local Nix process; avoid a multi-user daemon that won't inherit them.
+          install_options: --no-daemon
           # Same pin as flake-check: evaluator parity with the desktop.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
             substituters = https://nix-configs.cachix.org https://cache.nixos.org
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+      - uses: nixbuild/nixbuild-action@v27
+        with:
+          nixbuild_token: ${{ secrets.NIX_BUILD_ACCESS_TOKEN }}
+
       - name: Configure cachix
         # Same env-routed skip as build-homes/build-hosts: `secrets` is
         # not allowed in `if:` expressions, and fork PRs never see

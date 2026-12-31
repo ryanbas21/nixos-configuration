@@ -1,4 +1,10 @@
 {
+  programs.ssh.knownHosts = {
+    nixbuild = {
+      hostNames = [ "eu.nixbuild.net" ];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPIQCZc54poJ8vqawd8TraNryQeJnvH1eLpIDgbiqymM";
+    };
+  };
   users.users.remotebuild = {
     isSystemUser = true;
     createHome = false;
@@ -10,10 +16,20 @@
   users.groups.remotebuild = { };
 
   nix = {
+    distributedBuilds = true;
     nrBuildUsers = 64;
     settings = {
-      trusted-users = [ "root" "remotebuild" ];
-      allowed-users = [ "root" "remotebuild" ];
+      builders = "@/etc/nix/machines";
+      trusted-users = [
+        "root"
+        "remotebuild"
+        "batman"
+      ];
+      allowed-users = [
+        "root"
+        "remotebuild"
+        "batman"
+      ];
       max-jobs = "auto";
       cores = 0;
     };

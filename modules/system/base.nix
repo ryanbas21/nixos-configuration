@@ -1,12 +1,15 @@
-
-{ mkModuleOption, unfreeNames, cachixCache, ... }: {
+{
+  mkModuleOption,
+  unfreeNames,
+  cachixCache,
+  ...
+}:
+{
   options.nixos.modules.base = mkModuleOption { key = "base"; };
 
   config.nixos.modules.base = { lib, pkgs, ... }: {
     boot.loader.systemd-boot.enable = lib.mkDefault true;
     boot.loader.efi.canTouchEfiVariables = true;
-
-
 
     networking.networkmanager.enable = true;
 
@@ -33,17 +36,14 @@
 
     users.defaultUserShell = pkgs.fish;
 
-    nixpkgs.config.allowUnfreePredicate = pkg:
-      builtins.elem (lib.getName pkg) unfreeNames;
+    nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) unfreeNames;
 
     programs.fish.enable = true;
-
 
     programs.gnupg.agent = {
       enable = true;
       enableSSHSupport = true;
     };
-
 
     services.openssh = {
       enable = true;
@@ -55,8 +55,10 @@
     };
 
     programs.ssh.knownHosts = {
-      "github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
-      "192.168.1.82".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINtxzFwIX6e97M/y8aeL0qdI1lM7IykhxS49fe99c0b0";
+      "github.com".publicKey =
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+      "192.168.1.82".publicKey =
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINtxzFwIX6e97M/y8aeL0qdI1lM7IykhxS49fe99c0b0";
     };
 
     networking.firewall.enable = true;
@@ -81,18 +83,15 @@
 
       ];
 
-      experimental-features = [ "nix-command" "flakes" ];
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
 
       keep-derivations = true;
       keep-outputs = true;
       min-free = 20 * 1024 * 1024 * 1024;
       max-free = 40 * 1024 * 1024 * 1024;
-
-      post-build-hook = "${pkgs.writeShellScript "push-to-harmonia" ''
-    set -f # no globbing while word-splitting OUT_PATHS
-    export NIX_SSHOPTS="-o ConnectTimeout=5 -o StrictHostKeyChecking=yes -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityFile=/home/batman/.ssh/harmonia"
-    nix copy --to ssh://remotebuild@192.168.1.82 $OUT_PATHS || true
-  ''}";
 
     };
   };

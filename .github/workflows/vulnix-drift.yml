@@ -53,6 +53,10 @@ jobs:
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
             substituters = https://nix-configs.cachix.org https://cache.nixos.org
             trusted-public-keys = nix-configs.cachix.org-1:7Ujoj71uBp3xoxOBwPF8CTJAmoaz0+I/Dm1yK0dNyBw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+
+      - uses: nixbuild/nixbuild-action@v27
+        with:
+          nixbuild_token: ${{ secrets.NIX_BUILD_ACCESS_TOKEN }}
       - name: Week number for cache key
         id: date
         run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
