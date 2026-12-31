@@ -36,6 +36,8 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24  # v31
         with:
+          # Keep nixbuild's SSH builder credentials in the local Nix process.
+          install_options: --no-daemon
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
           extra_nix_config: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
